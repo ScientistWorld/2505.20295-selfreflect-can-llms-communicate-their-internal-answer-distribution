@@ -7,13 +7,36 @@
 #
 # Put ALL pip installs here, NOT in container.def.
 # Only use container.def for the base Docker image and apt-get packages.
-#
-# IMPORTANT: Install into the SYSTEM Python, not a virtual environment.
-# The overlay may be recreated on container rebuilds — a venv inside
-# it will be lost and all subsequent jobs will fail.
-# Use: uv pip install --system <packages>
-# Do NOT create a venv (python -m venv, virtualenv, etc.).
 
 set -e
 
-# uv pip install --system <packages>
+# Install core dependencies
+uv pip install --system \
+    torch \
+    numpy \
+    scikit-learn \
+    tqdm \
+    python-dotenv \
+    pynvml
+
+# Install transformers and related packages
+uv pip install --system \
+    transformers==4.51.3 \
+    datasets \
+    huggingface_hub
+
+# Install vllm (specific version for LogitsProcessor support)
+uv pip install --system \
+    vllm==0.9.0
+
+# Install ray for distributed compute
+uv pip install --system \
+    "ray[data]==2.46.0"
+
+# Install wandb for logging
+uv pip install --system \
+    wandb
+
+# Install additional utilities
+uv pip install --system \
+    scipy

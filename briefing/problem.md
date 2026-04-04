@@ -1,17 +1,23 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+When a large language model (LLM) is uncertain about a response, how can it communicate that uncertainty? Specifically, can an LLM generate a single string that faithfully summarizes its entire internal distribution over possible answers — all the options it considers plausible and their relative likelihoods?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+LLMs are probabilistic systems: the same question can elicit different responses depending on internal randomness. Current uncertainty communication methods are limited:
+- **Numerical uncertainty** (e.g., "75% confident") loses information about *what* the model is uncertain about
+- **Verbalized uncertainty** (e.g., "I'm very sure that...") is vague and unreliable
+
+A faithful summary would convey both the range of possible answers and their relative likelihoods in a single string — a new paradigm for uncertainty quantification that enables human-interpretable uncertainty communication.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful self-reflective uncertainty system must:
+1. **Cover all possibilities**: The summary mentions all answers the model considers plausible
+2. **Capture relative likelihoods**: The summary correctly indicates which answers are more likely
+3. **Preserve details**: The summary captures fine-grained details from the answer distribution
+4. **Faithfulness**: The summary is predictively sufficient for the distribution — future answers from the same context would be predicted equally well from the summary as from the actual samples
+
+The quality of a summary should be measurable by a **metric** that quantifies how faithfully a single string represents an entire distribution over strings.

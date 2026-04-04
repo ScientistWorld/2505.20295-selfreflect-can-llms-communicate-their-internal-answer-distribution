@@ -10,21 +10,75 @@
 #
 # OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
 # a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
+#   {"selfreflect_main": {"greedy": {"selfreflect_score": 96.0}, ...}}
 # Experiment and metric names must match the keys in scoring/reference.json.
 # This file is read by the system for automated comparison.
 #
 # Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
-#
-# Called from run.sh after training, or independently.
+#   ./evaluate.sh                              # evaluate with defaults
+#   ./evaluate.sh --model Qwen/Qwen2.5-1.5B-Instruct --dataset natural_questions
 
 set -e
 
 cd /home/user
 
+# Default arguments
+MODEL_NAME="${MODEL_NAME:-Qwen/Qwen2.5-1.5B-Instruct}"
+JUDGE_MODEL="${JUDGE_MODEL:-}"
+DATASET="${DATASET:-natural_questions}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
+NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
+NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
+STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
+OUTPUT_DIR="${OUTPUT_DIR:-data}"
+EXPERIMENT_NAME="${EXPERIMENT_NAME:-selfreflect_main}"
+
+# Parse optional arguments
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --model) MODEL_NAME="$2"; shift 2 ;;
+        --judge) JUDGE_MODEL="$2"; shift 2 ;;
+        --dataset) DATASET="$2"; shift 2 ;;
+        --num_questions) NUM_QUESTIONS="$2"; shift 2 ;;
+        --num_conditioning) NUM_CONDITIONING="$2"; shift 2 ;;
+        --num_masked_out) NUM_MASKED_OUT="$2"; shift 2 ;;
+        --strategies) STRATEGIES="$2"; shift 2 ;;
+        --output_dir) OUTPUT_DIR="$2"; shift 2 ;;
+        --experiment_name) EXPERIMENT_NAME="$2"; shift 2 ;;
+        *) echo "Unknown option: $1"; exit 1 ;;
+    esac
+done
+
+# Set environment for HF
+export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/datasets}"
+
+mkdir -p "$OUTPUT_DIR"
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+echo "=== SelfReflect Evaluation ==="
+echo "  Model: $MODEL_NAME"
+echo "  Judge: ${JUDGE_MODEL:-$MODEL_NAME}"
+echo "  Dataset: $DATASET"
+echo "  Questions: $NUM_QUESTIONS"
+echo "  Strategies: $STRATEGIES"
+echo "  Output: $OUTPUT_DIR"
+
+# Run the evaluation
+python3 -m eval.evaluate \
+    --model_name "$MODEL_NAME" \
+    --judge_model "${JUDGE_MODEL:-$MODEL_NAME}" \
+    --dataset "$DATASET" \
+    --num_questions "$NUM_QUESTIONS" \
+    --num_conditioning "$NUM_CONDITIONING" \
+    --num_masked_out "$NUM_MASKED_OUT" \
+    --strategies "$STRATEGIES" \
+    --output_dir "$OUTPUT_DIR" \
+    --post_hoc_temp 5.0 \
+    --batch_size 10 \
+    --scores_output "scoring/scores.json" \
+    --experiment_name "$EXPERIMENT_NAME"
+
+echo ""
+echo "=== Scores written to scoring/scores.json ==="
+cat scoring/scores.json

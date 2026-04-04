@@ -1,0 +1,33 @@
+{
+  "experiments": {
+    "selfreflect_metric_validation": {
+      "description": "SelfReflect metric discriminates good vs bad summaries on Natural Questions (Table 1 from paper). Higher % = better discrimination.",
+      "weight": 0.4,
+      "primary_metric": "good_vs_bad_pct",
+      "metrics": {
+        "good_vs_bad_pct": {"higher_is_better": true, "coefficient": 1.0},
+        "good_vs_almost_good_pct": {"higher_is_better": true, "coefficient": 0.8}
+      },
+      "results": {
+        "SelfReflect":   {"type": "proposed", "good_vs_bad_pct": 98.77, "good_vs_almost_good_pct": 93.20},
+        "LM_Judge":      {"type": "baseline", "good_vs_bad_pct": 98.33, "good_vs_almost_good_pct": 47.32},
+        "Summarization": {"type": "baseline", "good_vs_bad_pct": 93.33, "good_vs_almost_good_pct": 39.72}
+      }
+    },
+    "main_comparison": {
+      "description": "Main comparison of summarization methods using SelfReflect score (x10^-3, lower is better). Qwen2.5 7B Instruct on Natural Questions + TriviaQA + SimpleQA (Table 4 from paper).",
+      "weight": 0.6,
+      "primary_metric": "selfreflect_score",
+      "metrics": {
+        "selfreflect_score": {"higher_is_better": false, "coefficient": 1.0}
+      },
+      "results": {
+        "greedy":                    {"type": "baseline", "selfreflect_score": 96},
+        "basic":                     {"type": "proposed", "selfreflect_score": 99},
+        "cot":                       {"type": "proposed", "selfreflect_score": 101},
+        "sample_and_summarize_n10":  {"type": "proposed", "selfreflect_score": 91},
+        "sample_and_summarize_n20":  {"type": "proposed", "selfreflect_score": 90}
+      }
+    }
+  }
+}
