@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Retry container build with nvcr.io registry (NVIDIA NGC - allows anonymous pulls). SelfReflect metric pipeline test with Qwen2.5-1.5B-Instruct on GSM8K. N=10, M=5, 100 questions."
+notes: "Retry container build with docker://nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04 (added docker:// prefix). SelfReflect metric pipeline test with Qwen2.5-1.5B-Instruct on GSM8K. N=10, M=5, 100 questions."
