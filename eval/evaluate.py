@@ -112,10 +112,10 @@ def write_scores_json(
 
 def main():
     parser = argparse.ArgumentParser(description="SelfReflect evaluation")
-    parser.add_argument("--model_name", type=str, default="Qwen/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model_name", type=str, default="/home/user/shared/models/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--judge_model", type=str, default=None)
-    parser.add_argument("--dataset", type=str, default="natural_questions",
-                        choices=["natural_questions", "simple_qa", "trivia_qa"])
+    parser.add_argument("--dataset", type=str, default="gsm8k",
+                        choices=["gsm8k", "natural_questions", "simple_qa", "trivia_qa"])
     parser.add_argument("--num_questions", type=int, default=100)
     parser.add_argument("--num_conditioning", type=int, default=10)
     parser.add_argument("--num_masked_out", type=int, default=5)

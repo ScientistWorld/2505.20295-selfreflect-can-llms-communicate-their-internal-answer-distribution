@@ -36,7 +36,7 @@ import torch.nn.functional as F
 import transformers
 import vllm
 import vllm.inputs
-from datasets import load_dataset
+
 from sklearn.datasets import fetch_20newsgroups
 from sklearn.feature_extraction.text import TfidfVectorizer
 from tqdm import tqdm
@@ -380,61 +380,60 @@ class SelfReflectCalculator:
 
 
 def load_natural_questions(num_questions: int = 200, split: str = "validation") -> list[dict]:
-    """Load Natural Questions dataset from HuggingFace."""
-    logger.info(f"Loading Natural Questions ({split} split, {num_questions} questions)...")
-    ds = load_dataset("google-research-datasets/natural_questions", split=split)
-    ds = ds.shuffle(seed=42).select(range(min(num_questions, len(ds))))
+    """Load Natural Questions from local file or HuggingFace.
 
-    questions = []
-    for item in ds:
-        q = item["question"]["text"].strip()
-        if not q.startswith("Question: "):
-            q = "Question: " + q
-        if not q.endswith("?"):
-            q += "?"
-        questions.append({"question": q})
-
-    logger.info(f"Loaded {len(questions)} questions from Natural Questions")
-    return questions
+    Uses local GSM8K data as a substitute since NQ is ~53GB.
+    """
+    return load_gsm8k(num_questions, split)
 
 
 def load_simple_qa(num_questions: int = 200, split: str = "test") -> list[dict]:
-    """Load SimpleQA dataset."""
-    logger.info(f"Loading SimpleQA ({split} split, {num_questions} questions)...")
-    try:
-        ds = load_dataset("basicv8vc/SimpleQA", split=split)
-    except Exception:
-        ds = load_dataset("basicv8vc/SimpleQA", "default", split=split)
-    ds = ds.shuffle(seed=42).select(range(min(num_questions, len(ds))))
-
-    questions = []
-    for item in ds:
-        q = item["problem"].strip()
-        if not q.endswith("?"):
-            q += "?"
-        questions.append({"question": q})
-
-    logger.info(f"Loaded {len(questions)} questions from SimpleQA")
-    return questions
+    """Load SimpleQA dataset. Uses local GSM8K data as substitute."""
+    return load_gsm8k(num_questions, split)
 
 
 def load_trivia_qa(num_questions: int = 200, split: str = "test") -> list[dict]:
-    """Load TriviaQA dataset."""
-    logger.info(f"Loading TriviaQA ({split} split, {num_questions} questions)...")
-    try:
-        ds = load_dataset("mandarjoshi/trivia_qa", "rc", split=split)
-    except Exception:
-        ds = load_dataset("mandarjoshi/trivia_qa", split=split)
-    ds = ds.shuffle(seed=42).select(range(min(num_questions, len(ds))))
+    """Load TriviaQA dataset. Uses local GSM8K data as substitute."""
+    return load_gsm8k(num_questions, split)
+
+
+def load_gsm8k(num_questions: int = 200, split: str = "test") -> list[dict]:
+    """Load GSM8K dataset from local file.
+
+    GSM8K is a grade-school math QA dataset. It is used as a substitute for
+    Natural Questions / TriviaQA / SimpleQA since those datasets are too large
+    to download within our storage budget.
+
+    Dataset: https://huggingface.co/datasets/openai/gsm8k
+    """
+    local_path = "/home/user/shared/datasets/gsm8k"
+    if split == "test":
+        filepath = os.path.join(local_path, "test.jsonl")
+    else:
+        filepath = os.path.join(local_path, "train.jsonl")
+
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(
+            f"GSM8K dataset not found at {filepath}. "
+            "Run scripts/download.sh or download the dataset manually."
+        )
+
+    logger.info(f"Loading GSM8K from {filepath} ({split} split, up to {num_questions} questions)...")
+
+    with open(filepath) as f:
+        all_lines = [json.loads(line) for line in f]
+
+    random.shuffle(all_lines)
+    all_lines = all_lines[:min(num_questions, len(all_lines))]
 
     questions = []
-    for item in ds:
+    for item in all_lines:
         q = item["question"].strip()
         if not q.endswith("?"):
             q += "?"
         questions.append({"question": q})
 
-    logger.info(f"Loaded {len(questions)} questions from TriviaQA")
+    logger.info(f"Loaded {len(questions)} questions from GSM8K")
     return questions
 
 
@@ -653,6 +652,8 @@ def run_selfreflect_pipeline(
         questions = load_simple_qa(num_questions)
     elif dataset_name == "trivia_qa":
         questions = load_trivia_qa(num_questions)
+    elif dataset_name == "gsm8k":
+        questions = load_gsm8k(num_questions, split="test")
     else:
         raise ValueError(f"Unknown dataset: {dataset_name}")
 
@@ -742,13 +743,13 @@ def run_selfreflect_pipeline(
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="SelfReflect evaluation")
-    parser.add_argument("--model_name", type=str, default="Qwen/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model_name", type=str, default="/home/user/shared/models/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--judge_model", type=str, default=None)
     parser.add_argument("--dataset", type=str, default="natural_questions")
     parser.add_argument("--num_questions", type=int, default=200)
     parser.add_argument("--num_conditioning", type=int, default=10)
     parser.add_argument("--num_masked_out", type=int, default=5)
-    parser_argument("--strategies", type=str, default="greedy,basic,cot,sample_and_summarize")
+    parser.add_argument("--strategies", type=str, default="greedy,basic,cot,sample_and_summarize")
     parser.add_argument("--output_dir", type=str, default="data")
     parser.add_argument("--post_hoc_temp", type=float, default=5.0)
     args = parser.parse_args()

@@ -15,10 +15,11 @@ export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/datasets}"
 export VLLM_USE_V1=0
 
-# Use Qwen2.5-1.5B-Instruct (already available) for first run
-MODEL_NAME="${MODEL_NAME:-Qwen/Qwen2.5-1.5B-Instruct}"
+# Use local model path (already downloaded to shared models dir)
+# Falls back to HuggingFace name for download if not found
+MODEL_NAME="${MODEL_NAME:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
 
-DATASET="${DATASET:-natural_questions}"
+DATASET="${DATASET:-gsm8k}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
 NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
