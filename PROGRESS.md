@@ -18,7 +18,7 @@
 
 ## Remaining
 
-- Verify the SelfReflect metric computes correctly (first GPU job pending)
+- Verify the SelfReflect metric computes correctly (first GPU job submitted)
 - Reproduce the core claim: sample_and_summarize < greedy, while basic/cot >= greedy
 - Scale up to larger model (Qwen2.5-7B-Instruct) for more accurate comparison
 - Implement metric validation experiments (good vs bad discrimination)

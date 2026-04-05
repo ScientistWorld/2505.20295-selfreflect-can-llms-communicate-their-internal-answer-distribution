@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: pending
+action: submit
 gpus: 1
 test: false
-milestone: none
-notes: ""
+milestone: method_runs
+notes: "First GPU job to test SelfReflect metric pipeline end-to-end. Uses Qwen2.5-1.5B-Instruct with N=10, M=5, 100 questions. If this succeeds, scale up to 7B model and full paper settings."
