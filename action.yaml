@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "SelfReflect metric pipeline test with Qwen2.5-1.5B-Instruct on GSM8K. N=10, M=5, 100 questions. Validates the metric computation and evaluation pipeline."
+milestone: none
+notes: "Retry container build with ghcr.io registry to avoid Docker Hub rate limits. SelfReflect metric pipeline test with Qwen2.5-1.5B-Instruct on GSM8K. N=10, M=5, 100 questions."

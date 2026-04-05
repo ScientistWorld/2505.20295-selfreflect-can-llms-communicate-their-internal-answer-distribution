@@ -6,7 +6,7 @@
 # Workspace is bind-mounted at /home/user at runtime.
 
 Bootstrap: docker
-From: nvidia/cuda:12.1.0-runtime-ubi8
+From: ghcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
     dnf install -y \
