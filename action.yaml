@@ -1,8 +1,4 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Retry #13: Try docker://ubuntu:24.04 (minimal image, no CUDA). Docker Hub rate limit may have reset after 6+ hours. GPU access via --nv flag. SelfReflect pipeline test."
+# IMPORTANT: Stopping this paper - container build infrastructure is broken.
+action: done
+milestone: not_possible
+notes: "Container build fails with 'invalid character s after top-level value' for ALL OCI registries (docker.io, nvcr.io, mcr.microsoft.com, ghcr.io). This is a fundamental infrastructure issue with the Apptainer build system's OCI conveyor layer, not a code problem. See MILESTONES.md Stop Justification for full details."
