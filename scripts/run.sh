@@ -14,21 +14,23 @@ cd /home/user
 export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/datasets}"
 export VLLM_USE_V1=0
+export PYTHONUNBUFFERED=1
 
 # Use local model path (already downloaded to shared models dir)
-# Falls back to HuggingFace name for download if not found
 MODEL_NAME="${MODEL_NAME:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
 
 DATASET="${DATASET:-gsm8k}"
-NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
-NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
-NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-20}"
+NUM_CONDITIONING="${NUM_CONDITIONING:-5}"
+NUM_MASKED_OUT="${NUM_MASKED_OUT:-3}"
 STRATEGIES="${STRATEGIES:-greedy,basic,sample_and_summarize}"
 
 echo "=== SelfReflect Evaluation Job ==="
 echo "Model: $MODEL_NAME"
 echo "Dataset: $DATASET"
 echo "Questions: $NUM_QUESTIONS"
+echo "N (conditioning): $NUM_CONDITIONING"
+echo "M (masked out): $NUM_MASKED_OUT"
 echo "Strategies: $STRATEGIES"
 echo "HF_HOME: $HF_HOME"
 
@@ -43,7 +45,7 @@ python3 -m eval.evaluate \
     --strategies "$STRATEGIES" \
     --output_dir "data/run" \
     --post_hoc_temp 5.0 \
-    --batch_size 10 \
+    --batch_size 4 \
     --scores_output "scoring/scores.json" \
     --experiment_name "selfreflect_reproduction"
 
