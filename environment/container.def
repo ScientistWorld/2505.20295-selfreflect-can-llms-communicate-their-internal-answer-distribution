@@ -6,7 +6,7 @@
 # Workspace is bind-mounted at /home/user at runtime.
 
 Bootstrap: docker
-From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
+From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
     apt-get update && apt-get install -y \
@@ -18,8 +18,7 @@ From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
     && rm -rf /var/cache/apt /var/lib/apt/lists/*
 
     # Install uv for fast package management
-    pip3 install --break-system-packages uv 2>/dev/null || \
-        python3 -m pip install --break-system-packages uv 2>/dev/null || true
+    python3 -m pip install --break-system-packages uv 2>/dev/null || true
 
     mkdir -p /home/user
     chmod 755 /home/user
