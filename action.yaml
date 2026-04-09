@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry #8: Try nvidia/cuda:12.4.1-runtime-ubuntu24.04 (newer CUDA, different digest - might avoid malformed JSON). SelfReflect pipeline test."
+notes: "Retry #9: Back to nvcr.io/nvidia/cuda:12.4.1-runtime-ubuntu24.04. docker.io hit rate limit, nvcr.io had transient JSON error. Trying with ubuntu24.04 base on nvcr.io."
