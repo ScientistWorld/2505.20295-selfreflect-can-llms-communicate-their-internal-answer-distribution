@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry #11: Switch to mcr.microsoft.com/azureml/openmpi5.0-cuda12.4-ubuntu22.04 (Microsoft Container Registry - publicly accessible, not rate-limited). CUDA 12.4 on Ubuntu 22.04."
+notes: "Retry #12: Try Bootstrap: oras instead of docker for MCR. docker:// fails with 'invalid character' for ALL registries. oras:// uses OCI protocol which may work differently."

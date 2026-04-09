@@ -5,7 +5,7 @@
 # The container packages all dependencies for the SelfReflect metric reproduction.
 # Workspace is bind-mounted at /home/user at runtime.
 
-Bootstrap: docker
+Bootstrap: oras
 From: mcr.microsoft.com/azureml/openmpi5.0-cuda12.4-ubuntu22.04:latest
 
 %post
