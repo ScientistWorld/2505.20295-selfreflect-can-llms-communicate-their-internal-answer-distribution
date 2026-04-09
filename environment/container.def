@@ -6,7 +6,7 @@
 # Workspace is bind-mounted at /home/user at runtime.
 
 Bootstrap: docker
-From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
+From: mcr.microsoft.com/azureml/openmpi5.0-cuda12.4-ubuntu22.04:latest
 
 %post
     apt-get update && apt-get install -y \
