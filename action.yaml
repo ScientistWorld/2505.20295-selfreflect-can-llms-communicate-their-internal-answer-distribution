@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry #9: Back to nvcr.io/nvidia/cuda:12.4.1-runtime-ubuntu24.04. docker.io hit rate limit, nvcr.io had transient JSON error. Trying with ubuntu24.04 base on nvcr.io."
+notes: "Retry #10: nvcr.io doesn't have 12.4.1-runtime-ubuntu24.04 tag. Back to nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04 (known working in earlier commits). Transient JSON error may have cleared."
