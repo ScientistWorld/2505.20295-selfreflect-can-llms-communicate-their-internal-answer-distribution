@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry #12: Try Bootstrap: oras instead of docker for MCR. docker:// fails with 'invalid character' for ALL registries. oras:// uses OCI protocol which may work differently."
+notes: "Retry #13: Try docker://ubuntu:24.04 (minimal image, no CUDA). Docker Hub rate limit may have reset after 6+ hours. GPU access via --nv flag. SelfReflect pipeline test."

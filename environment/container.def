@@ -5,14 +5,15 @@
 # The container packages all dependencies for the SelfReflect metric reproduction.
 # Workspace is bind-mounted at /home/user at runtime.
 
-Bootstrap: oras
-From: mcr.microsoft.com/azureml/openmpi5.0-cuda12.4-ubuntu22.04:latest
+Bootstrap: docker
+From: ubuntu:24.04
 
 %post
     apt-get update && apt-get install -y \
         python3 python3-pip python3-dev \
         libomp5 libomp-dev \
-        libgl1-mesa-glx libglib2.0-0 \
+        libglvnd0 libglvnd-dev libgl1-mesa-dev \
+        libglib2.0-0 libglib2.0-dev \
         tmux nano vim less curl wget git sudo \
     && ln -sf /usr/bin/vim /usr/bin/vim.tiny \
     && rm -rf /var/cache/apt /var/lib/apt/lists/*
