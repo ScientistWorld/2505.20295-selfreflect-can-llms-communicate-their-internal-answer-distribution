@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry #3: Switch base image to docker.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04 (avoiding nvcr.io). SelfReflect pipeline test with Qwen2.5-1.5B-Instruct on GSM8K. N=5, M=3, 20 questions."
+notes: "Retry #4: Switch to ghcr.io/nvidia/cuda base image (GitHub Container Registry). Previous docker.io/nvidia/cuda and nvcr.io both failed with registry JSON errors. SelfReflect pipeline test with Qwen2.5-1.5B-Instruct on GSM8K."
