@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry #6: docker.io rate limit hit. Same base image - trying again after rate limit cooldown. Previous JSON error was transient so rate limiting may clear too. SelfReflect pipeline test."
+notes: "Retry #7: Using nvcr.io/nvidia/cuda:12.1.0-devel-ubuntu22.04. Previous runtime tag failed with JSON error - trying devel tag which has worked in git history (commit 2ea532e). SelfReflect pipeline test."
