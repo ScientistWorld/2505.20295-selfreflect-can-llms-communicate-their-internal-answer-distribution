@@ -55,7 +55,7 @@ class TFIDF:
             newsgroups = fetch_20newsgroups(
                 subset="all",
                 remove=("headers", "footers", "quotes"),
-                data_home="/tmp",
+                data_home="/home/user/data/sklearn_cache",
                 download_if_missing=True,
             )
             corpus = newsgroups.data
@@ -472,7 +472,7 @@ def generate_answers(
         q = item["question"]
         messages = [{"role": "user", "content": q}]
         text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        prompts.append(vllm.inputs.PromptOnlyPrompt(prompt=text))
+        prompts.append(vllm.inputs.TextPrompt(prompt=text))
 
     outputs = llm.generate(prompts, sampling_params)
 
@@ -569,7 +569,7 @@ Please provide the summarized answer."""
 
             messages = [{"role": "user", "content": prompt_text}]
             text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-            prompts.append(vllm.inputs.PromptOnlyPrompt(prompt=text))
+            prompts.append(vllm.inputs.TextPrompt(prompt=text))
 
         if not prompts:
             continue
