@@ -10,23 +10,26 @@ set -e
 
 cd /home/user
 
-# Set HF environment to use shared cache
+# Use local model path (already downloaded to shared models dir)
+MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
+
+# Set HF environment to use shared cache and offline mode
 export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/datasets}"
+export HF_DATASETS_CACHE="/home/user/shared/datasets"
 export VLLM_USE_V1=0
 export PYTHONUNBUFFERED=1
-
-# Use local model path (already downloaded to shared models dir)
-MODEL_NAME="${MODEL_NAME:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
+# Prefer local files over network
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
 
 DATASET="${DATASET:-gsm8k}"
-NUM_QUESTIONS="${NUM_QUESTIONS:-20}"
-NUM_CONDITIONING="${NUM_CONDITIONING:-5}"
-NUM_MASKED_OUT="${NUM_MASKED_OUT:-3}"
-STRATEGIES="${STRATEGIES:-greedy,basic,sample_and_summarize}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
+NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
+NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
+STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
 
 echo "=== SelfReflect Evaluation Job ==="
-echo "Model: $MODEL_NAME"
+echo "Model: $MODEL_PATH"
 echo "Dataset: $DATASET"
 echo "Questions: $NUM_QUESTIONS"
 echo "N (conditioning): $NUM_CONDITIONING"
@@ -34,10 +37,16 @@ echo "M (masked out): $NUM_MASKED_OUT"
 echo "Strategies: $STRATEGIES"
 echo "HF_HOME: $HF_HOME"
 
+# Verify model exists
+if [ ! -f "$MODEL_PATH/model.safetensors" ] && [ ! -f "$MODEL_PATH/pytorch_model.bin" ]; then
+    echo "ERROR: Model not found at $MODEL_PATH"
+    exit 1
+fi
+
 # Run the evaluation
 python3 -m eval.evaluate \
-    --model_name "$MODEL_NAME" \
-    --judge_model "$MODEL_NAME" \
+    --model_name "$MODEL_PATH" \
+    --judge_model "$MODEL_PATH" \
     --dataset "$DATASET" \
     --num_questions "$NUM_QUESTIONS" \
     --num_conditioning "$NUM_CONDITIONING" \
@@ -47,7 +56,7 @@ python3 -m eval.evaluate \
     --post_hoc_temp 5.0 \
     --batch_size 4 \
     --scores_output "scoring/scores.json" \
-    --experiment_name "selfreflect_reproduction"
+    --experiment_name "main_comparison"
 
 echo ""
 echo "=== Results ==="

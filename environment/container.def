@@ -2,11 +2,12 @@
 #
 # Build:  apptainer build container.sif container.def
 #
-# The container packages all dependencies for the SelfReflect metric reproduction.
+# The container packages all OS-level dependencies for the SelfReflect metric reproduction.
 # Workspace is bind-mounted at /home/user at runtime.
+# Python packages are installed via setup.sh (not here) for fast iteration.
 
 Bootstrap: docker
-From: ubuntu:24.04
+From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
     apt-get update && apt-get install -y \
@@ -15,60 +16,12 @@ From: ubuntu:24.04
         libglvnd0 libglvnd-dev libgl1-mesa-dev \
         libglib2.0-0 libglib2.0-dev \
         tmux nano vim less curl wget git sudo \
+        build-essential \
     && ln -sf /usr/bin/vim /usr/bin/vim.tiny \
     && rm -rf /var/cache/apt /var/lib/apt/lists/*
 
-    # Install uv for fast package management
-    python3 -m pip install --break-system-packages uv 2>/dev/null || true
-
     mkdir -p /home/user
     chmod 755 /home/user
-
-
-    # --- Merged from setup.sh ---
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    # Install Python packages into the container overlay.
-    #
-    # This script is run by the system on the login node (which has internet)
-    # inside the container with a persistent overlay. Changes persist across
-    # job submissions without rebuilding the container.
-    #
-    # Put ALL pip installs here, NOT in container.def.
-    # Only use container.def for the base Docker image and apt-get packages.
-    
-    set -e
-    
-    # Install core dependencies
-    uv pip install --system \
-        torch \
-        numpy \
-        scikit-learn \
-        tqdm \
-        python-dotenv \
-        pynvml
-    
-    # Install transformers and related packages
-    uv pip install --system \
-        transformers==4.51.3 \
-        datasets \
-        huggingface_hub
-    
-    # Install vllm (specific version for LogitsProcessor support)
-    uv pip install --system \
-        vllm==0.9.0
-    
-    # Install ray for distributed compute
-    uv pip install --system \
-        "ray[data]==2.46.0"
-    
-    # Install wandb for logging
-    uv pip install --system \
-        wandb
-    
-    # Install additional utilities
-    uv pip install --system \
-        scipy
 
 %environment
     export HOME=/home/user

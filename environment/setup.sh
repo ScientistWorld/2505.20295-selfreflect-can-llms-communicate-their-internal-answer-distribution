@@ -10,6 +10,12 @@
 
 set -e
 
+# Install uv for fast package management
+pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
+
+export UV_SYSTEM_PYTHON=1
+export UV_BREAK_SYSTEM_PACKAGES=1
+
 # Install core dependencies
 uv pip install --system \
     torch \
