@@ -13,9 +13,16 @@ cd /home/user
 # Use local model path (already downloaded to shared models dir)
 MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 
+# Use packages from GPFS (workspace) since overlay may be full
+# Order: GPFS packages first, then overlay, then workspace (for eval module)
+export PYTHONPATH="/home/user/env_pykgs:/usr/local/lib/python3.12/dist-packages:/home/user:$PYTHONPATH"
+
 # Set HF environment to use shared cache and offline mode
-export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
+export HF_HOME="/home/user/shared/models/hf_cache"
 export HF_DATASETS_CACHE="/home/user/shared/datasets"
+# Model path is local filesystem - no network needed
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
 export VLLM_USE_V1=0
 export PYTHONUNBUFFERED=1
 # Prefer local files over network
