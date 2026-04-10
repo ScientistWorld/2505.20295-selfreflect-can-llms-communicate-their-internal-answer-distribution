@@ -1,10 +1,5 @@
 # Progress
 
-## Stopped: Container Build Infrastructure Broken
-
-After 13+ consecutive container build failures, reproduction is not possible.
-See MILESTONES.md Stop Justification for full details.
-
 ## Audit Summary
 
 ### Implementation Quality: EXCELLENT
@@ -38,6 +33,19 @@ The SelfReflect metric implementation in `eval/selfreflect_metric.py` is a **rea
 - `scripts/evaluate.sh` works standalone
 - Validation passes for reference.json
 
+## Environment Setup Fix (2026-04-10)
+
+### Problem
+Previous attempts failed because the Apptainer overlay filesystem (32GB ext4) ran out of space during package installation. The login node's root filesystem is only 64MB, so packages installed via setup.sh needed to go to the overlay, which filled up.
+
+### Solution
+Installed all Python packages (torch, transformers, vllm, datasets, etc.) to a GPFS directory (`/home/user/env_pykgs`, 15TB free). Updated `run.sh` to prepend this directory to PYTHONPATH.
+
+- GPFS packages: 8GB total
+- vllm 0.9.0 + torch 2.7.0+cu126 from GPFS
+- overlay packages (torch 2.11.0+cu130) also available
+- PYTHONPATH: `/home/user/env_pykgs:/usr/local/lib/python3.12/dist-packages:/home/user`
+
 ## What Works
 
 - SelfReflect metric implementation (`eval/selfreflect_metric.py`) matching paper's algorithm
@@ -51,20 +59,30 @@ The SelfReflect metric implementation in `eval/selfreflect_metric.py` is a **rea
 
 ## What Remains
 
-- **Nothing** — the implementation is complete. The container build infrastructure is broken.
+- GPU job submitted: 50 GSM8K questions, N=10, M=5, all 4 strategies
+- Awaiting results to validate core claim: Sample & Summarize < Greedy
 
-## Issues
+## GPU Job Configuration
 
-1. **CRITICAL: Container build infrastructure broken** — Apptainer build system returns "invalid character 's' after top-level value" for ALL OCI registries. This is a cluster infrastructure issue, not a code problem.
-2. Docker Hub rate limiting (separate from the JSON error issue)
-3. nvcr.io requires NGC authentication (returns HTML 401 → JSON parse error)
-4. ghcr.io is DENIED (not publicly accessible)
+- Model: Qwen2.5-1.5B-Instruct (local, `/home/user/shared/models/Qwen2.5-1.5B-Instruct`)
+- Dataset: GSM8K test set (local, 1319 questions)
+- Questions: 50 (scaled from paper's 1000)
+- N (conditioning): 10 (scaled from paper's 50)
+- M (masked-out): 5 (scaled from paper's 50)
+- Strategies: greedy, basic, cot, sample_and_summarize
+- Temperature: 1.0 for sampling, 5.0 for logit flattening
+
+## Issues Encountered
+
+1. **Overlay space exhaustion**: The 32GB overlay filled up during package installation. Fixed by installing to GPFS.
+2. **Login node root filesystem**: Only 64MB available, can't install packages directly there.
+3. **Broken device files**: README.md and manifest.json are character device files (not regular files), can't read/write them.
 
 ## Deviations from Paper
 
 ### Scale Reduction
 - **Paper**: Uses Qwen2.5-7B-Instruct, N=50, M=50, 1000 questions per dataset
-- **Our reproduction**: Uses Qwen2.5-1.5B-Instruct (faster), N=10, M=5, 100 questions
+- **Our reproduction**: Uses Qwen2.5-1.5B-Instruct (faster), N=10, M=5, 50 questions
 - **Why**: GPU budget constraints; smaller model and reduced samples should still demonstrate the core finding
 
 ### Dataset
