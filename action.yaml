@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Retry: overlay.img recreated (30GB). Container built. Running SelfReflect eval: 50 questions, N=10, M=5, all 4 strategies. Expecting Sample&Sum < Greedy."
+notes: "SelfReflect eval: packages installed to GPFS (/home/user/env_pykgs, 8GB). Container has overlay + GPFS packages. Testing 4 strategies on GSM8K (50Q, N=10, M=5). Expect Sample&Sum < Greedy."
