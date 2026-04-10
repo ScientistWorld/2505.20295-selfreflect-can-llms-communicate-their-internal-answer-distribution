@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
 milestone: none
-notes: ""
+notes: "Fixed container.def (moved pip to setup.sh, CUDA base image). Running SelfReflect evaluation with Qwen2.5-1.5B on GSM8K: 50 questions, N=10, M=5, all 4 strategies. Testing container build + core claim validation."
