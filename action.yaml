@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "First GPU job: SelfReflect evaluation with Qwen2.5-1.5B on GSM8K. 50 questions, N=10, M=5, all 4 strategies. Expecting: Sample&Sum < Greedy (core claim). Container already built."
+notes: "Retry: overlay.img recreated (30GB). Container built. Running SelfReflect eval: 50 questions, N=10, M=5, all 4 strategies. Expecting Sample&Sum < Greedy."
