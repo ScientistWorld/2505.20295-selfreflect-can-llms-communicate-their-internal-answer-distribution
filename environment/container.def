@@ -23,6 +23,12 @@ From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
     mkdir -p /home/user
     chmod 755 /home/user
 
+    # Create UV's temp directory that the scheduler expects.
+    # The scheduler sets UV_TEMP_DIR=/home/user/storage/scratch/user/tmp/
+    # which may not exist in the container build environment.
+    mkdir -p /home/user/storage/scratch/user/tmp
+    chmod 1777 /home/user/storage/scratch/user/tmp
+
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
