@@ -1,8 +1,9 @@
 #!/bin/bash
 # Install Python packages into the container's Python path.
 #
-# IMPORTANT: The scheduler may set UV_CACHE_DIR to a quota-limited path.
-# We override it to /dev/null and use python3 -m pip with no cache.
+# The scheduler sets UV_CACHE_DIR to a GPFS path which has issues in the build env.
+# We override it to use /tmp for both cache and temp, which are always available.
+# But packages themselves go to /usr/local/lib/python3.12/dist-packages.
 
 set -e
 
@@ -16,14 +17,16 @@ fi
 
 echo "Installing core packages to $TARGET_DIR..."
 
-# Override UV_CACHE_DIR set by scheduler - write to /dev/null (disabled)
-export UV_CACHE_DIR=/dev/null
-export UV_NO_CACHE=1
-export PIP_NO_CACHE_DIR=1
-unset PIP_INDEX_URL
+# Override scheduler's UV_CACHE_DIR and set temp dir to local /tmp
+# These MUST be set before the uv command runs
+UV_CACHE_DIR=/tmp/uv_cache
+UV_TEMP_DIR=/tmp/uv_temp
+UV_NO_CACHE=1
+export UV_CACHE_DIR UV_TEMP_DIR UV_NO_CACHE
 
-# Use python3 -m pip (more reliable than uv in container build env)
-python3 -m pip install \
+mkdir -p /tmp/uv_cache /tmp/uv_temp
+
+uv pip install \
     --target="$TARGET_DIR" \
     --no-deps \
     transformers \
