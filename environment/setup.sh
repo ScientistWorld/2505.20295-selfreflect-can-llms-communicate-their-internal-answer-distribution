@@ -1,45 +1,47 @@
 #!/bin/bash
-# Install Python packages into the container's Python path.
+# Setup script - packages are already installed in the GPFS workspace.
 #
-# The scheduler sets UV_CACHE_DIR to a GPFS path which has issues in the build env.
-# We override it to use /tmp for both cache and temp, which are always available.
-# But packages themselves go to /usr/local/lib/python3.12/dist-packages.
+# The packages (torch, vllm, transformers, etc.) were installed to
+# /home/user/env_pykgs by a previous agent run. We just need to verify
+# they exist and are accessible. No pip/uv install needed.
 
 set -e
 
-TARGET_DIR="/usr/local/lib/python3.12/dist-packages"
+GPFS_PKGS="/home/user/env_pykgs"
+TARGET="/usr/local/lib/python3.12/dist-packages"
 
-# Check if key packages already exist - skip install entirely
-if [ -f "$TARGET_DIR/vllm/__init__.py" ] && [ -f "$TARGET_DIR/torch/__init__.py" ]; then
-    echo "Core packages already installed at $TARGET_DIR - skipping install"
+echo "=== SelfReflect Setup ==="
+
+# Check if GPFS packages exist
+if [ -f "$GPFS_PKGS/vllm/__init__.py" ] && [ -f "$GPFS_PKGS/torch/__init__.py" ]; then
+    echo "Packages found at $GPFS_PKGS"
+    echo "  vllm: $(ls $GPFS_PKGS/vllm/__init__.py 2>/dev/null && echo OK || echo MISSING)"
+    echo "  torch: $(ls $GPFS_PKGS/torch/__init__.py 2>/dev/null && echo OK || echo MISSING)"
+    echo "  transformers: $(ls $GPFS_PKGS/transformers/__init__.py 2>/dev/null && echo OK || echo MISSING)"
+    echo "Packages already installed - no action needed."
     exit 0
 fi
 
-echo "Installing core packages to $TARGET_DIR..."
+echo "Packages not found at $GPFS_PKGS - attempting installation..."
 
-# Override scheduler's UV_CACHE_DIR and set temp dir to local /tmp
-# These MUST be set before the uv command runs
-UV_CACHE_DIR=/tmp/uv_cache
-UV_TEMP_DIR=/tmp/uv_temp
-UV_NO_CACHE=1
-export UV_CACHE_DIR UV_TEMP_DIR UV_NO_CACHE
-
+# Override scheduler's UV env vars to avoid GPFS scratch issues
+export UV_CACHE_DIR=/tmp/uv_cache
+export UV_TEMP_DIR=/tmp/uv_temp
+export UV_NO_CACHE=1
 mkdir -p /tmp/uv_cache /tmp/uv_temp
 
-uv pip install \
-    --target="$TARGET_DIR" \
+# Try pip install as fallback
+python3 -m pip install \
+    --target="$TARGET" \
     --no-deps \
     transformers \
     huggingface_hub \
     datasets \
     torch \
     vllm \
-    "ray[data]" \
-    wandb \
     scipy \
     scikit-learn \
     tqdm \
-    2>&1 | tail -30
+    2>&1 | tail -20
 
-echo ""
-echo "Package installation complete."
+echo "Setup complete."
