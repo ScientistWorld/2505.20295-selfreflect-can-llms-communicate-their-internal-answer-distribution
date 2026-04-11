@@ -1,8 +1,8 @@
 #!/bin/bash
 # Install Python packages into the container's Python path.
 #
-# IMPORTANT: This script runs in the container build environment.
-# We use --no-deps where possible and UV_NO_CACHE=1 to avoid cache issues.
+# IMPORTANT: The scheduler may set UV_CACHE_DIR to a quota-limited path.
+# We override it to /dev/null and use python3 -m pip with no cache.
 
 set -e
 
@@ -16,13 +16,13 @@ fi
 
 echo "Installing core packages to $TARGET_DIR..."
 
-# Disable ALL caching to avoid disk quota issues
+# Override UV_CACHE_DIR set by scheduler - write to /dev/null (disabled)
+export UV_CACHE_DIR=/dev/null
 export UV_NO_CACHE=1
-export UV_CACHE_DIR=/tmp/uv_cache_build
-unset UV_CACHE_DIR
 export PIP_NO_CACHE_DIR=1
+unset PIP_INDEX_URL
 
-# Use python3 -m pip to avoid uv cache issues
+# Use python3 -m pip (more reliable than uv in container build env)
 python3 -m pip install \
     --target="$TARGET_DIR" \
     --no-deps \
@@ -36,7 +36,7 @@ python3 -m pip install \
     scipy \
     scikit-learn \
     tqdm \
-    2>&1 | tail -20
+    2>&1 | tail -30
 
 echo ""
 echo "Package installation complete."
