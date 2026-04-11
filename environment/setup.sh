@@ -1,49 +1,59 @@
 #!/bin/bash
-# Install Python packages into the container overlay.
+# Install Python packages into the GPFS directory for the SelfReflect environment.
 #
-# This script is run by the system on the login node (which has internet)
-# inside the container with a persistent overlay. Changes persist across
-# job submissions without rebuilding the container.
+# All packages are installed to /home/user/env_pykgs (GPFS with ample space).
+# The container's overlay is not used for packages.
 #
-# IMPORTANT: Due to overlay space constraints, packages are installed to
-# /home/user/env_pykgs (GPFS) instead of the overlay filesystem.
-# run.sh sets PYTHONPATH to include this directory.
-#
-# Put ALL pip installs here, NOT in container.def.
-# Only use container.def for the base Docker image and apt-get packages.
+# IMPORTANT: This script runs on the login node (internet available).
+# Packages here are used by compute jobs via PYTHONPATH.
 
 set -e
 
-# Install uv for fast package management
-pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
+# Use uv for fast package management
+if command -v uv &> /dev/null; then
+    UV_PKG="uv"
+elif python3 -c "import uv" 2>/dev/null; then
+    UV_PKG="python3 -m uv"
+else
+    UV_PKG="pip3"
+fi
 
-export UV_SYSTEM_PYTHON=1
-export UV_BREAK_SYSTEM_PACKAGES=1
+echo "Using package manager: $UV_PKG"
 
 # Target directory for packages (GPFS has plenty of space)
 PKGS_DIR="/home/user/env_pykgs"
 mkdir -p "$PKGS_DIR"
 
-# Fix typing_extensions if needed (can get corrupted during partial installs)
-if [ ! -f "/usr/local/lib/python3.12/dist-packages/typing_extensions.py" ]; then
-    echo "Installing typing_extensions..."
-    rm -rf /usr/local/lib/python3.12/dist-packages/typing_extensions-*.dist-info
-    pip download typing-extensions --no-deps -d /tmp/typing_fix/ 2>/dev/null
-    unzip -qo /tmp/typing_fix/*.whl -d /usr/local/lib/python3.12/dist-packages/ 2>/dev/null || true
-fi
+export UV_SYSTEM_PYTHON=1
+export UV_BREAK_SYSTEM_PACKAGES=1
 
-# Install packages to GPFS directory (bypasses overlay space limits)
-echo "Installing core packages to GPFS..."
-pip install --target="$PKGS_DIR" \
-    transformers==4.51.3 \
+# Install packages to GPFS directory
+echo "Installing core packages to GPFS at $PKGS_DIR..."
+$UV_PKG install --target="$PKGS_DIR" \
+    transformers \
     huggingface_hub \
     datasets \
     torch \
-    vllm==0.9.0 \
-    "ray[data]==2.46.0" \
+    vllm \
+    "ray[data]" \
     wandb \
-    scipy
+    scipy \
+    scikit-learn \
+    tqdm \
+    2>&1 | tail -20
 
+echo ""
 echo "Package installation complete."
 echo "Packages installed at: $PKGS_DIR"
 echo "Total size: $(du -sh $PKGS_DIR 2>/dev/null | cut -f1)"
+echo ""
+
+# Verify key packages
+for pkg in torch transformers vllm datasets; do
+    if python3 -c "import $pkg" 2>/dev/null || \
+       PYTHONPATH="$PKGS_DIR:$PYTHONPATH" python3 -c "import $pkg" 2>/dev/null; then
+        echo "  ✓ $pkg"
+    else
+        echo "  ✗ $pkg (may need to be imported with PYTHONPATH)"
+    fi
+done
