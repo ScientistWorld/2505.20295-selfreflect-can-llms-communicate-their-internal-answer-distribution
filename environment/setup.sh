@@ -9,17 +9,6 @@
 
 set -e
 
-# Use uv for fast package management
-if command -v uv &> /dev/null; then
-    UV_PKG="uv"
-elif python3 -c "import uv" 2>/dev/null; then
-    UV_PKG="python3 -m uv"
-else
-    UV_PKG="pip3"
-fi
-
-echo "Using package manager: $UV_PKG"
-
 # Target directory for packages (GPFS has plenty of space)
 PKGS_DIR="/home/user/env_pykgs"
 mkdir -p "$PKGS_DIR"
@@ -27,9 +16,17 @@ mkdir -p "$PKGS_DIR"
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 
-# Install packages to GPFS directory
+# Check if key packages already exist - skip install if they do
+if [ -f "$PKGS_DIR/torch/__init__.py" ] && [ -f "$PKGS_DIR/vllm/__init__.py" ]; then
+    echo "Core packages already installed at $PKGS_DIR - skipping install"
+    echo "Total size: $(du -sh $PKGS_DIR 2>/dev/null | cut -f1)"
+    exit 0
+fi
+
 echo "Installing core packages to GPFS at $PKGS_DIR..."
-$UV_PKG install --target="$PKGS_DIR" \
+
+# Use uv pip install (correct subcommand)
+uv pip install --target="$PKGS_DIR" \
     transformers \
     huggingface_hub \
     datasets \
@@ -46,14 +43,3 @@ echo ""
 echo "Package installation complete."
 echo "Packages installed at: $PKGS_DIR"
 echo "Total size: $(du -sh $PKGS_DIR 2>/dev/null | cut -f1)"
-echo ""
-
-# Verify key packages
-for pkg in torch transformers vllm datasets; do
-    if python3 -c "import $pkg" 2>/dev/null || \
-       PYTHONPATH="$PKGS_DIR:$PYTHONPATH" python3 -c "import $pkg" 2>/dev/null; then
-        echo "  ✓ $pkg"
-    else
-        echo "  ✗ $pkg (may need to be imported with PYTHONPATH)"
-    fi
-done
