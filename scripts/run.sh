@@ -24,7 +24,7 @@ export TRANSFORMERS_OFFLINE=1
 
 # Configuration - scaled for reproducibility
 DATASET="${DATASET:-gsm8k}"
-NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
 NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
 STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
