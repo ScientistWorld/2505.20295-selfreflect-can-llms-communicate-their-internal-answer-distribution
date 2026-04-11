@@ -9,8 +9,8 @@ cd /home/user
 # Use local model path
 MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 
-# Use packages from GPFS (workspace) since overlay may be full
-export PYTHONPATH="/home/user/env_pykgs:/usr/local/lib/python3.12/dist-packages:/home/user:$PYTHONPATH"
+# Use packages from overlay (already installed in container)
+export PYTHONPATH="/usr/local/lib/python3.12/dist-packages:/home/user:$PYTHONPATH"
 
 # Set HF environment to use shared cache and offline mode
 export HF_HOME="/home/user/shared/models/hf_cache"
@@ -22,7 +22,8 @@ export VLLM_USE_V1=0
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 
-# Configuration - scale down from paper's N=50, M=50 to fit budget
+# Configuration - scaled for reproducibility
+# Paper uses N=50, M=50, 1000 questions. We scale down for budget.
 DATASET="${DATASET:-gsm8k}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
@@ -36,8 +37,6 @@ echo "Questions: $NUM_QUESTIONS"
 echo "N (conditioning): $NUM_CONDITIONING"
 echo "M (masked out): $NUM_MASKED_OUT"
 echo "Strategies: $STRATEGIES"
-echo "PYTHONPATH: $PYTHONPATH"
-echo "HF_HOME: $HF_HOME"
 
 # Verify model exists
 if [ ! -f "$MODEL_PATH/model.safetensors" ]; then

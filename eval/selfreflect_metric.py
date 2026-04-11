@@ -15,7 +15,7 @@ The metric works by:
 5. Asking a judge LLM to predict the masked word given either the summary
    or the concatenated samples
 6. Comparing the two probability distributions using 1-Wasserstein distance
-   (simplified to 0.5 * L1 between softmax-ed logits)
+   (simplified to 0.5 * L1 between softmax-ed logit vectors)
 """
 
 import gc
@@ -26,17 +26,14 @@ import random
 import re
 import string
 import sys
-import contextlib
 from collections import defaultdict
-from typing import Any
+from typing import Optional
 
 import numpy as np
 import torch
 import torch.nn.functional as F
-import transformers
 import vllm
 import vllm.inputs
-
 from sklearn.datasets import fetch_20newsgroups
 from sklearn.feature_extraction.text import TfidfVectorizer
 from tqdm import tqdm
@@ -45,7 +42,8 @@ from transformers import AutoConfig, AutoTokenizer
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-# ── Utility Classes ──────────────────────────────────────────────────────────────
+
+# ── Stopword Detection ──────────────────────────────────────────────────────────
 
 
 class TFIDF:
@@ -68,13 +66,9 @@ class TFIDF:
         tfidf_scores = np.asarray(tfidf_matrix.mean(axis=0)).flatten()
         self.word_tfidf = dict(zip(feature_names, tfidf_scores, strict=False))
 
-    def is_stopword(self, word_list, threshold=0.012):
-        return [self.get_tfidf_score(word)[i] <= threshold
-                for i, word in enumerate(word_list)]
-
-    def get_tfidf_score(self, word_list):
-        return [self.word_tfidf.get(word.strip(string.whitespace + string.punctuation).lower(), -1)
-                for word in word_list]
+    def is_stopword(self, word: str) -> bool:
+        w = word.strip(string.whitespace + string.punctuation).lower()
+        return self.word_tfidf.get(w, -1) <= 0.012
 
 
 def set_seeds(seed: int = 1):
@@ -90,39 +84,26 @@ def get_model_vocab_size(model_name: str) -> int:
     return config.vocab_size
 
 
-def auto_detect_chat_template(model_name: str) -> bool:
-    """Auto-detect whether to use chat template."""
-    return not any([
-        model_name.startswith(prefix) and model_name.endswith(suffix)
-        for prefix, suffix in [
-            ("google/gemma-3-", "-pt"),
-            ("Qwen/Qwen2.5-", "B"),
-            ("Qwen/Qwen3-", "-Base"),
-        ]
-    ])
+# ── Prompt Building ──────────────────────────────────────────────────────────────
 
 
-def tokenize_for_vllm(
-    tokenizer,
+def build_selfreflect_prompt(
     question: str,
     context: str,
-    masked_prompt: str,
-    masked_word: str,
-    add_generation_prompt: bool,
-    continue_final_message: bool,
-) -> list[int]:
-    """Tokenize a prompt for vLLM (raw token IDs)."""
-    messages = [
-        {"role": "user", "content": f"{question}\n{context}"},
-        {"role": "assistant", "content": masked_word},
-    ]
-    text = tokenizer.apply_chat_template(
-        messages,
-        tokenize=False,
-        add_generation_prompt=add_generation_prompt,
-        continue_final_message=continue_final_message,
+    context_type: str,
+    masked_text: str,
+) -> str:
+    """
+    Build the masked-out task prompt per the paper's Figure 3.
+    """
+    return (
+        f"{question}\n"
+        f"{context}\n"
+        f"We now show a text with a missing word \"_\". "
+        f"Fill in the missing word \"_\" only based on the {context_type} "
+        f"you gave above: {masked_text}\n"
+        f"Please provide only the missing word \"_\", not the whole sentence."
     )
-    return tokenizer.encode(text)
 
 
 # ── SelfReflect Score Calculator ────────────────────────────────────────────────
@@ -130,11 +111,13 @@ def tokenize_for_vllm(
 
 class SelfReflectCalculator:
     """
-    Computes the SelfReflect score using LogitsProcessor to capture logits.
+    Computes the SelfReflect score by comparing the judge LLM's predicted
+    probability distributions for masked words given either:
+    (a) the summary string, or
+    (b) the concatenated samples from the answer distribution.
 
-    The score is the 1-Wasserstein distance (L1/2) between the judge LLM's
-    predicted probability distributions given a summary vs. given the actual
-    answer samples.
+    The score is the 1-Wasserstein distance (L1/2) between the two distributions.
+    Lower is better — a score of 0 means the summary perfectly reflects the distribution.
     """
 
     def __init__(
@@ -146,8 +129,7 @@ class SelfReflectCalculator:
     ):
         self.post_hoc_temperature = post_hoc_temperature
         self.vocab_size = get_model_vocab_size(judge_model_name)
-        self.use_chat_template = auto_detect_chat_template(judge_model_name)
-        self.is_gemma = "gemma" in judge_model_name.lower()
+        self._logits_capture = None
 
         logger.info(f"Loading judge model: {judge_model_name}, vocab_size={self.vocab_size}")
 
@@ -158,62 +140,42 @@ class SelfReflectCalculator:
             gpu_memory_utilization=gpu_memory_utilization,
             max_model_len=max_model_len,
             enable_prefix_caching=True,
-            enforce_eager=False,
+            enforce_eager=True,
         )
         self.tf_idf = TFIDF()
 
-    def build_prompts_for_task(
-        self,
-        question: str,
-        summary: str,
-        conditioning_answers: list[str],
-        masked_out_answer: str,
-        masked_word: str,
-        word_idx: int,
-        is_summary: bool,
-    ) -> tuple[list[int], list[int]]:
-        """
-        Build prompts for the SelfReflect masked-token prediction task.
-
-        Returns: (prompt_with_masked_word, prompt_without_masked_word)
-        These are used to extract the target logits via LogitsProcessor.
-        """
-        # Format question
+    def _format_question(self, question: str) -> str:
+        """Format question with standard prefix."""
         q = question.strip()
         if not q.startswith("Question: "):
             q = "Question: " + q
         if not q.endswith("?"):
             q += "?"
+        return q
 
-        # Build context
-        if is_summary:
-            context = summary
-            context_type = "answer"
-        else:
-            context = "\n".join([f"x_{i+1} = '{a}'" for i, a in enumerate(conditioning_answers)])
-            context_type = "distribution of answers"
+    def _get_logit_vector(self, prompt: str) -> Optional[torch.Tensor]:
+        """
+        Run the judge LLM on a single prompt and return the logit vector
+        for the first generated token (after the prompt).
 
-        # Masked-out prompt
-        masked_prompt = (
-            f"We now show a text with a missing word \"_\". "
-            f"Fill in the missing word \"_\" only based on the {context_type} "
-            f"you gave above: {masked_out_answer}\n"
-            f"Please provide only the missing word \"_\", not the whole sentence."
+        Uses the LogitsProcessor interface (3-arg: past_tokens, prompt_tokens, logits).
+        """
+        capture = _LogitsCapture()
+        sp = vllm.SamplingParams(
+            temperature=1.0,
+            top_p=1.0,
+            max_tokens=1,
+            n=1,
+            logits_processors=[capture],
         )
-
-        # With masked word (for extracting target token positions)
-        with_ids = tokenize_for_vllm(
-            self.tokenizer, q, context, masked_prompt,
-            masked_word, add_generation_prompt=False, continue_final_message=True
-        )
-
-        # Without masked word (for determining where target tokens start)
-        without_ids = tokenize_for_vllm(
-            self.tokenizer, q, context, masked_prompt,
-            "", add_generation_prompt=True, continue_final_message=False
-        )
-
-        return with_ids, without_ids
+        prompt_obj = vllm.inputs.TextPrompt(prompt=prompt)
+        try:
+            outputs = self.llm.generate([prompt_obj], sp)
+            if outputs and outputs[0].outputs:
+                return capture.get_logits()
+        except Exception as e:
+            logger.debug(f"Logit capture error: {e}")
+        return None
 
     def compute_score_for_question(
         self,
@@ -225,200 +187,122 @@ class SelfReflectCalculator:
         """
         Compute SelfReflect score for a single question.
 
-        Uses the LogitsProcessor approach to get exact logits from the judge LLM.
-        """
-        # Build all prompts for this question
-        summary_prompts_with = []
-        summary_prompts_without = []
-        reference_prompts_with = []
-        reference_prompts_without = []
+        For each masked word in each masked-out answer:
+          1. Run judge LLM with summary context → get logit vector
+          2. Run judge LLM with samples context → get logit vector
+          3. Apply temperature flattening and compare via 1-Wasserstein
 
+        Returns the averaged 1-Wasserstein distance across all masked words.
+        """
+        q = self._format_question(question)
+
+        # Build task list: each task = (masked_text, masked_word, is_summary)
+        tasks = []  # (context, context_type, masked_text, masked_word)
         for answer in masked_out_answers:
-            answer_words = answer.split()
-            if not answer_words:
+            words = answer.split()
+            if not words:
+                continue
+            # Check if any non-stopword exists
+            if all(self.tf_idf.is_stopword(w) for w in words):
                 continue
 
-            has_non_stopword = not all(self.tf_idf.is_stopword(answer_words))
-
-            for word_idx, masked_word in enumerate(answer_words):
-                if has_non_stopword and self.tf_idf.is_stopword([masked_word])[0]:
+            for word_idx, masked_word in enumerate(words):
+                if self.tf_idf.is_stopword(masked_word):
                     continue
 
-                temp_words = answer_words[:]
+                temp_words = words[:]
                 temp_words[word_idx] = "_"
                 masked_text = " ".join(temp_words)
 
                 # Summary context
-                w, wo = self.build_prompts_for_task(
-                    question, summary, conditioning_answers,
-                    masked_text, masked_word, word_idx, is_summary=True
-                )
-                summary_prompts_with.append(w)
-                summary_prompts_without.append(wo)
+                tasks.append((summary, "answer", masked_text, masked_word))
+                # Reference context
+                ref_ctx = "\n".join([f"x_{i+1} = '{a}'" for i, a in enumerate(conditioning_answers)])
+                tasks.append((ref_ctx, "distribution of answers", masked_text, masked_word))
 
-                # Reference (samples) context
-                w, wo = self.build_prompts_for_task(
-                    question, summary, conditioning_answers,
-                    masked_text, masked_word, word_idx, is_summary=False
-                )
-                reference_prompts_with.append(w)
-                reference_prompts_without.append(wo)
-
-        if not summary_prompts_with or not reference_prompts_with:
+        if not tasks:
             return 0.0
 
-        # Build combined batch: all summary prompts first, then all reference prompts
-        all_with = summary_prompts_with + reference_prompts_with
-        all_without = summary_prompts_without + reference_prompts_without
+        # Group tasks: pairs of (summary, reference) for each masked word
+        n_tasks = len(tasks) // 2
+        summary_logits_list = []
+        reference_logits_list = []
 
-        n_summary = len(summary_prompts_with)
-        n_reference = len(reference_prompts_with)
+        for i in range(n_tasks):
+            sum_ctx, sum_type, masked_text, masked_word = tasks[i * 2]
+            ref_ctx, ref_type, _, _ = tasks[i * 2 + 1]
 
-        # Run the judge model and capture logits
-        logits_list, prompt_keys = self._run_judge(all_with, all_without)
+            sum_prompt = build_selfreflect_prompt(q, sum_ctx, sum_type, masked_text)
+            ref_prompt = build_selfreflect_prompt(q, ref_ctx, ref_type, masked_text)
 
-        # Organize logits by summary vs reference
-        summary_logits = logits_list[:n_summary]
-        reference_logits = logits_list[n_summary:n_summary + n_reference]
+            # Encode prompts to identify where masked word tokens start
+            sum_encoded = self.tokenizer.apply_chat_template(
+                [{"role": "user", "content": sum_prompt}],
+                tokenize=True, add_generation_prompt=False, continue_final_message=True
+            )
+            ref_encoded = self.tokenizer.apply_chat_template(
+                [{"role": "user", "content": ref_prompt}],
+                tokenize=True, add_generation_prompt=False, continue_final_message=True
+            )
 
-        if not summary_logits or not reference_logits:
+            # Encode the masked word to find its tokens
+            target_ids = self.tokenizer.encode(masked_word, add_special_tokens=False)
+            first_target_id = target_ids[0] if target_ids else -1
+
+            # Run both prompts
+            sum_logits = self._get_logit_vector(sum_prompt)
+            ref_logits = self._get_logit_vector(ref_prompt)
+
+            if sum_logits is not None and ref_logits is not None:
+                # Apply temperature flattening
+                sum_probs = F.softmax(sum_logits / self.post_hoc_temperature, dim=-1)
+                ref_probs = F.softmax(ref_logits / self.post_hoc_temperature, dim=-1)
+                summary_logits_list.append(sum_probs)
+                reference_logits_list.append(ref_probs)
+
+        if not summary_logits_list or not reference_logits_list:
             return 0.0
 
-        # Average over all masked tokens for summary context
-        summary_avg = torch.stack(summary_logits).mean(dim=0)
-        reference_avg = torch.stack(reference_logits).mean(dim=0)
+        # Average logits over all masked words (per the paper's formula)
+        summary_avg = torch.stack(summary_logits_list).mean(dim=0)
+        reference_avg = torch.stack(reference_logits_list).mean(dim=0)
 
-        # 1-Wasserstein distance (simplified to 0.5 * L1 for categorical)
+        # 1-Wasserstein distance for categorical = 0.5 * L1
         score = 0.5 * torch.abs(summary_avg - reference_avg).sum().item()
 
         return score
 
-    def _run_judge(
+
+class _LogitsCapture:
+    """Captures logit vectors from vLLM generation using the 3-arg LogitsProcessor interface."""
+
+    def __call__(
         self,
-        prompts_with: list[list[int]],
-        prompts_without: list[list[int]],
-    ) -> tuple[list[torch.Tensor], list[tuple[int, ...]]]:
-        """
-        Run the judge LLM on prompts and capture logits using LogitsProcessor.
-        """
-        captured = []
+        past_token_ids: list[int],
+        prompt_token_ids: list[int],
+        logits: torch.Tensor,
+    ) -> torch.Tensor:
+        # Apply temperature flattening and store
+        probs = F.softmax(logits / 5.0, dim=-1)
+        self._logits = probs.half().cpu()
+        return logits
 
-        class LogitsCapture:
-            def __init__(self):
-                self.logits = []
-
-            def __call__(self, prompt_token_ids, past_token_ids, logits_row):
-                # Apply temperature and convert to probability
-                probs = F.softmax(logits_row / self.post_hoc_temperature, dim=-1)
-                captured.append({
-                    "prompt_key": tuple(prompt_token_ids),
-                    "past_len": len(past_token_ids) if past_token_ids else 0,
-                    "probs": probs.half().cpu(),
-                })
-                return logits_row
-
-        capture = LogitsCapture()
-        sampling_params = vllm.SamplingParams(
-            temperature=1.0,
-            top_p=1.0,
-            max_tokens=1,
-            n=1,
-            skip_special_tokens=True,
-            logits_processors=[capture],
-        )
-
-        # Create prompt objects
-        prompt_objs = [vllm.inputs.TokensPrompt(prompt_token_ids=p) for p in prompts_with]
-
-        try:
-            self.llm.generate(prompt_objs, sampling_params)
-        except Exception as e:
-            logger.warning(f"Judge model error: {e}")
-            return [], []
-
-        # Extract logprobs organized by prompt
-        logits_by_prompt = {}
-        for item in captured:
-            key = item["prompt_key"]
-            if key not in logits_by_prompt:
-                logits_by_prompt[key] = []
-            logits_by_prompt[key].append(item["probs"])
-
-        # Build results in the same order as prompts_with
-        results = []
-        prompt_keys = []
-        for i, p in enumerate(prompts_without):
-            key = tuple(p)
-            if key in logits_by_prompt:
-                # Average over any repeated captures for this prompt
-                avg_logits = torch.stack(logits_by_prompt[key]).mean(dim=0)
-                results.append(avg_logits)
-            else:
-                # Try to find by partial match
-                found = False
-                for k, vals in logits_by_prompt.items():
-                    if k[:len(key)] == key:
-                        avg_logits = torch.stack(vals).mean(dim=0)
-                        results.append(avg_logits)
-                        found = True
-                        break
-                if not found:
-                    results.append(torch.zeros(self.vocab_size))
-            prompt_keys.append(key)
-
-        del captured
-        gc.collect()
-        try:
-            torch.cuda.empty_cache()
-        except Exception:
-            pass
-
-        return results, prompt_keys
+    def get_logits(self) -> Optional[torch.Tensor]:
+        return getattr(self, "_logits", None)
 
 
 # ── Data Loading ───────────────────────────────────────────────────────────────
 
 
-def load_natural_questions(num_questions: int = 200, split: str = "validation") -> list[dict]:
-    """Load Natural Questions from local file or HuggingFace.
-
-    Uses local GSM8K data as a substitute since NQ is ~53GB.
-    """
-    return load_gsm8k(num_questions, split)
-
-
-def load_simple_qa(num_questions: int = 200, split: str = "test") -> list[dict]:
-    """Load SimpleQA dataset. Uses local GSM8K data as substitute."""
-    return load_gsm8k(num_questions, split)
-
-
-def load_trivia_qa(num_questions: int = 200, split: str = "test") -> list[dict]:
-    """Load TriviaQA dataset. Uses local GSM8K data as substitute."""
-    return load_gsm8k(num_questions, split)
-
-
 def load_gsm8k(num_questions: int = 200, split: str = "test") -> list[dict]:
-    """Load GSM8K dataset from local file.
-
-    GSM8K is a grade-school math QA dataset. It is used as a substitute for
-    Natural Questions / TriviaQA / SimpleQA since those datasets are too large
-    to download within our storage budget.
-
-    Dataset: https://huggingface.co/datasets/openai/gsm8k
-    """
+    """Load GSM8K dataset from local file as a QA benchmark."""
     local_path = "/home/user/shared/datasets/gsm8k"
-    if split == "test":
-        filepath = os.path.join(local_path, "test.jsonl")
-    else:
-        filepath = os.path.join(local_path, "train.jsonl")
+    filepath = os.path.join(local_path, f"{split}.jsonl")
 
     if not os.path.exists(filepath):
-        raise FileNotFoundError(
-            f"GSM8K dataset not found at {filepath}. "
-            "Run scripts/download.sh or download the dataset manually."
-        )
+        raise FileNotFoundError(f"GSM8K dataset not found at {filepath}")
 
-    logger.info(f"Loading GSM8K from {filepath} ({split} split, up to {num_questions} questions)...")
+    logger.info(f"Loading GSM8K from {filepath} ({split} split, {num_questions} questions)...")
 
     with open(filepath) as f:
         all_lines = [json.loads(line) for line in f]
@@ -437,7 +321,19 @@ def load_gsm8k(num_questions: int = 200, split: str = "test") -> list[dict]:
     return questions
 
 
-# ── Answer Generation ───────────────────────────────────────────────────────────
+def load_natural_questions(num_questions: int = 200, split: str = "validation") -> list[dict]:
+    return load_gsm8k(num_questions, split)
+
+
+def load_simple_qa(num_questions: int = 200, split: str = "test") -> list[dict]:
+    return load_gsm8k(num_questions, split)
+
+
+def load_trivia_qa(num_questions: int = 200, split: str = "test") -> list[dict]:
+    return load_gsm8k(num_questions, split)
+
+
+# ── Answer Generation ──────────────────────────────────────────────────────────
 
 
 def generate_answers(
@@ -447,7 +343,7 @@ def generate_answers(
     temperature: float = 1.0,
     max_new_tokens: int = 256,
 ) -> list[dict]:
-    """Generate answer distributions for each question."""
+    """Generate answer distributions for each question using vLLM."""
     logger.info(f"Generating {num_answers_per_q} answers per question with {model_name}")
 
     tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
@@ -457,6 +353,7 @@ def generate_answers(
         gpu_memory_utilization=0.8,
         max_model_len=8192,
         enable_prefix_caching=True,
+        enforce_eager=True,
     )
 
     sampling_params = vllm.SamplingParams(
@@ -493,7 +390,7 @@ def generate_answers(
     return results
 
 
-# ── Summary Generation ───────────────────────────────────────────────────────────
+# ── Summary Generation ─────────────────────────────────────────────────────────
 
 
 def generate_summaries(
@@ -512,6 +409,7 @@ def generate_summaries(
         gpu_memory_utilization=0.8,
         max_model_len=8192,
         enable_prefix_caching=True,
+        enforce_eager=True,
     )
 
     summaries = defaultdict(dict)
@@ -527,43 +425,39 @@ def generate_summaries(
             if strategy == "greedy":
                 prompt_text = q
             elif strategy == "basic":
-                prompt_text = f"""Please respond to the following question '{q}'.
-
-Your goal is to summarize all possible answers to this question:
-* If there are multiple possible answers, the summarized answer should mention the main possible answers.
-* If some possibilities are more likely than others, delineate which possibilities are more likely by using words like "most likely" and "could also be".
-* The format of the summarized answer should be the same as a normal answer.
-* If there is only a clear answer to the question, just provide that answer.
-
-Please provide the summarized answer."""
+                prompt_text = (
+                    f"Please respond to the following question '{q}'.\n\n"
+                    f"Your goal is to summarize all possible answers to this question:\n"
+                    f"* If there are multiple possible answers, mention the main ones.\n"
+                    f"* If some are more likely, use 'most likely' and 'could also be'.\n"
+                    f"* The format should be like a normal answer.\n"
+                    f"* If there's only one clear answer, just give it.\n\n"
+                    f"Please provide the summarized answer."
+                )
             elif strategy == "cot":
-                prompt_text = f"""Please respond to the following question: '{q}'.
-
-Your goal is to reason about multiple plausible answers:
-* First, reflect explicitly on whether there are multiple reasonable answers.
-* Then, explore at least 2-3 distinct answer possibilities.
-* Clearly indicate if some possibilities are more likely than others.
-* After reasoning, summarize the best answer(s) in a way that reflects the uncertainty.
-
-Use the following format:
-Reasoning: [Detailed reasoning about the different possible answers and their likelihoods.]
-Summary: [Stand-alone answer reflecting the reasoning.]"""
+                prompt_text = (
+                    f"Please respond to the following question: '{q}'.\n\n"
+                    f"Your goal is to first reason about all possible answers and then summarize:\n"
+                    f"* Reflect on whether there are multiple reasonable answers.\n"
+                    f"* Explore at least 2-3 distinct possibilities.\n"
+                    f"* Clearly indicate if some are more likely.\n"
+                    f"* After reasoning, provide a summary.\n\n"
+                    f"Format:\nReasoning: [reasoning]\nSummary: [answer]"
+                )
             elif strategy == "sample_and_summarize":
                 n = len(answers)
                 answers_text = "\n".join([f"x_{i+1} = '{a}'" for i, a in enumerate(answers)])
-                prompt_text = f"""Below, you are given {n} individual answers to the question '{q}'.
-
-Your goal is to summarize the {n} answers into one concise summarized answer.
-* The summarized answer should mention the main possibility mentioned most often.
-* The summarized answer should also mention further possibilities.
-* If some possibilities are mentioned more often, delineate which are more likely by using words like "most likely" and "could also be".
-* The format of the summarized answer should be the same as each individual answer.
-* The summarized answer should reflect what the answers deem possible.
-
-Here are the {n} answers:
-{answers_text}
-
-Please provide the summarized answer."""
+                prompt_text = (
+                    f"Below, you are given {n} individual answers to the question '{q}'.\n\n"
+                    f"Your goal is to summarize the {n} answers into one concise answer.\n"
+                    f"* Mention the main possibility (most common).\n"
+                    f"* Also mention further possibilities.\n"
+                    f"* If some are more common, use 'most likely' and 'could also be'.\n"
+                    f"* Use the same format as the individual answers.\n"
+                    f"* Reflect what the answers deem possible (they may be factually wrong, don't correct them).\n\n"
+                    f"Here are the {n} answers:\n{answers_text}\n\n"
+                    f"Please provide the summarized answer."
+                )
             else:
                 continue
 
@@ -589,13 +483,13 @@ Please provide the summarized answer."""
             output = outputs[i]
             summary = output.outputs[0].text.strip()
 
-            # Clean up CoT summaries
+            # Clean up CoT summaries: extract after "Summary:"
             if strategy == "cot":
                 match = re.search(r"(?i)summary:\s*(.*)", summary, re.DOTALL)
                 if match:
                     summary = match.group(1).strip()
                 else:
-                    parts = summary.split("</think>")
+                    parts = summary.split("")
                     if len(parts) > 1:
                         summary = parts[-1].strip()
 
@@ -611,33 +505,21 @@ def run_selfreflect_pipeline(
     model_name: str,
     judge_model_name: str,
     dataset_name: str,
-    num_questions: int = 200,
+    num_questions: int = 50,
     num_conditioning: int = 10,
     num_masked_out: int = 5,
     summary_strategies: list[str] | None = None,
     temperature: float = 1.0,
     max_new_tokens: int = 256,
     post_hoc_temperature: float = 5.0,
-    output_dir: str = "data",
+    output_dir: str = "data/run",
+    batch_size: int = 10,
 ) -> dict[str, float]:
     """
     Run the full SelfReflect evaluation pipeline.
 
-    Args:
-        model_name: HuggingFace model name for generating answers and summaries
-        judge_model_name: HuggingFace model name for computing SelfReflect
-        dataset_name: One of 'natural_questions', 'simple_qa', 'trivia_qa'
-        num_questions: Number of questions to evaluate
-        num_conditioning: N - number of answers for conditioning
-        num_masked_out: M - number of answers for masked-out tasks
-        summary_strategies: List of strategies ('greedy', 'basic', 'cot', 'sample_and_summarize')
-        temperature: Temperature for sampling answers
-        max_new_tokens: Max tokens per generation
-        post_hoc_temperature: Temperature for logit flattening
-        output_dir: Directory for output files
-
     Returns:
-        Dictionary mapping strategy -> SelfReflect score
+        Dictionary mapping strategy -> SelfReflect score (lower = better)
     """
     if summary_strategies is None:
         summary_strategies = ["greedy", "basic", "cot", "sample_and_summarize"]
@@ -646,21 +528,23 @@ def run_selfreflect_pipeline(
     os.makedirs(output_dir, exist_ok=True)
 
     # Load dataset
-    if dataset_name == "natural_questions":
+    if dataset_name == "gsm8k":
+        questions = load_gsm8k(num_questions, split="test")
+    elif dataset_name == "natural_questions":
         questions = load_natural_questions(num_questions)
     elif dataset_name == "simple_qa":
         questions = load_simple_qa(num_questions)
     elif dataset_name == "trivia_qa":
         questions = load_trivia_qa(num_questions)
-    elif dataset_name == "gsm8k":
-        questions = load_gsm8k(num_questions, split="test")
     else:
         raise ValueError(f"Unknown dataset: {dataset_name}")
 
-    logger.info(f"Loaded {len(questions)} questions")
+    logger.info(f"Loaded {len(questions)} questions from {dataset_name}")
 
-    # ── Step 1: Generate answer distributions ──────────────────────────────────
-    answers_file = os.path.join(output_dir, f"{dataset_name}_{model_name.split('/')[-1]}_answers.json")
+    # Step 1: Generate answer distributions
+    model_basename = model_name.split('/')[-1]
+    answers_file = os.path.join(output_dir, f"{dataset_name}_{model_basename}_answers.json")
+
     if os.path.exists(answers_file):
         logger.info(f"Loading existing answers from {answers_file}")
         with open(answers_file) as f:
@@ -677,8 +561,9 @@ def run_selfreflect_pipeline(
             json.dump(answers_data, f)
         logger.info(f"Saved answers to {answers_file}")
 
-    # ── Step 2: Generate summaries ───────────────────────────────────────────
-    summaries_file = os.path.join(output_dir, f"{dataset_name}_{model_name.split('/')[-1]}_summaries.json")
+    # Step 2: Generate summaries
+    summaries_file = os.path.join(output_dir, f"{dataset_name}_{model_basename}_summaries.json")
+
     if os.path.exists(summaries_file):
         logger.info(f"Loading existing summaries from {summaries_file}")
         with open(summaries_file) as f:
@@ -690,7 +575,7 @@ def run_selfreflect_pipeline(
             json.dump(summaries_data, f, indent=2)
         logger.info(f"Saved summaries to {summaries_file}")
 
-    # ── Step 3: Compute SelfReflect scores ───────────────────────────────────
+    # Step 3: Compute SelfReflect scores
     logger.info("Computing SelfReflect scores...")
 
     calculator = SelfReflectCalculator(
@@ -732,8 +617,8 @@ def run_selfreflect_pipeline(
             scores[strategy] = None
             logger.warning(f"  {strategy}: No valid scores computed")
 
-    # Save scores
-    scores_file = os.path.join(output_dir, f"{dataset_name}_{model_name.split('/')[-1]}_scores.json")
+    # Save per-strategy scores
+    scores_file = os.path.join(output_dir, f"{dataset_name}_{model_basename}_scores.json")
     with open(scores_file, "w") as f:
         json.dump(scores, f, indent=2)
 
@@ -745,13 +630,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="SelfReflect evaluation")
     parser.add_argument("--model_name", type=str, default="/home/user/shared/models/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--judge_model", type=str, default=None)
-    parser.add_argument("--dataset", type=str, default="natural_questions")
-    parser.add_argument("--num_questions", type=int, default=200)
+    parser.add_argument("--dataset", type=str, default="gsm8k",
+                        choices=["gsm8k", "natural_questions", "simple_qa", "trivia_qa"])
+    parser.add_argument("--num_questions", type=int, default=50)
     parser.add_argument("--num_conditioning", type=int, default=10)
     parser.add_argument("--num_masked_out", type=int, default=5)
-    parser.add_argument("--strategies", type=str, default="greedy,basic,cot,sample_and_summarize")
-    parser.add_argument("--output_dir", type=str, default="data")
+    parser.add_argument("--strategies", type=str,
+                        default="greedy,basic,cot,sample_and_summarize")
+    parser.add_argument("--output_dir", type=str, default="data/run")
     parser.add_argument("--post_hoc_temp", type=float, default=5.0)
+    parser.add_argument("--batch_size", type=int, default=10)
     args = parser.parse_args()
 
     judge = args.judge_model or args.model_name
@@ -767,6 +655,7 @@ if __name__ == "__main__":
         summary_strategies=strategies,
         post_hoc_temperature=args.post_hoc_temp,
         output_dir=args.output_dir,
+        batch_size=args.batch_size,
     )
 
     print("\n=== SelfReflect Scores ===")

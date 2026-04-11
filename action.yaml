@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Fix setup.sh: use 'uv pip install' (correct subcommand), skip install if packages already exist."
+notes: "Full SelfReflect pipeline: generate answers, summaries, compute SelfReflect scores for all 4 strategies on GSM8K. Uses vLLM LogitsProcessor (3-arg) for logit capture. Core claim: sample_and_summarize beats greedy."
