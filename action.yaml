@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "SelfReflect evaluation on GSM8K (50 Q, N=10, M=5) with all 4 strategies. Tests core claim: greedy baseline should match or beat basic/CoT; sample_and_summarize should beat greedy."
+notes: "Full SelfReflect evaluation: 50 GSM8K questions, N=10 conditioning, M=5 masked-out, all 4 strategies (greedy, basic, cot, sample_and_summarize). Core claim: greedy >= basic/cot, sample_and_summarize < greedy. Uses Qwen2.5-1.5B-Instruct with vLLM logit capture."
