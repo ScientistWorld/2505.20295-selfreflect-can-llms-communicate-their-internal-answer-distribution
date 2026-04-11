@@ -22,9 +22,11 @@ SHARED_MODELS="/home/user/shared/models"
 mkdir -p "$SHARED_MODELS"
 
 # Set HF environment for this download session
-export HF_HOME="/home/user/shared/models/hf_cache"
-export HF_DATASETS_CACHE="/home/user/shared/datasets"
-mkdir -p "$HF_HOME"
+# NOTE: The scratch space (/scratch/gpfs/...) may be full.
+# Use local data dir for any new downloads.
+export HF_HOME="${HF_HOME:-/home/user/data/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/datasets}"
+mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE"
 
 # ── Verify existing models ─────────────────────────────────────────────────────
 Q15B="$SHARED_MODELS/Qwen2.5-1.5B-Instruct"
@@ -32,6 +34,11 @@ if [ -f "$Q15B/model.safetensors" ]; then
     echo "✓ Qwen2.5-1.5B-Instruct found at $Q15B"
 else
     echo "✗ Qwen2.5-1.5B-Instruct NOT found at $Q15B"
+    echo "  Downloading Qwen2.5-1.5B-Instruct..."
+    huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
+        --local-dir "$Q15B" \
+        --local-dir-use-symlinks False \
+        2>&1 | tail -5
 fi
 
 Q17B="$SHARED_MODELS/Qwen2.5-7B-Instruct"
@@ -46,25 +53,18 @@ else
         2>&1 | tail -5
 fi
 
-Q31B="$SHARED_MODELS/Qwen3-1.7B"
-if [ -f "$Q31B/model-00001-of-00002.safetensors" ]; then
-    echo "✓ Qwen3-1.7B found at $Q31B"
+Q17B_LOCAL="$HOME/Qwen3-1.7B"
+Q3LOCAL="$SHARED_MODELS/Qwen3-1.7B"
+if [ -f "$Q3LOCAL/model-00001-of-00002.safetensors" ]; then
+    echo "✓ Qwen3-1.7B found at $Q3LOCAL"
 else
-    echo "✗ Qwen3-1.7B NOT found at $Q31B"
-fi
-
-# Also check if Qwen2.5-7B-Instruct is in HF cache
-HF_CACHE="$HF_HOME/hub/models--Qwen--Qwen2.5-7B-Instruct"
-if [ -d "$HF_CACHE" ]; then
-    echo "✓ Qwen2.5-7B-Instruct found in HF cache at $HF_CACHE"
-else
-    echo "  Qwen2.5-7B-Instruct NOT in HF cache"
+    echo "✗ Qwen3-1.7B NOT found at $Q3LOCAL"
 fi
 
 echo ""
 echo "=== Download Complete ==="
 echo "Qwen2.5-1.5B-Instruct: $Q15B"
 echo "Qwen2.5-7B-Instruct: $Q17B"
-echo "Qwen3-1.7B: $Q31B"
+echo "Qwen3-1.7B: $Q3LOCAL"
 echo ""
-echo "To use these models in the container, set HF_HOME=/home/user/shared/models/hf_cache"
+echo "To use these models in the container, set HF_HOME=$HF_HOME"

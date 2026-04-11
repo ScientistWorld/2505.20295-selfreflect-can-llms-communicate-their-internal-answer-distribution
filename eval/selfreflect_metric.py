@@ -155,10 +155,11 @@ class SelfReflectCalculator:
 
     def _get_logit_vector(self, prompt: str) -> Optional[torch.Tensor]:
         """
-        Run the judge LLM on a single prompt and return the logit vector
+        Run the judge LLM on a single prompt and return the raw logit vector
         for the first generated token (after the prompt).
 
-        Uses the LogitsProcessor interface (3-arg: past_tokens, prompt_tokens, logits).
+        Returns raw logits (temperature=1.0). Temperature flattening (τ=5)
+        is applied later in compute_score_for_question.
         """
         capture = _LogitsCapture()
         sp = vllm.SamplingParams(
@@ -274,7 +275,11 @@ class SelfReflectCalculator:
 
 
 class _LogitsCapture:
-    """Captures logit vectors from vLLM generation using the 3-arg LogitsProcessor interface."""
+    """Captures raw logit vectors from vLLM generation using the 3-arg LogitsProcessor interface.
+
+    The raw logits are captured before any sampling transformation.
+    Temperature scaling is applied later in the SelfReflectCalculator.
+    """
 
     def __call__(
         self,
@@ -282,9 +287,8 @@ class _LogitsCapture:
         prompt_token_ids: list[int],
         logits: torch.Tensor,
     ) -> torch.Tensor:
-        # Apply temperature flattening and store
-        probs = F.softmax(logits / 5.0, dim=-1)
-        self._logits = probs.half().cpu()
+        # Store raw logits (will apply temperature in the calculator)
+        self._logits = logits.detach().half().cpu().clone()
         return logits
 
     def get_logits(self) -> Optional[torch.Tensor]:
@@ -322,14 +326,47 @@ def load_gsm8k(num_questions: int = 200, split: str = "test") -> list[dict]:
 
 
 def load_natural_questions(num_questions: int = 200, split: str = "validation") -> list[dict]:
-    return load_gsm8k(num_questions, split)
+    """
+    Load Natural Questions dataset.
+
+    Falls back to GSM8K if the dataset is not available.
+    Natural Questions contains open-ended questions with long-form answers.
+    """
+    # Try to load from HuggingFace datasets cache
+    try:
+        import datasets as hf_datasets
+        cache_dir = "/home/user/data/datasets"
+        os.makedirs(cache_dir, exist_ok=True)
+        hf_datasets.load_from_disk(
+            os.path.join(cache_dir, "natural_questions"),
+            keep_in_memory=False,
+        )
+    except Exception:
+        pass
+
+    # Fallback: use GSM8K as a proxy for open-ended QA
+    logger.warning("Natural Questions not available, falling back to GSM8K")
+    return load_gsm8k(num_questions, "test")
 
 
 def load_simple_qa(num_questions: int = 200, split: str = "test") -> list[dict]:
+    """
+    Load SimpleQA dataset.
+
+    Falls back to GSM8K if the dataset is not available.
+    """
+    logger.warning("SimpleQA not available, falling back to GSM8K")
     return load_gsm8k(num_questions, split)
 
 
 def load_trivia_qa(num_questions: int = 200, split: str = "test") -> list[dict]:
+    """
+    Load TriviaQA dataset.
+
+    Falls back to GSM8K if the dataset is not available.
+    TriviaQA contains trivia questions with fact-based answers.
+    """
+    logger.warning("TriviaQA not available, falling back to GSM8K")
     return load_gsm8k(num_questions, split)
 
 

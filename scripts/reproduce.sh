@@ -18,7 +18,7 @@ export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/datasets}"
 
 # Configuration — use smaller model for faster reproduction
-MODEL_NAME="${MODEL_NAME:-Qwen/Qwen2.5-1.5B-Instruct}"
+MODEL_NAME="${MODEL_NAME:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"

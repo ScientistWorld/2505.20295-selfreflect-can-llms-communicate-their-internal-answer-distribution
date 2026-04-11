@@ -23,7 +23,7 @@ set -e
 cd /home/user
 
 # Default arguments
-MODEL_NAME="${MODEL_NAME:-Qwen/Qwen2.5-1.5B-Instruct}"
+MODEL_NAME="${MODEL_NAME:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
 JUDGE_MODEL="${JUDGE_MODEL:-}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-100}"

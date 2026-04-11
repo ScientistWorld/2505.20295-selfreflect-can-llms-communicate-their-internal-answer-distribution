@@ -1,50 +1,24 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: selfreflect_score
+The SelfReflect metric measures how faithfully a single summary string represents an LLM's internal distribution over possible answers. Lower scores indicate a more faithful summary.
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+- **Metric**: selfreflect_score (×10⁻³, lower is better)
+- **How to measure**: SelfReflect score computed via masked-out word prediction (Section 3.2 of the paper). Compare judge LLM predictions given the summary vs. given the actual samples.
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Constraint: summary_length
+Summaries should be reasonably concise. The paper reports lengths alongside SelfReflect scores to distinguish faithfulness from simple concatenation of all samples.
 
-Three kinds of targets:
+- **Metric**: character count of generated summary (informational, no hard bound)
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
+## Ablation: greedy_as_baseline
+The greedy (temperature-0) answer provides a strong baseline when the LLM's distribution is unimodal. Single-decoding methods must beat this baseline to demonstrate genuine self-reflection.
 
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
+- **Metric**: selfreflect_score comparison: method_score < greedy_score
+- **Failure mode**: If single-decoding methods score equal to or worse than greedy, the paper's core claim is reproduced.
 
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
+## Ablation: sample_vs_single_decoding
+Sample & Summarize (explicitly sampling multiple answers and feeding back to the LLM) should outperform all single-decoding methods (greedy, basic, CoT).
 
-Example for a steganography paper:
-
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
-
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
-
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
-
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+- **Metric**: selfreflect_score comparison: sample_and_summarize_score < all_single_decoding_scores
+- **Failure mode**: If sample & summarize does not beat single-decoding, the method is broken.

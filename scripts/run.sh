@@ -9,8 +9,8 @@ cd /home/user
 # Use local model path
 MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 
-# Use packages from overlay (already installed in container)
-export PYTHONPATH="/usr/local/lib/python3.12/dist-packages:/home/user:$PYTHONPATH"
+# Set PYTHONPATH to include pre-installed packages
+export PYTHONPATH="/home/user/env_pykgs:/home/user:$PYTHONPATH"
 
 # Set HF environment to use shared cache and offline mode
 export HF_HOME="/home/user/shared/models/hf_cache"
@@ -18,14 +18,13 @@ export HF_DATASETS_CACHE="/home/user/shared/datasets"
 export PYTHONUNBUFFERED=1
 export VLLM_USE_V1=0
 
-# Use offline mode to avoid any network access
+# Use offline mode to avoid any network access on compute node
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 
 # Configuration - scaled for reproducibility
-# Paper uses N=50, M=50, 1000 questions. We scale down for budget.
 DATASET="${DATASET:-gsm8k}"
-NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
 NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
 STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
