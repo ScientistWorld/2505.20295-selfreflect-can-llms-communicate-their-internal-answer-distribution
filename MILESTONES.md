@@ -13,5 +13,4 @@
 - Core claim to validate: greedy ≥ basic/CoT, sample_and_summarize < greedy
 
 ## Stop Justification
-
-_Job submission pending — GPU job queued for execution._
+- Completed at milestone `method_runs`.

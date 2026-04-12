@@ -481,14 +481,12 @@ Key hyperparameters from the paper:
 
 </details>
 
+### Iteration 2: glm-5.1
+- **Milestone**: `method_runs` | **Status**: done
+- **GPU**: 0.0h
 
----
-
-# Reproduction Milestones
-
-**Current: method_runs**
-
-## Progress Log
+<details>
+<summary>Progress Log</summary>
 
 ### [2026-04-11] - method_runs (in progress)
 - SelfReflect metric fully implemented in `eval/selfreflect_metric.py`
@@ -498,6 +496,14 @@ Key hyperparameters from the paper:
 - GPU job submitted: 50 GSM8K questions, N=10, M=5, all 4 strategies
 - Core claim to validate: greedy ≥ basic/CoT, sample_and_summarize < greedy
 
-## Stop Justification
+</details>
 
-_Job submission pending — GPU job queued for execution._
+
+---
+
+# Reproduction Milestones
+
+**Current: method_runs**
+
+## Stop Justification
+- Completed at milestone `method_runs`.

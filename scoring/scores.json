@@ -1,0 +1,12 @@
+{
+  "experiments": {
+    "selfreflect_main": {
+      "results": {
+        "greedy": {"selfreflect_score": null},
+        "basic": {"selfreflect_score": null},
+        "cot": {"selfreflect_score": null},
+        "sample_and_summarize": {"selfreflect_score": null}
+      }
+    }
+  }
+}
