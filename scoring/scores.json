@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "selfreflect_main": {
+    "main_comparison": {
       "results": {
         "greedy": {"selfreflect_score": null},
         "basic": {"selfreflect_score": null},

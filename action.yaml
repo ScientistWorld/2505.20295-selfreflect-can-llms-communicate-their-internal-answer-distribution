@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Test job: SelfReflect pipeline with 10 GSM8K questions, N=5, M=3, strategies=greedy,sample_and_summarize. Validates end-to-end execution (vLLM logit capture, masked-token prediction, 1-Wasserstein scoring)."
+notes: "SelfReflect evaluation: 10 GSM8K questions, N=5, M=3, strategies=greedy,sample_and_summarize. Validates vLLM logit capture, masked-token prediction, and 1-Wasserstein scoring end-to-end."
