@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: method_runs
-notes: "Full SelfReflect evaluation: 50 GSM8K questions, N=10 conditioning, M=5 masked-out, all 4 strategies (greedy, basic, cot, sample_and_summarize). Core claim: greedy >= basic/cot, sample_and_summarize < greedy. Uses Qwen2.5-1.5B-Instruct with vLLM logit capture."
+notes: "Test job: SelfReflect pipeline with 10 GSM8K questions, N=5, M=3, strategies=greedy,sample_and_summarize. Validates end-to-end execution (vLLM logit capture, masked-token prediction, 1-Wasserstein scoring)."
