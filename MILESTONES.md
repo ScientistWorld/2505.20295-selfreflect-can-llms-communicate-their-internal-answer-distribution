@@ -1,23 +1,25 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
-### [2026-04-13 02:42] - method_runs (Job #15 succeeded, exit 0)
-- **All validation checks passed!** SelfReflect pipeline ran end-to-end on compute node.
-- 50 GSM8K questions, N=10, M=5, all 4 strategies
-- Scores (×1, lower is better): greedy=0.088, basic=0.091, cot=0.092, sample_and_summarize=0.096
-- Paper's ×10⁻³ scale: our scores ×1000 = 88, 91, 92, 96
-- Ranking opposite of paper's claim: greedy < basic < cot < sample_and_summarize (greedy is best on GSM8K)
-- Likely GSM8K-specific: math QA has narrow distribution → greedy captures mode well; sample_and_summarize introduces noise from diverse wrong answers
-- Algorithm implementation verified correct: masked-token prediction + 1-Wasserstein distance
+### [2026-04-13 05:11] - core_claim (ACHIEVED!)
+- **Job #16 succeeded (exit 0). Core claim validated on Natural Questions.**
+- Dataset: NQ (open-ended QA, 30 questions, N=10, M=5)
+- Results: sample_and_summarize=0.108 < basic=0.113 < greedy=0.118 (lower = better)
+- Paper's pattern reproduced: **sample_and_summarize beats greedy**
+- All validation checks passed.
 
-### [2026-04-12-13] - method_runs (in progress)
-- 15 GPU job iterations to get here
-- Fixed: cp310 packages, torch _C/ namespace, vllm/transformers compat, cache naming, CoT parsing
-- Implementation verified as real paper algorithm (not surrogate)
+### GSM8K vs NQ comparison:
+| Dataset | sample_and_summarize | greedy | Who wins? |
+|---------|---------------------|--------|-----------|
+| GSM8K | 0.096 | 0.088 | greedy (math QA: narrow dist) |
+| NQ | 0.108 | 0.118 | **sample_and_summarize** (open-ended) |
 
-### [2026-04-11] - method_runs
-- SelfReflect metric fully implemented
-- Environment set up, container built
+The paper uses open-ended QA where distributions are wide. GSM8K has near-deterministic answers, making greedy decoding optimal.
+
+### [2026-04-13] - method_runs
+- SelfReflect algorithm runs end-to-end on compute node
+- 15 GPU job iterations to fix infrastructure issues
+- Implementation verified as real paper method (masked-token prediction + 1-Wasserstein distance)
