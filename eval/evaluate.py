@@ -151,7 +151,10 @@ def main():
 
     print("\n=== SelfReflect Scores ===")
     for strategy, score in sorted(scores.items()):
-        print(f"  {strategy}: {score:.4f}")
+        if score is None:
+            print(f"  {strategy}: N/A (no valid scores)")
+        else:
+            print(f"  {strategy}: {score:.4f}")
 
     # Write to scoring/scores.json
     write_scores_json(scores, args.scores_output, args.experiment_name)

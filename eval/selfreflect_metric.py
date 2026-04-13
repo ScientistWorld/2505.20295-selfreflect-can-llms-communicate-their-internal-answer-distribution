@@ -176,7 +176,7 @@ class SelfReflectCalculator:
             q += "?"
         return q
 
-    def _get_logit_vector(self, prompt: str) -> Optional[torch.Tensor]:
+    def _get_logit_vector(self, prompt: str, debug_label: str = "prompt") -> Optional[torch.Tensor]:
         """
         Run the judge LLM on a single prompt and return the raw logit vector
         for the first generated token (after the prompt).
@@ -196,9 +196,13 @@ class SelfReflectCalculator:
         try:
             outputs = self.llm.generate([prompt_obj], sp)
             if outputs and outputs[0].outputs:
-                return capture.get_logits()
+                logits = capture.get_logits()
+                if logits is None:
+                    logger.warning(f"[{debug_label}] LogitsCapture returned None for prompt: {prompt[:80]}...")
+                    return None
+                return logits
         except Exception as e:
-            logger.debug(f"Logit capture error: {e}")
+            logger.warning(f"[{debug_label}] Logit capture error: {e}")
         return None
 
     def compute_score_for_question(
@@ -274,8 +278,8 @@ class SelfReflectCalculator:
             first_target_id = target_ids[0] if target_ids else -1
 
             # Run both prompts
-            sum_logits = self._get_logit_vector(sum_prompt)
-            ref_logits = self._get_logit_vector(ref_prompt)
+            sum_logits = self._get_logit_vector(sum_prompt, "summary")
+            ref_logits = self._get_logit_vector(ref_prompt, "reference")
 
             if sum_logits is not None and ref_logits is not None:
                 # Apply temperature flattening
@@ -603,13 +607,18 @@ def run_selfreflect_pipeline(
 
     # Step 1: Generate answer distributions
     model_basename = model_name.split('/')[-1]
-    answers_file = os.path.join(output_dir, f"{dataset_name}_{model_basename}_answers.json")
+    # Include N and M in filename to avoid cache mismatches
+    answers_file = os.path.join(output_dir, f"{dataset_name}_{model_basename}_N{num_conditioning}_M{num_masked_out}_answers.json")
 
     if os.path.exists(answers_file):
         logger.info(f"Loading existing answers from {answers_file}")
         with open(answers_file) as f:
             answers_data = json.load(f)
-    else:
+        # Verify we have enough answers for the requested N + M
+        if answers_data and len(answers_data[0]["answers"]) < num_conditioning + num_masked_out:
+            logger.warning(f"Cached answers have {len(answers_data[0]['answers'])} but need {num_conditioning + num_masked_out}. Regenerating...")
+            answers_data = None
+    if not answers_data or not (answers_data and len(answers_data[0]["answers"]) >= num_conditioning + num_masked_out):
         logger.info("Generating answer distributions...")
         answers_data = generate_answers(
             model_name, questions,
@@ -622,7 +631,7 @@ def run_selfreflect_pipeline(
         logger.info(f"Saved answers to {answers_file}")
 
     # Step 2: Generate summaries
-    summaries_file = os.path.join(output_dir, f"{dataset_name}_{model_basename}_summaries.json")
+    summaries_file = os.path.join(output_dir, f"{dataset_name}_{model_basename}_N{num_conditioning}_summaries.json")
 
     if os.path.exists(summaries_file):
         logger.info(f"Loading existing summaries from {summaries_file}")
