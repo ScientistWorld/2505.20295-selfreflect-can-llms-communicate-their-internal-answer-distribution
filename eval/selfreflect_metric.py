@@ -610,6 +610,7 @@ def run_selfreflect_pipeline(
     # Include N and M in filename to avoid cache mismatches
     answers_file = os.path.join(output_dir, f"{dataset_name}_{model_basename}_N{num_conditioning}_M{num_masked_out}_answers.json")
 
+    answers_data = None
     if os.path.exists(answers_file):
         logger.info(f"Loading existing answers from {answers_file}")
         with open(answers_file) as f:
@@ -618,7 +619,7 @@ def run_selfreflect_pipeline(
         if answers_data and len(answers_data[0]["answers"]) < num_conditioning + num_masked_out:
             logger.warning(f"Cached answers have {len(answers_data[0]['answers'])} but need {num_conditioning + num_masked_out}. Regenerating...")
             answers_data = None
-    if not answers_data or not (answers_data and len(answers_data[0]["answers"]) >= num_conditioning + num_masked_out):
+    if answers_data is None:
         logger.info("Generating answer distributions...")
         answers_data = generate_answers(
             model_name, questions,
