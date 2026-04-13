@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "main_comparison": {
+    "legacy_reduced_run": {
       "results": {
         "greedy": {
           "selfreflect_score": 0.1177978515625
