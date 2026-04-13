@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Job #14: 50 questions, N=10, M=5, all 4 strategies. Fixed UnboundLocalError: answers_data not initialized before cache check. Cache files now use new N10_M5 naming so should regenerate fresh data."
+notes: "Job #15: 50 questions, N=10, M=5, all 4 strategies. Fixed: removed invalid split(\"\") in CoT parsing. Answers cached (N10_M5). Summaries cache cleared to include sample_and_summarize. SR scores next."
