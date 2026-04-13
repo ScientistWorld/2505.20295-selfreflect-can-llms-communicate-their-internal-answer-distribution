@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Fixed: use /usr/bin/python3.12 explicitly (not symlinked to 3.10). Container now has python3.12-minimal installed. PYTHONPATH and LD_LIBRARY_PATH correctly configured for torch_fix packages."
+notes: "Complete package rebuild for cp310 (Python 3.10): torch 2.5.1+cu121, vllm 0.6.6, transformers 5.5.3, sklearn 1.8.0, numpy 1.26.4 in /home/user/tmp/torch_fix310. Run.sh uses container python3 (3.10), LD_LIBRARY_PATH and PYTHONPATH correctly set. All imports verified."

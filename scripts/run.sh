@@ -6,17 +6,17 @@ set -e
 
 cd /home/user
 
-# Use Python 3.12 directly (system-installed in container, not symlinked to 3.10)
-PYTHON="/usr/bin/python3.12"
+# Use Python from container (Python 3.10)
+PYTHON="python3"
 
 # Use local model path
 MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 
-# LD_LIBRARY_PATH for torch and numpy shared libraries
-export LD_LIBRARY_PATH="/home/user/tmp/torch_fix/torch/lib:/home/user/tmp/torch_fix/numpy.libs:$LD_LIBRARY_PATH"
+# LD_LIBRARY_PATH for torch shared libraries
+export LD_LIBRARY_PATH="/home/user/tmp/torch_fix310/torch/lib:$LD_LIBRARY_PATH"
 
-# Set PYTHONPATH: torch_fix first (torch, vllm, transformers, sklearn, numpy)
-export PYTHONPATH="/home/user/tmp/torch_fix:/home/user:$PYTHONPATH"
+# Set PYTHONPATH: torch_fix310 for cp310 packages (torch, vllm, transformers, sklearn)
+export PYTHONPATH="/home/user/tmp/torch_fix310:/home/user:$PYTHONPATH"
 
 # Set HF environment to use shared cache and offline mode
 export HF_HOME="/home/user/shared/models/hf_cache"
