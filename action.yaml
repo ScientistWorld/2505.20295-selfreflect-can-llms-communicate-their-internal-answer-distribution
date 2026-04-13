@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run the paper-aligned SelfReflect evaluation on a normal 1-GPU node after the Ray import fix. setup.sh now removes any inherited broken Ray package and reinstalls pinned `ray==2.46.0` with the scientific stack before rerunning the 50-question Qwen2.5-7B Natural Questions benchmark for refreshed `scoring/scores.json`."
+notes: "Retry the paper-aligned SelfReflect evaluation after the wrapper-level WandB fix. The last job got through environment setup and answer generation, then failed in `eval/evaluate.py` because imported official modules called `wandb.log()` without `wandb.init()`. The wrapper now opens one offline WandB run around the full pipeline before rerunning the 50-question Qwen2.5-7B Natural Questions benchmark."

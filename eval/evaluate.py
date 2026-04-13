@@ -7,6 +7,7 @@ from argparse import Namespace
 from pathlib import Path
 
 import ray
+import wandb
 
 
 EVAL_ROOT = Path("/home/user/eval")
@@ -172,15 +173,31 @@ def evaluate(
         post_hoc_temperature=post_hoc_temperature,
     )
 
-    logger.info("Generating answers")
-    generate_answers_main(args)
-    ray.shutdown()
-    logger.info("Generating summaries")
-    generate_summaries_main(args)
-    ray.shutdown()
-    logger.info("Calculating SelfReflect")
-    avg_scores = calculate_score_main(args)
-    ray.shutdown()
+    run = wandb.run
+    created_run = False
+    if run is None:
+        run = wandb.init(
+            project="selfreflect_reproduction",
+            name=f"{dataset}-{Path(model_name).name}",
+            mode=os.environ.get("WANDB_MODE", "offline"),
+            reinit=True,
+        )
+        created_run = True
+
+    try:
+        logger.info("Generating answers")
+        generate_answers_main(args)
+        ray.shutdown()
+        logger.info("Generating summaries")
+        generate_summaries_main(args)
+        ray.shutdown()
+        logger.info("Calculating SelfReflect")
+        avg_scores = calculate_score_main(args)
+        ray.shutdown()
+    finally:
+        ray.shutdown()
+        if created_run and run is not None:
+            run.finish()
 
     summary_lengths = summarize_lengths(args.summaries_file, num_conditioning)
     return avg_scores, summary_lengths

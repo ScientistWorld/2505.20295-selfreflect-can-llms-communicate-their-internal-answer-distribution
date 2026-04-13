@@ -24,6 +24,8 @@ Reason:
 - The offline wheel-cache approach was not practical on the login node because downloading the full PyTorch stack exhausted local workspace storage. The container base has therefore been switched to a PyTorch CUDA runtime image so setup does not need to download the heavy Torch stack at all.
 - The latest GPU test job got through environment setup and into the official evaluation entrypoint, then failed on `scipy` import initialization from the scientific stack inherited from the base image. `environment/setup.sh` now force-reinstalls `numpy`, `scipy`, and `scikit-learn` to make the score path deterministic.
 - The following retry changed the failure site to `ModuleNotFoundError: No module named 'ray._private'` at the top-level `import ray` in `eval/evaluate.py`. This points to an incomplete Ray installation rather than a method bug, so `environment/setup.sh` now removes any inherited Ray package first and reinstalls the exact pinned `ray==2.46.0` runtime before rerunning the benchmark.
+- The latest normal-node retry confirmed the environment fix worked: the job started Ray, loaded Qwen2.5-7B twice for answer generation, completed the answer-generation stage, and entered summary generation before failing in the wrapper on `wandb.log()` because the imported official modules were run without a `wandb.init()` session.
+- `eval/evaluate.py` now initializes a single offline Weights & Biases run around the imported official pipeline so the next retry exercises the remaining summary and score stages instead of dying on the wrapper bug.
 
 ## Latest Measured Results
 
@@ -48,8 +50,8 @@ These numbers support the expected ordering, but they come from the reduced pipe
 
 Submit a GPU job that:
 - verifies `Qwen2.5-7B-Instruct` and the cached Natural Questions question file
-- runs `scripts/run.sh` with the 50-question cached benchmark target using the repaired scientific stack
-- reruns the same target after the deterministic Ray reinstall path
+- reruns `scripts/run.sh` with the 50-question cached benchmark target after the deterministic Ray reinstall path
+- validates that the wrapper-level offline `wandb.init()` fix lets summary generation and scoring complete
 - refreshes `scoring/scores.json`
 
 If `sample_and_summarize_n10 < greedy` and `basic` / `cot` do not beat `greedy`, the workspace can move to `core_claim`.

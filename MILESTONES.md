@@ -51,3 +51,8 @@
 - The next cluster retry moved the failure point again: the job now imports past the scientific stack and fails immediately on `import ray`.
 - This indicates the current environment is inheriting a broken Ray install from the base image rather than the pinned runtime dependency.
 - Updated `environment/setup.sh` to uninstall any inherited Ray package first and then reinstall the exact pinned `ray==2.46.0` runtime so the next job tests the official pipeline instead of the broken import path.
+
+### [2026-04-13 18:25] - method_runs
+- The first normal-node retry after the Ray fix made it through environment setup, launched the official answer-generation stage, and entered summary generation on Qwen2.5-7B with the cached 50-question Natural Questions benchmark.
+- The new failure is in the local wrapper rather than the paper code or environment: `eval/evaluate.py` imported the official modules directly, but `generate_summaries.py` expects an active `wandb.init()` before calling `wandb.log()`.
+- Patched `eval/evaluate.py` to create one offline Weights & Biases run around the imported official pipeline so the next submission can continue into full summary generation and score computation.
