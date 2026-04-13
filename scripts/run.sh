@@ -6,8 +6,8 @@ set -e
 
 cd /home/user
 
-# Use Python 3.12 explicitly (container base image has Python 3.10 but env_pykgs is compiled for 3.12)
-PYTHON=/usr/bin/python3.12
+# Use Python 3.12 from the container environment
+PYTHON=python3
 
 # Use local model path
 MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"

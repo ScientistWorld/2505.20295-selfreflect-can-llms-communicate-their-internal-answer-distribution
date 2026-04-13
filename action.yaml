@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "SelfReflect evaluation: 10 GSM8K questions, N=5, M=3, strategies=greedy,sample_and_summarize. Uses torch_fix (torch 2.10+cu128, vllm 0.19.0) with corrected PYTHONPATH and LD_LIBRARY_PATH."
+notes: "SelfReflect evaluation: 10 GSM8K questions, N=5, M=3, strategies=greedy,sample_and_summarize. Fixed: PYTHONPATH with torch_fix first, LD_LIBRARY_PATH for torch libs, python3 instead of /usr/bin/python3.12."
