@@ -17,6 +17,7 @@ Reason:
 - The older run used a reduced local implementation and a 1.5B model, so it is useful evidence that the pipeline works but not yet the cleanest paper-aligned `core_claim`.
 - The prior paper-aligned submission did not leave a completed run artifact or refreshed `scoring/scores.json`.
 - The next run is configured to use `Qwen2.5-7B-Instruct` on the cached 50-question Natural Questions subset with the official pipeline and `N=M=10`.
+- The first environment retry failed in `setup.sh` with a scheduler timeout, so `environment/setup.sh` was trimmed to remove redundant explicit `torch` and `numpy` installs.
 
 ## Latest Measured Results
 

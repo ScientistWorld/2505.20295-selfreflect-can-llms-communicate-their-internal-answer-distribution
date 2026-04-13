@@ -16,3 +16,8 @@
 - Re-audited the packaged benchmark after milestone reset and confirmed the active implementation is the real SelfReflect algorithm, not a surrogate.
 - Tightened all default scripts to the actually cached 50-question Natural Questions subset so the next run does not overclaim coverage.
 - Confirmed that `scoring/scores.json` is still stale legacy evidence and must be refreshed by a new paper-aligned GPU run before `core_claim` can be restored.
+
+### [2026-04-13 11:40] - method_runs
+- The paper-aligned resubmission was blocked by a `setup.sh` timeout rather than a method or script failure.
+- Reduced environment setup work by removing redundant explicit `torch` and `numpy` installs, leaving `vllm` to pull its compatible runtime dependencies.
+- Prepared the same paper-aligned smoke run for resubmission with the lighter environment.
