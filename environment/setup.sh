@@ -7,6 +7,11 @@ WHEEL_DIR="/home/user/environment/wheels"
 # step does not spend its budget on network downloads.
 if [ -d "$WHEEL_DIR" ] && find "$WHEEL_DIR" -name '*.whl' -print -quit >/dev/null 2>&1; then
   uv pip install --system --no-index --find-links "$WHEEL_DIR" \
+    --reinstall-package numpy \
+    --reinstall-package scipy \
+    --reinstall-package scikit-learn \
+    "numpy==2.1.3" \
+    "scipy==1.15.3" \
     "vllm==0.9.0" \
     "transformers==4.51.3" \
     "ray==2.46.0" \
@@ -24,6 +29,11 @@ if [ -d "$WHEEL_DIR" ] && find "$WHEEL_DIR" -name '*.whl' -print -quit >/dev/nul
 fi
 
 uv pip install --system \
+  --reinstall-package numpy \
+  --reinstall-package scipy \
+  --reinstall-package scikit-learn \
+  "numpy==2.1.3" \
+  "scipy==1.15.3" \
   "vllm==0.9.0" \
   "transformers==4.51.3" \
   "ray==2.46.0" \

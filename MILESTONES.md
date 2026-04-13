@@ -41,3 +41,8 @@
 - The next bottleneck was still setup-time package volume rather than a new compatibility issue.
 - Switched `environment/container.def` from a bare CUDA runtime image to a PyTorch CUDA runtime image so the heavy Torch/CUDA stack is present before `setup.sh` runs.
 - Kept the pinned Python-layer dependencies in `setup.sh` and prepared another retry of the same paper-aligned smoke run.
+
+### [2026-04-13 14:40] - method_runs
+- The rebuilt environment finally launched the paper-aligned job and reached `eval/evaluate.py`, which confirms the packaged SelfReflect pipeline still executes end-to-end up to scoring on the cluster.
+- The run then failed inside `scikit-learn` because the container was using a broken inherited `scipy` installation rather than a clean pinned scientific stack.
+- Forced `numpy`, `scipy`, and `scikit-learn` reinstalls in `environment/setup.sh` so the next submission can evaluate the official score computation instead of dying during import.

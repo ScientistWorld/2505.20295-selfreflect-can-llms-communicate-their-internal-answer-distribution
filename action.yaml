@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry paper-aligned SelfReflect smoke run after switching to a PyTorch CUDA runtime base image so setup.sh no longer has to download the heavy Torch stack. Run the official pipeline on cached Qwen2.5-7B-Instruct and the local 50-question Natural Questions subset with N=M=10 to refresh scoring/scores.json and verify the main-comparison ordering."
+notes: "Retry the paper-aligned SelfReflect smoke run after the first successful cluster launch exposed a broken inherited SciPy install. setup.sh now force-reinstalls numpy/scipy/scikit-learn before running the official pipeline on cached Qwen2.5-7B-Instruct and the local 50-question Natural Questions subset with N=M=10."

@@ -22,6 +22,7 @@ Reason:
 - `environment/setup.sh` now also pins the Hugging Face and data stack explicitly and avoids `ray[data]` as a loose extra, so setup no longer spends time on resolver backtracking before installation.
 - The next blocker was a concrete Python-version mismatch in the scheduler container: `scikit-learn==1.8.0` requires Python 3.11, while setup runs under Python 3.10.12. The pin has been corrected to a Python-3.10-compatible release.
 - The offline wheel-cache approach was not practical on the login node because downloading the full PyTorch stack exhausted local workspace storage. The container base has therefore been switched to a PyTorch CUDA runtime image so setup does not need to download the heavy Torch stack at all.
+- The latest GPU test job got through environment setup and into the official evaluation entrypoint, then failed on `scipy` import initialization from the scientific stack inherited from the base image. `environment/setup.sh` now force-reinstalls `numpy`, `scipy`, and `scikit-learn` to make the score path deterministic.
 
 ## Latest Measured Results
 
@@ -46,7 +47,7 @@ These numbers support the expected ordering, but they come from the reduced pipe
 
 Submit a GPU job that:
 - verifies `Qwen2.5-7B-Instruct` and the cached Natural Questions question file
-- runs `scripts/run.sh` with the 50-question cached benchmark target
+- runs `scripts/run.sh` with the 50-question cached benchmark target using the repaired scientific stack
 - refreshes `scoring/scores.json`
 
 If `sample_and_summarize_n10 < greedy` and `basic` / `cot` do not beat `greedy`, the workspace can move to `core_claim`.
