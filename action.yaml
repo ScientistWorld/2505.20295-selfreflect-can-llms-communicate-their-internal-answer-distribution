@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Submitting Job #11: testing torch 2.5.1+cu124 cp310 packages from /home/user/tmp/pkg310. Removed torch/_C namespace directory. Expect torch import to succeed this time."
+notes: "Job #11 fix: added all_special_tokens_extended property to PreTrainedTokenizerFast before vllm import. vllm 0.6.6 expects this attribute from transformers 4.x but it's missing in 5.x."
