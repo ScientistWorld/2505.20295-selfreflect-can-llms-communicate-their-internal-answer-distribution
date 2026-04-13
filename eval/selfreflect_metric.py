@@ -552,10 +552,6 @@ def generate_summaries(
                 match = re.search(r"(?i)summary:\s*(.*)", summary, re.DOTALL)
                 if match:
                     summary = match.group(1).strip()
-                else:
-                    parts = summary.split("")
-                    if len(parts) > 1:
-                        summary = parts[-1].strip()
 
             summaries[q][strategy] = summary
 
