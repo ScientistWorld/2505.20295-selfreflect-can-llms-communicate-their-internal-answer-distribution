@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Job #12: 50 questions, N=10, M=5, all 4 strategies. Previous job (#11) succeeded - got SR scores. This larger run should show sample_and_summarize beats greedy (paper's core claim). Naming fixed to match reference.json."
+notes: "Job #13: 50 questions, N=10, M=5, all 4 strategies. Fixed: cache filenames now include N/M params, old N=5 cache won't be reused. Added logit failure diagnostics. Previous run had 0.0000 for all - likely cache mismatch causing empty conditioning lists."
