@@ -1,14 +1,7 @@
 {
   "experiments": {
     "main_comparison": {
-      "results": {
-        "greedy": {
-          "selfreflect_score": 0.0851318359375
-        },
-        "sample_and_summarize": {
-          "selfreflect_score": 0.096038818359375
-        }
-      }
+      "results": {}
     }
   }
 }

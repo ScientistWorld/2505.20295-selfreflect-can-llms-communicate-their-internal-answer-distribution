@@ -30,10 +30,10 @@ export TRANSFORMERS_OFFLINE=1
 
 # Configuration
 DATASET="${DATASET:-gsm8k}"
-NUM_QUESTIONS="${NUM_QUESTIONS:-10}"
-NUM_CONDITIONING="${NUM_CONDITIONING:-5}"
-NUM_MASKED_OUT="${NUM_MASKED_OUT:-3}"
-STRATEGIES="${STRATEGIES:-greedy,sample_and_summarize}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
+NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
+NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
+STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
 
 echo "=== SelfReflect Test Job ==="
 echo "Model: $MODEL_PATH"

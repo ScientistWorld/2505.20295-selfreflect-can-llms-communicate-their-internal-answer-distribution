@@ -97,7 +97,13 @@ def write_scores_json(
         }
     }
 
-    for strategy, score in scores.items():
+    # Normalize strategy names to match reference.json naming convention
+    strategy_rename = {
+        "sample_and_summarize": "sample_and_summarize_n10",
+    }
+    renamed_scores = {strategy_rename.get(s, s): v for s, v in scores.items()}
+
+    for strategy, score in renamed_scores.items():
         output["experiments"][experiment_name]["results"][strategy] = {
             "selfreflect_score": score
         }
