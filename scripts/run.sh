@@ -13,10 +13,10 @@ PYTHON="python3"
 MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 
 # LD_LIBRARY_PATH for torch shared libraries
-export LD_LIBRARY_PATH="/home/user/tmp/torch_fix310/torch/lib:$LD_LIBRARY_PATH"
+export LD_LIBRARY_PATH="/home/user/tmp/pkg310/torch/lib:$LD_LIBRARY_PATH"
 
-# Set PYTHONPATH: torch_fix310 for cp310 packages (torch, vllm, transformers, sklearn)
-export PYTHONPATH="/home/user/tmp/torch_fix310:/home/user:$PYTHONPATH"
+# Set PYTHONPATH: pkg310 for cp310 packages (torch, vllm, transformers, sklearn, numpy)
+export PYTHONPATH="/home/user/tmp/pkg310:/home/user:$PYTHONPATH"
 
 # Set HF environment to use shared cache and offline mode
 export HF_HOME="/home/user/shared/models/hf_cache"

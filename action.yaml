@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Clean cp310 numpy extracted from wheel. All numpy .so files are cpython-310. LD_LIBRARY_PATH set. PYTHONPATH set. Ready for compute node test with Python 3.10."
+notes: "Rebuilt packages for cp310: torch 2.5.1+cu124, vllm 0.6.6, transformers 5.5.3, sklearn 1.7.2, scipy 1.15.3, numpy 1.26.4 in /home/user/tmp/pkg310. Removed _C namespace directories. LD_LIBRARY_PATH and PYTHONPATH correctly set. torch _C.so is cp310 version."
