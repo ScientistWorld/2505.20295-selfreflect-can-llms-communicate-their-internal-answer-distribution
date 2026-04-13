@@ -21,4 +21,4 @@
 - Core claim to validate: greedy ≥ basic/CoT, sample_and_summarize < greedy
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `none`.
