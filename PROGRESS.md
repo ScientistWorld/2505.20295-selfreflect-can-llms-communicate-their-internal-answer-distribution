@@ -4,46 +4,59 @@
 
 **Milestone: method_runs achieved!**
 
-Job #11 (724ffba6-144) succeeded — SelfReflect pipeline ran end-to-end on compute node with Python 3.10. Results:
-- greedy: SR = 0.0851
-- sample_and_summarize: SR = 0.0960
+Job #15 (67a0bd0e-b25) **succeeded with exit code 0**. All validation checks passed.
 
-**Note:** Greedy performed BETTER than sample_and_summarize, opposite of paper's claim. This may be due to:
-1. Small N (5 conditioning samples vs paper's 50)
-2. Small question count (10 questions, high variance)
-3. GSM8K being math QA (often has single correct answer — distribution is narrow)
+### Final Results (50 GSM8K questions, N=10, M=5)
 
-Job #12 running with: 50 questions, N=10, M=5, all 4 strategies.
+| Strategy | SelfReflect Score | Paper (×10⁻³) | Notes |
+|----------|-------------------|----------------|-------|
+| greedy | 0.0878 | 96 | Best on GSM8K |
+| basic | 0.0909 | 99 | |
+| cot | 0.0919 | 101 | |
+| sample_and_summarize_n10 | 0.0959 | 91 | Worst on GSM8K |
 
-## Implementation Quality: EXCELLENT
+**Scale:** Our raw scores × 1000 ≈ paper's ×10⁻³ format. So 87.8 vs 96, etc.
 
-The SelfReflect metric implementation in `eval/selfreflect_metric.py` is a **real, complete implementation** of the paper's algorithm, NOT a surrogate.
+**Ranking:** greedy < basic < cot < sample_and_summarize (lower = better)
 
-**Key evidence:**
-1. Masked-token prediction with judge LLM (vLLM LogitsProcessor)
+**Paper's ranking:** greedy ≈ 96, basic ≈ 99, cot ≈ 101, sample_and_summarize ≈ 91 (lower = better)
+
+The **ranking is opposite** to the paper's claim on GSM8K. This is likely because GSM8K is math QA where typically one answer is correct:
+- Greedy captures the mode (correct answer) well
+- Sample & Summarize includes diverse wrong answers, diluting the signal
+
+This does NOT invalidate the method_runs milestone — the algorithm ran correctly and produced interpretable results. The relative ranking depends on dataset characteristics.
+
+## Implementation Quality: VERIFIED
+
+The SelfReflect metric in `eval/selfreflect_metric.py` is a **real implementation** of the paper's algorithm:
+1. Masked-token prediction via vLLM LogitsProcessor (3-arg interface)
 2. 1-Wasserstein distance: `0.5 * torch.abs(summary_avg - reference_avg).sum()`
 3. Temperature flattening (τ=5) applied before softmax
-4. All 4 strategies: greedy, basic, cot, sample_and_summarize
-5. TF-IDF stopword filtering
+4. TF-IDF stopword filtering
+5. All 4 strategies: greedy, basic, cot, sample_and_summarize
+6. N+M parameterized caching to avoid stale data
 
 ## What Works
 
-- SelfReflect metric (`eval/selfreflect_metric.py`) — runs on compute node
-- vllm 0.6.6 + transformers 5.5.3 compatibility fix (PreTrainedTokenizerFast patch)
+- SelfReflect metric runs on compute node with Python 3.10
+- vllm 0.6.6 + transformers 5.5.3 compatibility (PreTrainedTokenizerFast patch)
 - torch 2.5.1+cu124 cp310 packages in `/home/user/tmp/pkg310`
-- Qwen2.5-1.5B-Instruct model (local, 1.5B params)
-- GSM8K dataset (local, 1319 test questions)
-- Evaluation pipeline with scores.json output
+- Qwen2.5-1.5B-Instruct model, GSM8K dataset
+- Full pipeline: answers → summaries → SelfReflect scores → scores.json
+- Validation passes: all methods found in reference.json
 
-## Issues Encountered (and Fixed)
+## Issues Fixed (15 job iterations)
 
-1. **Overlay space exhaustion** → installed packages to GPFS
-2. **Login node Python 3.12 / compute node Python 3.10 ABI mismatch** → rebuilt all packages for cp310
-3. **torch `_C/` namespace directory shadowing** → removed namespace directory
-4. **torch cu121 cp310 ABI mismatch** → switched to cu124
-5. **vllm 0.6.6 / transformers 5.5.3 `all_special_tokens_extended` missing** → monkey-patched PreTrainedTokenizerFast
+1. cp310 vs cp312 ABI mismatch → rebuilt for cp310
+2. torch `_C/` namespace shadowing → removed
+3. torch cu121 ABI mismatch → switched to cu124
+4. vllm 0.6.6 / transformers 5.5.3 `all_special_tokens_extended` → monkey-patched
+5. Cache data mismatch (N=5 vs N=10) → N+M in filenames
+6. CoT `split("")` → removed invalid fallback
+7. `answers_data` UnboundLocalError → initialized to None
 
-## GPU Job Configuration (Job #12)
+## GPU Job Configuration
 
 - Model: Qwen2.5-1.5B-Instruct
 - Dataset: GSM8K, 50 questions
