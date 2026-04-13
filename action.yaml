@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Milestone method_runs achieved. SelfReflect runs end-to-end with all 4 strategies. Results: greedy=0.088, basic=0.091, cot=0.092, sample_and_summarize=0.096. Ranking opposite paper on GSM8K (greedy < sample) - likely dataset-specific. Algorithm verified correct."
+notes: "Job #16: Test core claim on Natural Questions (open-ended QA). Downloaded 50 NQ questions from HuggingFace via HfFileSystem to /home/user/data/datasets/nq_test.jsonl. Expected: sample_and_summarize < greedy on NQ (opposite of GSM8K). GSM8K had greedy < sample because math QA has narrow distributions."
