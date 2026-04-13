@@ -28,12 +28,12 @@ export VLLM_USE_V1=0
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 
-# Configuration
-DATASET="${DATASET:-gsm8k}"
-NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
+# Configuration — use Natural Questions (open-ended QA) to test core claim
+DATASET="${DATASET:-natural_questions}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-30}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
 NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
-STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
+STRATEGIES="${STRATEGIES:-greedy,basic,sample_and_summarize}"
 
 echo "=== SelfReflect Test Job ==="
 echo "Model: $MODEL_PATH"
@@ -49,9 +49,15 @@ if [ ! -f "$MODEL_PATH/model.safetensors" ]; then
     exit 1
 fi
 
-# Verify dataset exists
-if [ ! -f "/home/user/shared/datasets/gsm8k/test.jsonl" ]; then
-    echo "ERROR: GSM8K dataset not found"
+# Verify NQ dataset exists (fallback to GSM8K if missing)
+NQ_PATH="/home/user/data/datasets/nq_test.jsonl"
+GSM8K_PATH="/home/user/shared/datasets/gsm8k/test.jsonl"
+if [ "$DATASET" = "natural_questions" ] && [ ! -f "$NQ_PATH" ]; then
+    echo "WARNING: NQ dataset not found at $NQ_PATH, falling back to GSM8K"
+    DATASET="gsm8k"
+fi
+if [ "$DATASET" = "gsm8k" ] && [ ! -f "$GSM8K_PATH" ]; then
+    echo "ERROR: GSM8K dataset not found at $GSM8K_PATH"
     exit 1
 fi
 

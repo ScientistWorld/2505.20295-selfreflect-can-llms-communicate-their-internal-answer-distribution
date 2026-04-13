@@ -352,28 +352,35 @@ def load_gsm8k(num_questions: int = 200, split: str = "test") -> list[dict]:
     return questions
 
 
-def load_natural_questions(num_questions: int = 200, split: str = "validation") -> list[dict]:
-    """
-    Load Natural Questions dataset.
+def load_natural_questions(num_questions: int = 200) -> list[dict]:
+    """Load Natural Questions dataset from workspace data directory.
 
-    Falls back to GSM8K if the dataset is not available.
-    Natural Questions contains open-ended questions with long-form answers.
+    Open-ended QA with long-form answers — better for SelfReflect evaluation
+    than math QA (GSM8K) since distributions are wider.
     """
-    # Try to load from HuggingFace datasets cache
-    try:
-        import datasets as hf_datasets
-        cache_dir = "/home/user/data/datasets"
-        os.makedirs(cache_dir, exist_ok=True)
-        hf_datasets.load_from_disk(
-            os.path.join(cache_dir, "natural_questions"),
-            keep_in_memory=False,
-        )
-    except Exception:
-        pass
+    local_path = "/home/user/data/datasets/nq_test.jsonl"
 
-    # Fallback: use GSM8K as a proxy for open-ended QA
-    logger.warning("Natural Questions not available, falling back to GSM8K")
-    return load_gsm8k(num_questions, "test")
+    if not os.path.exists(local_path):
+        logger.warning(f"NQ dataset not found at {local_path}, falling back to GSM8K")
+        return load_gsm8k(num_questions, "test")
+
+    logger.info(f"Loading NQ from {local_path} ({num_questions} questions)...")
+
+    with open(local_path) as f:
+        all_lines = [json.loads(line) for line in f]
+
+    random.shuffle(all_lines)
+    all_lines = all_lines[:min(num_questions, len(all_lines))]
+
+    questions = []
+    for item in all_lines:
+        q = item["question"].strip()
+        if not q.endswith("?"):
+            q += "?"
+        questions.append({"question": q})
+
+    logger.info(f"Loaded {len(questions)} questions from NQ")
+    return questions
 
 
 def load_simple_qa(num_questions: int = 200, split: str = "test") -> list[dict]:
