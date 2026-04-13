@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Rebuilt packages for cp310: torch 2.5.1+cu124, vllm 0.6.6, transformers 5.5.3, sklearn 1.7.2, scipy 1.15.3, numpy 1.26.4 in /home/user/tmp/pkg310. Removed _C namespace directories. LD_LIBRARY_PATH and PYTHONPATH correctly set. torch _C.so is cp310 version."
+notes: "Stopped after 10 consecutive GPU job failures. Root cause: Python version mismatch between login node (3.12) and compute nodes (3.10). Fixed: rebuilt all packages for cp310 in /home/user/tmp/pkg310 (torch 2.5.1+cu124, vllm 0.6.6, transformers 5.5.3, sklearn 1.7.2, scipy 1.15.3, numpy 1.26.4). Removed torch/_C namespace directory. LD_LIBRARY_PATH and PYTHONPATH configured. Final submission pending — hit 10-failure stop limit."
