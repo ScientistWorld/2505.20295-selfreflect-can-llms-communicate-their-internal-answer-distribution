@@ -10,10 +10,10 @@
 set -e
 cd /home/user
 
-export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/datasets}"
+export HF_HOME="/home/user/data/hf_cache"
+export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
 
-MODEL_NAME="${MODEL_NAME:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
+MODEL_NAME="${MODEL_NAME:-/home/user/data/models/Qwen2.5-7B-Instruct}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
 

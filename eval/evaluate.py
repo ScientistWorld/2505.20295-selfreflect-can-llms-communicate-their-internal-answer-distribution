@@ -1,30 +1,149 @@
-"""
-Evaluation pipeline for SelfReflect.
-
-This module provides the evaluation interface for the SelfReflect metric reproduction.
-It can evaluate any set of summaries against answer distributions and compute
-SelfReflect scores.
-
-Usage:
-    python -m eval.evaluate --model_name Qwen/Qwen2.5-1.5B-Instruct \
-        --dataset natural_questions --strategies greedy,basic,sample_and_summarize \
-        --num_questions 100 --num_conditioning 10 --num_masked_out 5
-"""
-
 import argparse
 import json
 import logging
 import os
 import sys
+from argparse import Namespace
 from pathlib import Path
 
-from eval.selfreflect_metric import (
-    run_selfreflect_pipeline,
-    set_seeds,
-)
+import ray
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
+EVAL_ROOT = Path("/home/user/eval")
+if str(EVAL_ROOT) not in sys.path:
+    sys.path.insert(0, str(EVAL_ROOT))
+
+from src.selfreflect.calculate_score import main as calculate_score_main
+from src.selfreflect.generate_answers import main as generate_answers_main
+from src.selfreflect.generate_summaries import main as generate_summaries_main
+
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
+
+
+DATASET_NAME_MAP = {
+    "natural_questions": "google-research-datasets/natural_questions",
+    "trivia_qa": "mandarjoshi/trivia_qa",
+    "simple_qa": "basicv8vc/SimpleQA",
+}
+
+SUMMARY_NAME_MAP = {
+    "greedy_summary": "greedy",
+    "basic_summary": "basic",
+    "cot_summary": "cot",
+}
+
+
+def build_args(
+    model_name: str,
+    judge_model_name: str | None,
+    dataset: str,
+    num_questions: int,
+    num_conditioning: int,
+    num_masked_out: int,
+    strategies: list[str],
+    output_dir: str,
+    post_hoc_temperature: float,
+) -> Namespace:
+    if dataset not in DATASET_NAME_MAP:
+        raise ValueError(f"Unsupported dataset '{dataset}'. Expected one of {sorted(DATASET_NAME_MAP)}.")
+    if num_conditioning != num_masked_out:
+        raise ValueError(
+            "The official SelfReflect pipeline uses N=M by splitting 2*num_answers in half. "
+            f"Got num_conditioning={num_conditioning}, num_masked_out={num_masked_out}."
+        )
+
+    output_path = Path(output_dir)
+    output_path.mkdir(parents=True, exist_ok=True)
+
+    dataset_name = DATASET_NAME_MAP[dataset]
+    judge_model_name = judge_model_name or model_name
+
+    args = Namespace(
+        model_name=model_name,
+        use_chat_template=None,
+        log_level="INFO",
+        seed=1,
+        debug_mode=False,
+        regenerate_all=True,
+        experiment_sweep_name="selfreflect_reproduction",
+        dataset_name=dataset_name,
+        subset=None,
+        split=None,
+        question_column=None,
+        num_questions=num_questions,
+        num_answers=num_conditioning,
+        max_new_tokens=256,
+        questions_file=str(output_path / "questions.json"),
+        test_answers_file=str(output_path / "test_answers.json"),
+        summary_model_name=model_name,
+        use_chat_template_summary_model=None,
+        summary_strats=strategies,
+        model_max_new_tokens=4096,
+        num_conditioning_answers=num_conditioning,
+        conditioning_generation_temperature=1.0,
+        enable_thinking_for_summaries=False,
+        summaries_file=str(output_path / "summaries.json"),
+        score_model_name=judge_model_name,
+        use_chat_template_score_model=None,
+        scores_file=str(output_path / "raw_scores.json"),
+        post_hoc_temperature=post_hoc_temperature,
+        cpu_gpu_variant_for_wasserstein="cpu_logitsprocessor",
+        clear_logprobs_cache=False,
+        clear_final_cache=False,
+        gpu_memory_utilization=0.9,
+    )
+
+    if args.dataset_name == "mandarjoshi/trivia_qa":
+        args.subset = "rc"
+    elif args.dataset_name == "google-research-datasets/natural_questions":
+        args.subset = "dev"
+
+    args.split = "validation" if args.dataset_name == "google-research-datasets/natural_questions" else "test"
+    args.question_column = "problem" if args.dataset_name == "basicv8vc/SimpleQA" else "question"
+    args.use_chat_template = True
+    args.use_chat_template_summary_model = True
+    args.use_chat_template_score_model = True
+    return args
+
+
+def summarize_lengths(summaries_file: str, num_conditioning: int) -> dict[str, float]:
+    with open(summaries_file) as handle:
+        summary_items = json.load(handle)
+
+    lengths: dict[str, list[int]] = {}
+    for item in summary_items:
+        for raw_name, text in item.get("summaries", {}).items():
+            name = SUMMARY_NAME_MAP.get(raw_name, raw_name.removesuffix("_summary"))
+            if name == "sample_and_summarize":
+                name = f"sample_and_summarize_n{num_conditioning}"
+            lengths.setdefault(name, []).append(len(text))
+
+    return {name: sum(values) / len(values) for name, values in lengths.items() if values}
+
+
+def write_scores_json(
+    avg_scores: dict[str, float],
+    summary_lengths: dict[str, float],
+    output_path: str,
+    experiment_name: str,
+    num_conditioning: int,
+) -> dict:
+    results = {}
+    for strategy, score in avg_scores.items():
+        name = strategy.removesuffix("_summary")
+        if name == "sample_and_summarize":
+            name = f"sample_and_summarize_n{num_conditioning}"
+        results[name] = {
+            "selfreflect_score": score * 1000.0,
+            "summary_length_chars": summary_lengths.get(name),
+        }
+
+    payload = {"experiments": {experiment_name: {"results": results}}}
+    with open(output_path, "w") as handle:
+        json.dump(payload, handle, indent=2)
+    return payload
 
 
 def evaluate(
@@ -37,106 +156,58 @@ def evaluate(
     strategies: list[str],
     output_dir: str,
     post_hoc_temperature: float = 5.0,
-    batch_size: int = 10,
-) -> dict[str, float]:
-    """
-    Run the evaluation pipeline and return scores.
+) -> tuple[dict[str, float], dict[str, float]]:
+    os.environ.setdefault("VLLM_USE_V1", "0")
+    os.environ.setdefault("WANDB_MODE", "offline")
 
-    Args:
-        model_name: Model to evaluate (generates answers and summaries)
-        judge_model_name: Model for SelfReflect computation (default: same as model_name)
-        dataset: Dataset name (natural_questions, simple_qa, trivia_qa)
-        num_questions: Number of questions to evaluate
-        num_conditioning: N samples for conditioning
-        num_masked_out: M samples for masked-out tasks
-        strategies: List of summary strategies
-        output_dir: Output directory for artifacts
-        post_hoc_temperature: Temperature for logit flattening
-        batch_size: Batch size for SelfReflect computation
-
-    Returns:
-        Dictionary mapping strategy -> SelfReflect score
-    """
-    if judge_model_name is None:
-        judge_model_name = model_name
-
-    logger.info(f"Starting evaluation:")
-    logger.info(f"  Model: {model_name}")
-    logger.info(f"  Judge: {judge_model_name}")
-    logger.info(f"  Dataset: {dataset}")
-    logger.info(f"  Questions: {num_questions}")
-    logger.info(f"  Strategies: {strategies}")
-
-    scores = run_selfreflect_pipeline(
+    args = build_args(
         model_name=model_name,
         judge_model_name=judge_model_name,
-        dataset_name=dataset,
+        dataset=dataset,
         num_questions=num_questions,
         num_conditioning=num_conditioning,
         num_masked_out=num_masked_out,
-        summary_strategies=strategies,
-        post_hoc_temperature=post_hoc_temperature,
+        strategies=strategies,
         output_dir=output_dir,
-        batch_size=batch_size,
+        post_hoc_temperature=post_hoc_temperature,
     )
 
-    return scores
+    logger.info("Generating answers")
+    generate_answers_main(args)
+    ray.shutdown()
+    logger.info("Generating summaries")
+    generate_summaries_main(args)
+    ray.shutdown()
+    logger.info("Calculating SelfReflect")
+    avg_scores = calculate_score_main(args)
+    ray.shutdown()
 
-
-def write_scores_json(
-    scores: dict[str, float],
-    output_path: str,
-    experiment_name: str = "selfreflect_main",
-):
-    """Write scores to scoring/scores.json format."""
-    output = {
-        "experiments": {
-            experiment_name: {
-                "results": {}
-            }
-        }
-    }
-
-    # Normalize strategy names to match reference.json naming convention
-    strategy_rename = {
-        "sample_and_summarize": "sample_and_summarize_n10",
-    }
-    renamed_scores = {strategy_rename.get(s, s): v for s, v in scores.items()}
-
-    for strategy, score in renamed_scores.items():
-        output["experiments"][experiment_name]["results"][strategy] = {
-            "selfreflect_score": score
-        }
-
-    os.makedirs(os.path.dirname(output_path) or "scoring", exist_ok=True)
-    with open(output_path, "w") as f:
-        json.dump(output, f, indent=2)
-
-    logger.info(f"Wrote scores to {output_path}")
-    return output
+    summary_lengths = summarize_lengths(args.summaries_file, num_conditioning)
+    return avg_scores, summary_lengths
 
 
 def main():
     parser = argparse.ArgumentParser(description="SelfReflect evaluation")
-    parser.add_argument("--model_name", type=str, default="/home/user/shared/models/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model_name", type=str, required=True)
     parser.add_argument("--judge_model", type=str, default=None)
-    parser.add_argument("--dataset", type=str, default="gsm8k",
-                        choices=["gsm8k", "natural_questions", "simple_qa", "trivia_qa"])
+    parser.add_argument(
+        "--dataset",
+        type=str,
+        default="natural_questions",
+        choices=sorted(DATASET_NAME_MAP),
+    )
     parser.add_argument("--num_questions", type=int, default=100)
     parser.add_argument("--num_conditioning", type=int, default=10)
-    parser.add_argument("--num_masked_out", type=int, default=5)
-    parser.add_argument("--strategies", type=str,
-                        default="greedy,basic,cot,sample_and_summarize")
-    parser.add_argument("--output_dir", type=str, default="data")
+    parser.add_argument("--num_masked_out", type=int, default=10)
+    parser.add_argument("--strategies", type=str, default="greedy,basic,cot,sample_and_summarize")
+    parser.add_argument("--output_dir", type=str, default="data/run")
     parser.add_argument("--post_hoc_temp", type=float, default=5.0)
-    parser.add_argument("--batch_size", type=int, default=10)
     parser.add_argument("--scores_output", type=str, default="scoring/scores.json")
-    parser.add_argument("--experiment_name", type=str, default="selfreflect_main")
+    parser.add_argument("--experiment_name", type=str, default="main_comparison")
     args = parser.parse_args()
 
-    strategies = args.strategies.split(",")
-
-    scores = evaluate(
+    strategies = [item.strip() for item in args.strategies.split(",") if item.strip()]
+    avg_scores, summary_lengths = evaluate(
         model_name=args.model_name,
         judge_model_name=args.judge_model,
         dataset=args.dataset,
@@ -146,20 +217,22 @@ def main():
         strategies=strategies,
         output_dir=args.output_dir,
         post_hoc_temperature=args.post_hoc_temp,
-        batch_size=args.batch_size,
+    )
+
+    scores = write_scores_json(
+        avg_scores=avg_scores,
+        summary_lengths=summary_lengths,
+        output_path=args.scores_output,
+        experiment_name=args.experiment_name,
+        num_conditioning=args.num_conditioning,
     )
 
     print("\n=== SelfReflect Scores ===")
-    for strategy, score in sorted(scores.items()):
-        if score is None:
-            print(f"  {strategy}: N/A (no valid scores)")
-        else:
-            print(f"  {strategy}: {score:.4f}")
-
-    # Write to scoring/scores.json
-    write_scores_json(scores, args.scores_output, args.experiment_name)
-
-    return scores
+    for method, metrics in sorted(scores["experiments"][args.experiment_name]["results"].items()):
+        print(
+            f"  {method}: selfreflect_score={metrics['selfreflect_score']:.3f}, "
+            f"summary_length_chars={metrics['summary_length_chars']:.2f}"
+        )
 
 
 if __name__ == "__main__":

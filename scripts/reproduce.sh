@@ -14,15 +14,15 @@
 set -e
 cd /home/user
 
-export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/datasets}"
+export HF_HOME="/home/user/data/hf_cache"
+export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
 
-# Configuration — use smaller model for faster reproduction
-MODEL_NAME="${MODEL_NAME:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
+# Configuration — paper-aligned minimum reproduction target
+MODEL_NAME="${MODEL_NAME:-/home/user/data/models/Qwen2.5-7B-Instruct}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
-NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
+NUM_MASKED_OUT="${NUM_MASKED_OUT:-10}"
 
 echo "================================================"
 echo "SelfReflect Reproduction"
@@ -46,7 +46,7 @@ STRATEGIES="greedy,basic,cot,sample_and_summarize"
     --num_masked_out "$NUM_MASKED_OUT" \
     --strategies "$STRATEGIES" \
     --output_dir "data/reproduce" \
-    --experiment_name "selfreflect_reproduction"
+    --experiment_name "main_comparison"
 
 echo ""
 echo "=== Step 1 Complete ==="

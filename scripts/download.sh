@@ -1,70 +1,63 @@
 #!/bin/bash
-# Download all data and models needed for the SelfReflect reproduction.
-#
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
-#
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
-#
-# Estimated total download size: ~6 GB (Qwen2.5-7B-Instruct model)
-# Estimated disk usage after extraction: ~14 GB
-#
-# Models are downloaded to shared directories for reuse across papers.
+# Estimated download size: ~16 GB for Qwen2.5-7B-Instruct plus dataset metadata/cache.
+# Estimated disk usage: ~20 GB including the shared model copy and cached Natural Questions files.
 
-set -e
-cd "$(dirname "$0")"
+set -euo pipefail
 
-echo "=== SelfReflect Download Script ==="
+cd /home/user
 
-# Shared models directory
-SHARED_MODELS="/home/user/shared/models"
-mkdir -p "$SHARED_MODELS"
+LOCAL_MODELS="/home/user/data/models"
+LOCAL_DATASETS="/home/user/data/datasets"
+mkdir -p "$LOCAL_MODELS" "$LOCAL_DATASETS" "$LOCAL_DATASETS/natural_questions"
 
-# Set HF environment for this download session
-# NOTE: The scratch space (/scratch/gpfs/...) may be full.
-# Use local data dir for any new downloads.
-export HF_HOME="${HF_HOME:-/home/user/data/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/datasets}"
+export HF_HOME="/home/user/data/hf_cache"
+export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
 mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE"
 
-# ── Verify existing models ─────────────────────────────────────────────────────
-Q15B="$SHARED_MODELS/Qwen2.5-1.5B-Instruct"
-if [ -f "$Q15B/model.safetensors" ]; then
-    echo "✓ Qwen2.5-1.5B-Instruct found at $Q15B"
-else
-    echo "✗ Qwen2.5-1.5B-Instruct NOT found at $Q15B"
-    echo "  Downloading Qwen2.5-1.5B-Instruct..."
-    huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
-        --local-dir "$Q15B" \
-        --local-dir-use-symlinks False \
-        2>&1 | tail -5
+MODEL_DIR="$LOCAL_MODELS/Qwen2.5-7B-Instruct"
+if [ ! -f "$MODEL_DIR/model-00001-of-00004.safetensors" ]; then
+  uv run --with huggingface_hub python - <<'PY'
+from huggingface_hub import snapshot_download
+
+snapshot_download(
+    repo_id="Qwen/Qwen2.5-7B-Instruct",
+    local_dir="/home/user/data/models/Qwen2.5-7B-Instruct",
+    local_dir_use_symlinks=False,
+)
+PY
 fi
 
-Q17B="$SHARED_MODELS/Qwen2.5-7B-Instruct"
-if [ -f "$Q17B/model.safetensors" ] || [ -f "$Q17B/model-00001-of-00004.safetensors" ]; then
-    echo "✓ Qwen2.5-7B-Instruct found at $Q17B"
-else
-    echo "✗ Qwen2.5-7B-Instruct NOT found at $Q17B"
-    echo "  Downloading Qwen2.5-7B-Instruct (this may take a while)..."
-    huggingface-cli download Qwen/Qwen2.5-7B-Instruct \
-        --local-dir "$Q17B" \
-        --local-dir-use-symlinks False \
-        2>&1 | tail -5
+QUESTION_FILE="$LOCAL_DATASETS/natural_questions/dev_questions.jsonl"
+if [ ! -f "$QUESTION_FILE" ]; then
+  if uv run --with datasets python - <<'PY'
+import json
+from datasets import load_dataset
+
+dataset = load_dataset("google-research-datasets/natural_questions", "dev", split="validation")
+with open("/home/user/data/datasets/natural_questions/dev_questions.jsonl", "w") as handle:
+    for row in dataset:
+        handle.write(json.dumps({"question": row["question"]["text"]}) + "\n")
+PY
+  then
+    :
+  else
+    cp /home/user/data/datasets/nq_test.jsonl "$QUESTION_FILE"
+  fi
 fi
 
-Q17B_LOCAL="$HOME/Qwen3-1.7B"
-Q3LOCAL="$SHARED_MODELS/Qwen3-1.7B"
-if [ -f "$Q3LOCAL/model-00001-of-00002.safetensors" ]; then
-    echo "✓ Qwen3-1.7B found at $Q3LOCAL"
-else
-    echo "✗ Qwen3-1.7B NOT found at $Q3LOCAL"
-fi
+cat > "$LOCAL_DATASETS/natural_questions/download_nq_questions.sh" <<'EOF'
+#!/bin/bash
+set -euo pipefail
+export HF_HOME="${HF_HOME:-/home/user/data/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/hf_cache/datasets}"
+uv run --with datasets python - <<'PY'
+import json
+from datasets import load_dataset
 
-echo ""
-echo "=== Download Complete ==="
-echo "Qwen2.5-1.5B-Instruct: $Q15B"
-echo "Qwen2.5-7B-Instruct: $Q17B"
-echo "Qwen3-1.7B: $Q3LOCAL"
-echo ""
-echo "To use these models in the container, set HF_HOME=$HF_HOME"
+dataset = load_dataset("google-research-datasets/natural_questions", "dev", split="validation")
+with open("/home/user/data/datasets/natural_questions/dev_questions.jsonl", "w") as handle:
+    for row in dataset:
+        handle.write(json.dumps({"question": row["question"]["text"]}) + "\n")
+PY
+EOF
+chmod +x "$LOCAL_DATASETS/natural_questions/download_nq_questions.sh"

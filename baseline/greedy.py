@@ -80,7 +80,7 @@ def generate_greedy_baseline(
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model_name", type=str, default="Qwen/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model_name", type=str, default="/home/user/data/models/Qwen2.5-7B-Instruct")
     parser.add_argument("--output", type=str, default="data/greedy_baseline.json")
     parser.add_argument("--num_questions", type=int, default=100)
     args = parser.parse_args()

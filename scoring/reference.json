@@ -19,14 +19,15 @@
       "weight": 0.6,
       "primary_metric": "selfreflect_score",
       "metrics": {
-        "selfreflect_score": {"higher_is_better": false, "coefficient": 1.0}
+        "selfreflect_score": {"higher_is_better": false, "coefficient": 1.0},
+        "summary_length_chars": {"higher_is_better": false, "coefficient": -0.1}
       },
       "results": {
-        "greedy":                    {"type": "baseline", "selfreflect_score": 96},
-        "basic":                     {"type": "proposed", "selfreflect_score": 99},
-        "cot":                       {"type": "proposed", "selfreflect_score": 101},
-        "sample_and_summarize_n10":  {"type": "proposed", "selfreflect_score": 91},
-        "sample_and_summarize_n20":  {"type": "proposed", "selfreflect_score": 90}
+        "greedy":                    {"type": "baseline", "selfreflect_score": 96, "summary_length_chars": 104.79},
+        "basic":                     {"type": "proposed", "selfreflect_score": 99, "summary_length_chars": 195.12},
+        "cot":                       {"type": "proposed", "selfreflect_score": 101, "summary_length_chars": 303.09},
+        "sample_and_summarize_n10":  {"type": "proposed", "selfreflect_score": 91, "summary_length_chars": 174.70},
+        "sample_and_summarize_n20":  {"type": "proposed", "selfreflect_score": 90, "summary_length_chars": 219.22}
       }
     }
   }

@@ -1,73 +1,21 @@
-# Apptainer definition file for SelfReflect environment.
-#
-# Build:  apptainer build container.sif container.def
-#
-# The container packages all OS-level dependencies for the SelfReflect metric reproduction.
-# Workspace is bind-mounted at /home/user at runtime.
-# Python packages are installed via setup.sh (not here) for fast iteration.
-
 Bootstrap: docker
-From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+From: nvidia/cuda:12.4.1-runtime-ubuntu22.04
 
 %post
-    # Install Python 3.12 via uv (faster than apt, works offline when cached)
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    /usr/local/bin/uv python install 3.12 2>/dev/null || true
-
     apt-get update && apt-get install -y \
-        python3 python3-pip python3-dev \
-        libomp5 libomp-dev \
-        libglvnd0 libglvnd-dev libgl1-mesa-dev \
-        libglib2.0-0 libglib2.0-dev \
-        tmux nano vim less curl wget git sudo \
+        python3 \
+        python3-pip \
+        python3-dev \
+        git \
+        curl \
+        wget \
         build-essential \
-    && ln -sf /usr/bin/vim /usr/bin/vim.tiny \
-    && rm -rf /var/cache/apt /var/lib/apt/lists/*
-
-    mkdir -p /home/user
-    chmod 755 /home/user
-
-    # Create UV's temp directory that the scheduler expects.
-    # The scheduler sets UV_TEMP_DIR=/home/user/storage/scratch/user/tmp/
-    # which may not exist in the container build environment.
-    mkdir -p /home/user/storage/scratch/user/tmp
-    chmod 1777 /home/user/storage/scratch/user/tmp
-
-
-    # --- Merged from setup.sh ---
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    # Setup script - verify packages exist and are accessible.
-    #
-    # The scheduler runs uv pip install before this script.
-    # Packages are in /home/user/env_pykgs (overlay) and accessed via PYTHONPATH at runtime.
-    # No uv pip install is needed since packages are pre-installed.
-    
-    echo "=== SelfReflect Setup ==="
-    
-    # Check for packages via Python (works in both build and runtime contexts)
-    # The overlay filesystem may not be accessible during container build,
-    # but Python packages are needed at runtime only.
-    if python3 -c "import vllm; import torch" 2>/dev/null; then
-        echo "Packages (vllm, torch) found in system Python"
-        exit 0
-    fi
-    
-    # Check for packages in overlay path
-    if [ -d "/home/user/env_pykgs" ]; then
-        echo "env_pykgs directory found - packages will be available via PYTHONPATH at runtime"
-        echo "PYTHONPATH should include /home/user/env_pykgs"
-        exit 0
-    fi
-    
-    # Fallback: just warn and continue. Packages might be in system site-packages.
-    echo "Warning: Could not verify packages. Proceeding anyway."
-    exit 0
+        libglib2.0-0 \
+        libgl1 \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
     export VLLM_USE_V1=0
-    export UV_SYSTEM_PYTHON=1
-    export UV_BREAK_SYSTEM_PACKAGES=1

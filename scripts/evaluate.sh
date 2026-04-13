@@ -23,15 +23,15 @@ set -e
 cd /home/user
 
 # Default arguments
-MODEL_NAME="${MODEL_NAME:-/home/user/shared/models/Qwen2.5-1.5B-Instruct}"
+MODEL_NAME="${MODEL_NAME:-/home/user/data/models/Qwen2.5-7B-Instruct}"
 JUDGE_MODEL="${JUDGE_MODEL:-}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
-NUM_MASKED_OUT="${NUM_MASKED_OUT:-5}"
+NUM_MASKED_OUT="${NUM_MASKED_OUT:-10}"
 STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
 OUTPUT_DIR="${OUTPUT_DIR:-data}"
-EXPERIMENT_NAME="${EXPERIMENT_NAME:-selfreflect_main}"
+EXPERIMENT_NAME="${EXPERIMENT_NAME:-main_comparison}"
 
 # Parse optional arguments
 while [[ $# -gt 0 ]]; do
@@ -50,8 +50,13 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Set environment for HF
-export HF_HOME="${HF_HOME:-/home/user/shared/models/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/shared/datasets}"
+export HF_HOME="/home/user/data/hf_cache"
+export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
+export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-1}"
+export WANDB_MODE="${WANDB_MODE:-offline}"
+export PYTHONUNBUFFERED=1
+export VLLM_USE_V1=0
 
 mkdir -p "$OUTPUT_DIR"
 mkdir -p scoring
@@ -61,6 +66,8 @@ echo "  Model: $MODEL_NAME"
 echo "  Judge: ${JUDGE_MODEL:-$MODEL_NAME}"
 echo "  Dataset: $DATASET"
 echo "  Questions: $NUM_QUESTIONS"
+echo "  Conditioning answers: $NUM_CONDITIONING"
+echo "  Masked-out answers: $NUM_MASKED_OUT"
 echo "  Strategies: $STRATEGIES"
 echo "  Output: $OUTPUT_DIR"
 

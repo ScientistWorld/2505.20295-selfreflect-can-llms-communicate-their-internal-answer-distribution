@@ -1,7 +1,7 @@
 # Experiment Overview
 
-## selfreflect_metric_validation
-Tests whether the SelfReflect metric correctly discriminates between summaries of different quality. Higher discrimination percentages indicate a more precise benchmark metric. This validates that SelfReflect is useful as a benchmarking tool.
-
 ## main_comparison
-Tests whether different summary-generation methods produce faithful summaries of an LLM's internal answer distribution. Lower SelfReflect scores indicate more faithful summaries. The key comparison is between single-decoding methods (greedy, basic, CoT) and the sample-and-summarize approach.
+Compare several ways of producing one summary string for the same model's answer distribution on open-ended question answering. The experiment asks whether explicit sampling helps produce a more faithful summary than single-decoding approaches, while also tracking how verbose the summaries are.
+
+## selfreflect_metric_validation
+Reference-only experiment from the paper showing that SelfReflect distinguishes good summaries from bad ones in controlled interventions. This workspace does not currently package the proprietary summary-generation setup needed to reproduce that table.
