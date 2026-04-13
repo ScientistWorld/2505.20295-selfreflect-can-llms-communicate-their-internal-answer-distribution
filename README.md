@@ -608,12 +608,27 @@ The paper uses open-ended QA where distributions are wide. GSM8K has near-determ
 
 </details>
 
+### Iteration 2: MiniMax-M2.7
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 45m | **GPU**: 0.0h
+- **Jobs**: 17 total (2 completed, 15 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+| Milestone | Status | Evidence |
+|-----------|--------|----------|
+| method_runs | DONE | Job #16 ran to completion with all strategies |
+| core_claim | DONE | NQ: ss=0.108 < basic=0.113 < greedy=0.118 (matches paper pattern) |
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.
