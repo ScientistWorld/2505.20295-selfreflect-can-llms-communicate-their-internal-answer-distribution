@@ -5,6 +5,7 @@
 
 import json
 import logging
+import os
 
 import ray
 import sklearn.datasets
@@ -53,10 +54,14 @@ def generate_masked_out_tasks(args, data: list[dict]) -> list | ray.data.Dataset
             "without_target_token_input_ids": List[int]
     """
     # Necessary to download this in the main thread to avoid race conditions when multithreading with Ray
+    sklearn_data_home = os.environ.get(
+        "SELFREFLECT_SKLEARN_DATA_HOME",
+        os.environ.get("SCIKIT_LEARN_DATA", "/home/user/data/sklearn_cache"),
+    )
     sklearn.datasets.fetch_20newsgroups(
         subset="all",
         remove=("headers", "footers", "quotes"),
-        data_home="/mnt/tmp",
+        data_home=sklearn_data_home,
         download_if_missing=True,
     )
 

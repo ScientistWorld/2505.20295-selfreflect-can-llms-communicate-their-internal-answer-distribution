@@ -28,6 +28,8 @@ Reason:
 - `eval/evaluate.py` now initializes a single offline Weights & Biases run around the imported official pipeline so the next retry exercises the remaining summary and score stages instead of dying on the wrapper bug.
 - The newest retry got past the wrapper bug, finished answer generation, and failed during summary generation because the official helper inferred `gpu_concurrency=4` and Ray/vLLM attempted to place four model workers on the single allocated GPU, exhausting KV-cache memory.
 - `eval/src/selfreflect/utils.py` now respects a `SELFREFLECT_MAX_GPU_CONCURRENCY` override, and `scripts/run.sh` exports it as `1` so the next cluster run stays within the scheduler's actual single-GPU allocation.
+- The following retry confirmed the concurrency fix: the official pipeline completed answer generation and all summary-generation strategies on Qwen2.5-7B, then moved into the official SelfReflect scoring stage.
+- That scoring run failed because `eval/src/selfreflect/calculate_score.py` hardcoded `fetch_20newsgroups(..., data_home='/mnt/tmp')`, but `/mnt/tmp` is read-only inside the compute container. The required 20 Newsgroups archive is already cached under `/home/user/data/sklearn_cache`, so the scorer now reads its cache path from environment with that writable workspace location as the default.
 
 ## Latest Measured Results
 
@@ -63,3 +65,9 @@ If `sample_and_summarize_n10 < greedy` and `basic` / `cot` do not beat `greedy`,
 - Job `b7a97150-b3f` ran for about 301 seconds and reached the official summary-generation stage on the paper-aligned Qwen2.5-7B plus Natural Questions smoke benchmark.
 - The failure is a real runtime OOM, not an environment import issue: the vendored official utility logged `gpus_per_model=1, gpu_concurrency=4`, then vLLM failed while allocating KV cache with `torch.OutOfMemoryError`.
 - This is consistent with Ray over-parallelizing the workload inside a one-GPU job allocation. The next retry caps GPU concurrency to one worker so the official pipeline can finish instead of oversubscribing memory.
+
+## Latest Progress
+
+- Job `910339db-d87` advanced materially beyond the previous run: it completed official answer generation, completed official summary generation for `greedy`, `basic`, `cot`, and `sample_and_summarize`, saved the generated summaries, and entered `calculate_score.py`.
+- The new blocker is not methodological. It is a cache-path bug in the vendored official scorer, which tries to place the scikit-learn 20 Newsgroups cache under `/mnt/tmp` even though that mount is read-only in the job environment.
+- The workspace already contains the required archive at `/home/user/data/sklearn_cache/20news-bydate_py3.pkz`, so the next run should stay fully offline and proceed into actual score calculation.

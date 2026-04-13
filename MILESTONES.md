@@ -61,3 +61,8 @@
 - The next retry confirmed the wrapper fix and moved the failure deeper into the official pipeline: answer generation completed and summary generation started on the paper-aligned Qwen2.5-7B benchmark.
 - The job then failed with a true vLLM CUDA OOM because the vendored official GPU planner inferred `gpu_concurrency=4` and Ray attempted to launch four workers inside a single-GPU allocation.
 - Patched `eval/src/selfreflect/utils.py` to honor an explicit `SELFREFLECT_MAX_GPU_CONCURRENCY` cap and set that cap in `scripts/run.sh` so the next submission tests full completion instead of GPU oversubscription.
+
+### [2026-04-13 19:05] - method_runs
+- The next retry validated the GPU-concurrency patch: the official Qwen2.5-7B pipeline completed answer generation and all summary-generation strategies on the cached 50-question Natural Questions benchmark.
+- The run then entered the official SelfReflect scoring stage and failed on a filesystem bug rather than a model or environment issue: `calculate_score.py` hardcoded the scikit-learn 20 Newsgroups cache to `/mnt/tmp`, which is read-only inside the compute container.
+- Patched the scorer to read its cache directory from environment and default to `/home/user/data/sklearn_cache`, which already contains the required `20news-bydate_py3.pkz` archive for offline execution on compute nodes.
