@@ -6,11 +6,17 @@ set -e
 
 cd /home/user
 
+# Use Python 3.12 explicitly (container base image has Python 3.10 but env_pykgs is compiled for 3.12)
+PYTHON=/usr/bin/python3.12
+
 # Use local model path
 MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 
-# Set PYTHONPATH to include pre-installed packages
-export PYTHONPATH="/home/user/env_pykgs:/home/user:$PYTHONPATH"
+# Set PYTHONPATH to include packages: vllm/torch from tmp/torch_fix, sklearn from env_pykgs
+export PYTHONPATH="/home/user/tmp/torch_fix:/home/user/env_pykgs:/home/user:$PYTHONPATH"
+
+# LD_LIBRARY_PATH for torch shared libraries
+export LD_LIBRARY_PATH="/home/user/tmp/torch_fix/torch/lib:$LD_LIBRARY_PATH"
 
 # Set HF environment to use shared cache and offline mode
 export HF_HOME="/home/user/shared/models/hf_cache"
@@ -50,7 +56,7 @@ if [ ! -f "/home/user/shared/datasets/gsm8k/test.jsonl" ]; then
 fi
 
 # Run the evaluation
-python3 -m eval.evaluate \
+$PYTHON -m eval.evaluate \
     --model_name "$MODEL_PATH" \
     --judge_model "$MODEL_PATH" \
     --dataset "$DATASET" \
@@ -69,4 +75,4 @@ echo "=== Results ==="
 cat scoring/scores.json
 echo ""
 echo "=== Validation ==="
-python3 validate.py --compare
+$PYTHON validate.py --compare
