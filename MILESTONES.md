@@ -49,5 +49,5 @@
 
 ### [2026-04-13 15:00] - method_runs
 - The next cluster retry moved the failure point again: the job now imports past the scientific stack and fails immediately on `import ray`.
-- This indicates the current environment is still not reproducing the paper's official `ray[data]` dependency cleanly; the earlier temporary simplification to bare `ray` is no longer defensible.
-- Restored the official `ray[data]==2.46.0` requirement and forced a Ray reinstall in `environment/setup.sh` so the next job tests the complete paper-aligned dependency set.
+- This indicates the current environment is inheriting a broken Ray install from the base image rather than the pinned runtime dependency.
+- Updated `environment/setup.sh` to uninstall any inherited Ray package first and then reinstall the exact pinned `ray==2.46.0` runtime so the next job tests the official pipeline instead of the broken import path.

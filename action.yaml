@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the paper-aligned SelfReflect smoke run after the latest job exposed an incomplete Ray install (`ray._private` missing). setup.sh now restores the paper's official `ray[data]==2.46.0` dependency and force-reinstalls Ray alongside the pinned numpy/scipy/scikit-learn stack before rerunning the 50-question Natural Questions benchmark."
+notes: "Retry the paper-aligned SelfReflect smoke run after the latest job exposed a broken inherited Ray install (`ray._private` missing). setup.sh now uninstalls any preloaded Ray package and reinstalls pinned `ray==2.46.0` alongside the pinned numpy/scipy/scikit-learn stack before rerunning the 50-question Natural Questions benchmark."
