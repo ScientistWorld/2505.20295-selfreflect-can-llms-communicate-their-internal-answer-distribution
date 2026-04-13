@@ -6,11 +6,7 @@ set -e
 
 cd /home/user
 
-# Use Python 3.12 explicitly (overlay has packages compiled for 3.12)
-# If python3 is 3.10, install 3.12
-if python3 --version 2>&1 | grep -q "Python 3.10"; then
-    apt-get update -qq && apt-get install -y -qq python3.12 python3.12-dev >/dev/null 2>&1
-fi
+# Use Python from the container environment
 PYTHON=python3
 
 # Use local model path
@@ -19,8 +15,8 @@ MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"
 # LD_LIBRARY_PATH for torch and numpy shared libraries
 export LD_LIBRARY_PATH="/home/user/tmp/torch_fix/torch/lib:/home/user/tmp/torch_fix/numpy.libs:$LD_LIBRARY_PATH"
 
-# Set PYTHONPATH: torch_fix first (torch, vllm, transformers), env_pykgs for sklearn
-export PYTHONPATH="/home/user/tmp/torch_fix:/home/user/env_pykgs:/home/user:$PYTHONPATH"
+# Set PYTHONPATH: torch_fix first (torch, vllm, transformers, sklearn, numpy)
+export PYTHONPATH="/home/user/tmp/torch_fix:/home/user:$PYTHONPATH"
 
 # Set HF environment to use shared cache and offline mode
 export HF_HOME="/home/user/shared/models/hf_cache"

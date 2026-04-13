@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Fixed: LD_LIBRARY_PATH includes both torch and numpy.libs; PYTHONPATH: torch_fix first then env_pykgs. Auto-install python3.12 if container has 3.10. All imports verified working."
+notes: "Fixed: All packages now in torch_fix (torch, vllm, transformers, sklearn, numpy, scipy). Clean PYTHONPATH and LD_LIBRARY_PATH. No more apt-get (no internet). Import chain fully verified on login node."
