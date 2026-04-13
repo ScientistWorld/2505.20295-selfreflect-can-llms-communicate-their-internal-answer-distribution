@@ -6,8 +6,9 @@ set -e
 
 cd /home/user
 
-# Use Python from the container environment
-PYTHON=python3
+# Use uv with Python 3.12 (all packages were built for cp312)
+# --no-project avoids uv looking for pyproject.toml in /home/user
+PYTHON="/usr/local/bin/uv run --python 3.12 --no-project -- python3"
 
 # Use local model path
 MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"

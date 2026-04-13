@@ -10,15 +10,19 @@ Bootstrap: docker
 From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
+    # Install Python 3.12 via uv (faster than apt, works offline when cached)
+    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
+    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
+    /usr/local/bin/uv python install 3.12 2>/dev/null || true
+
     apt-get update && apt-get install -y \
-        python3.12 python3.12-dev python3.12-venv python3-pip \
+        python3 python3-pip python3-dev \
         libomp5 libomp-dev \
         libglvnd0 libglvnd-dev libgl1-mesa-dev \
         libglib2.0-0 libglib2.0-dev \
         tmux nano vim less curl wget git sudo \
         build-essential \
     && ln -sf /usr/bin/vim /usr/bin/vim.tiny \
-    && curl -sSL https://bootstrap.pypa.io/get-pip.py | python3.12 \
     && rm -rf /var/cache/apt /var/lib/apt/lists/*
 
     mkdir -p /home/user
