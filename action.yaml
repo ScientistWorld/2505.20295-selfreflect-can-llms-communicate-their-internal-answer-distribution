@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Job #13: 50 questions, N=10, M=5, all 4 strategies. Fixed: cache filenames now include N/M params, old N=5 cache won't be reused. Added logit failure diagnostics. Previous run had 0.0000 for all - likely cache mismatch causing empty conditioning lists."
+notes: "Job #14: 50 questions, N=10, M=5, all 4 strategies. Fixed UnboundLocalError: answers_data not initialized before cache check. Cache files now use new N10_M5 naming so should regenerate fresh data."
