@@ -21,6 +21,7 @@ Reason:
 - The second environment retry hit the same timeout, so the environment strategy is being changed to local wheel installation to avoid network-bound setup.
 - `environment/setup.sh` now also pins the Hugging Face and data stack explicitly and avoids `ray[data]` as a loose extra, so setup no longer spends time on resolver backtracking before installation.
 - The next blocker was a concrete Python-version mismatch in the scheduler container: `scikit-learn==1.8.0` requires Python 3.11, while setup runs under Python 3.10.12. The pin has been corrected to a Python-3.10-compatible release.
+- The offline wheel-cache approach was not practical on the login node because downloading the full PyTorch stack exhausted local workspace storage. The container base has therefore been switched to a PyTorch CUDA runtime image so setup does not need to download the heavy Torch stack at all.
 
 ## Latest Measured Results
 

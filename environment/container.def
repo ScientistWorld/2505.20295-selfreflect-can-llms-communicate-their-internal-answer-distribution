@@ -1,11 +1,8 @@
 Bootstrap: docker
-From: nvidia/cuda:12.4.1-runtime-ubuntu22.04
+From: pytorch/pytorch:2.7.0-cuda12.6-cudnn9-runtime
 
 %post
     apt-get update && apt-get install -y \
-        python3 \
-        python3-pip \
-        python3-dev \
         git \
         curl \
         wget \

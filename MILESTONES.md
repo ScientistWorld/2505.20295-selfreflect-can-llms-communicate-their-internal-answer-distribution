@@ -36,3 +36,8 @@
 - The next environment failure exposed a specific incompatibility instead of a generic timeout: `scikit-learn==1.8.0` is not installable on the scheduler's Python 3.10.12 image.
 - Corrected the `scikit-learn` pin in `environment/setup.sh` to a Python-3.10-compatible release while keeping the rest of the runtime stack fixed.
 - Prepared another resubmission of the same paper-aligned smoke run after this compatibility fix.
+
+### [2026-04-13 12:35] - method_runs
+- The next bottleneck was still setup-time package volume rather than a new compatibility issue.
+- Switched `environment/container.def` from a bare CUDA runtime image to a PyTorch CUDA runtime image so the heavy Torch/CUDA stack is present before `setup.sh` runs.
+- Kept the pinned Python-layer dependencies in `setup.sh` and prepared another retry of the same paper-aligned smoke run.
