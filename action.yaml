@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Fixed Python version: use uv run --python 3.12 --no-project (container base has 3.10, packages need cp312). All imports verified: torch 2.10, vllm 0.19, sklearn 1.8, transformers 4.57, numpy 2.2.6. LD_LIBRARY_PATH and PYTHONPATH correctly configured."
+notes: "Simple fix: use python3 directly (now system-installed via python3.12-minimal package). uv approach had network dependency. PYTHONPATH and LD_LIBRARY_PATH correctly configured."
