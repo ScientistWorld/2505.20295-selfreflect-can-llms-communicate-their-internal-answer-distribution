@@ -20,6 +20,7 @@ Reason:
 - The first environment retry failed in `setup.sh` with a scheduler timeout, so `environment/setup.sh` was trimmed to remove redundant explicit `torch` and `numpy` installs.
 - The second environment retry hit the same timeout, so the environment strategy is being changed to local wheel installation to avoid network-bound setup.
 - `environment/setup.sh` now also pins the Hugging Face and data stack explicitly and avoids `ray[data]` as a loose extra, so setup no longer spends time on resolver backtracking before installation.
+- The next blocker was a concrete Python-version mismatch in the scheduler container: `scikit-learn==1.8.0` requires Python 3.11, while setup runs under Python 3.10.12. The pin has been corrected to a Python-3.10-compatible release.
 
 ## Latest Measured Results
 

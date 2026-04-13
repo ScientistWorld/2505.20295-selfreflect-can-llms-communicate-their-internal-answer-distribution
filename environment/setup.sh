@@ -13,7 +13,7 @@ if [ -d "$WHEEL_DIR" ] && find "$WHEEL_DIR" -name '*.whl' -print -quit >/dev/nul
     "datasets==4.8.4" \
     "huggingface-hub==0.36.2" \
     "tokenizers==0.21.4" \
-    "scikit-learn==1.8.0" \
+    "scikit-learn==1.7.2" \
     "tqdm==4.67.3" \
     "wandb==0.25.1" \
     "python-dotenv==1.2.2" \
@@ -30,7 +30,7 @@ uv pip install --system \
   "datasets==4.8.4" \
   "huggingface-hub==0.36.2" \
   "tokenizers==0.21.4" \
-  "scikit-learn==1.8.0" \
+  "scikit-learn==1.7.2" \
   "tqdm==4.67.3" \
   "wandb==0.25.1" \
   "python-dotenv==1.2.2" \
