@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "SelfReflect evaluation: 10 GSM8K questions, N=5, M=3, strategies=greedy,sample_and_summarize. Fixed: PYTHONPATH with torch_fix first, LD_LIBRARY_PATH for torch libs, python3 instead of /usr/bin/python3.12."
+notes: "Fixed: LD_LIBRARY_PATH includes both torch and numpy.libs; PYTHONPATH: torch_fix first then env_pykgs. Auto-install python3.12 if container has 3.10. All imports verified working."
