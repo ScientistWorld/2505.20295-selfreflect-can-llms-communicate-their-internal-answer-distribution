@@ -46,3 +46,8 @@
 - The rebuilt environment finally launched the paper-aligned job and reached `eval/evaluate.py`, which confirms the packaged SelfReflect pipeline still executes end-to-end up to scoring on the cluster.
 - The run then failed inside `scikit-learn` because the container was using a broken inherited `scipy` installation rather than a clean pinned scientific stack.
 - Forced `numpy`, `scipy`, and `scikit-learn` reinstalls in `environment/setup.sh` so the next submission can evaluate the official score computation instead of dying during import.
+
+### [2026-04-13 15:00] - method_runs
+- The next cluster retry moved the failure point again: the job now imports past the scientific stack and fails immediately on `import ray`.
+- This indicates the current environment is still not reproducing the paper's official `ray[data]` dependency cleanly; the earlier temporary simplification to bare `ray` is no longer defensible.
+- Restored the official `ray[data]==2.46.0` requirement and forced a Ray reinstall in `environment/setup.sh` so the next job tests the complete paper-aligned dependency set.

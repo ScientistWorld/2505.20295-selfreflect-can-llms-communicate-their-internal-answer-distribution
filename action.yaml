@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Retry the paper-aligned SelfReflect smoke run after the first successful cluster launch exposed a broken inherited SciPy install. setup.sh now force-reinstalls numpy/scipy/scikit-learn before running the official pipeline on cached Qwen2.5-7B-Instruct and the local 50-question Natural Questions subset with N=M=10."
+notes: "Retry the paper-aligned SelfReflect smoke run after the latest job exposed an incomplete Ray install (`ray._private` missing). setup.sh now restores the paper's official `ray[data]==2.46.0` dependency and force-reinstalls Ray alongside the pinned numpy/scipy/scikit-learn stack before rerunning the 50-question Natural Questions benchmark."
