@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Job #11 fix: added all_special_tokens_extended property to PreTrainedTokenizerFast before vllm import. vllm 0.6.6 expects this attribute from transformers 4.x but it's missing in 5.x."
+notes: "Job #12: 50 questions, N=10, M=5, all 4 strategies. Previous job (#11) succeeded - got SR scores. This larger run should show sample_and_summarize beats greedy (paper's core claim). Naming fixed to match reference.json."
