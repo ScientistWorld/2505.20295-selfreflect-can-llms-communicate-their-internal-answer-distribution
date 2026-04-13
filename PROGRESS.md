@@ -5,6 +5,7 @@
 - A reduced SelfReflect pipeline has already run end-to-end on GPU and produced valid `scores.json`.
 - The official Apple codebase is now cloned in `method/ml-selfreflect`.
 - The official SelfReflect implementation has been vendored into `eval/src/selfreflect` so evaluation no longer depends on `method/`.
+- The current implementation audit passed: the active path in `eval/src/selfreflect` follows the paper's actual computation rather than a surrogate.
 - The workspace scoring contract now includes both the benefit metric `selfreflect_score` and the constraint metric `summary_length_chars`.
 - The environment files now install real dependencies instead of only probing for them.
 
@@ -14,7 +15,8 @@ Current defensible milestone remains `method_runs`.
 
 Reason:
 - The older run used a reduced local implementation and a 1.5B model, so it is useful evidence that the pipeline works but not yet the cleanest paper-aligned `core_claim`.
-- The next run is configured to use `Qwen2.5-7B-Instruct` on Natural Questions with the official pipeline and `N=M=10`.
+- The prior paper-aligned submission did not leave a completed run artifact or refreshed `scoring/scores.json`.
+- The next run is configured to use `Qwen2.5-7B-Instruct` on the cached 50-question Natural Questions subset with the official pipeline and `N=M=10`.
 
 ## Latest Measured Results
 
@@ -32,14 +34,14 @@ These numbers support the expected ordering, but they come from the reduced pipe
 
 - Paper setting uses `Qwen2.5-7B-Instruct`; the old run used `Qwen2.5-1.5B-Instruct`.
 - Paper uses the released pipeline; the old run used a local approximation.
-- Paper uses open-ended QA datasets from Section 5; the next run is aligned to Natural Questions using a locally cached question file.
+- Paper uses open-ended QA datasets from Section 5; the packaged minimum reproduction uses the Natural Questions portion only, via a locally cached question file.
+- Paper Table 4 uses 1000 questions across multiple datasets; the packaged smoke test uses the 50 locally cached Natural Questions questions to establish the ordering trend before any scale-up.
 
 ## Next Step
 
 Submit a GPU job that:
-- downloads or verifies `Qwen2.5-7B-Instruct`
-- verifies the cached Natural Questions question file exists
-- runs `scripts/run.sh`
+- verifies `Qwen2.5-7B-Instruct` and the cached Natural Questions question file
+- runs `scripts/run.sh` with the 50-question cached benchmark target
 - refreshes `scoring/scores.json`
 
 If `sample_and_summarize_n10 < greedy` and `basic` / `cot` do not beat `greedy`, the workspace can move to `core_claim`.

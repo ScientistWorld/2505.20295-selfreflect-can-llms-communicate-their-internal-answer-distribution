@@ -196,7 +196,7 @@ def main():
         default="natural_questions",
         choices=sorted(DATASET_NAME_MAP),
     )
-    parser.add_argument("--num_questions", type=int, default=100)
+    parser.add_argument("--num_questions", type=int, default=50)
     parser.add_argument("--num_conditioning", type=int, default=10)
     parser.add_argument("--num_masked_out", type=int, default=10)
     parser.add_argument("--strategies", type=str, default="greedy,basic,cot,sample_and_summarize")

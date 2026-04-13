@@ -11,3 +11,8 @@
 - Vendored the official SelfReflect pipeline into `eval/src/selfreflect` to keep evaluation independent from `method/`.
 - Reworked scripts, environment files, and scoring metadata for a paper-aligned Natural Questions plus Qwen2.5-7B run.
 - Prepared the next submission to test the minimum paper-aligned `core_claim`.
+
+### [2026-04-13 11:20] - method_runs
+- Re-audited the packaged benchmark after milestone reset and confirmed the active implementation is the real SelfReflect algorithm, not a surrogate.
+- Tightened all default scripts to the actually cached 50-question Natural Questions subset so the next run does not overclaim coverage.
+- Confirmed that `scoring/scores.json` is still stale legacy evidence and must be refreshed by a new paper-aligned GPU run before `core_claim` can be restored.

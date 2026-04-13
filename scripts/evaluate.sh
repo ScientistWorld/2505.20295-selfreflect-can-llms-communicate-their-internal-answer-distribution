@@ -26,7 +26,7 @@ cd /home/user
 MODEL_NAME="${MODEL_NAME:-/home/user/data/models/Qwen2.5-7B-Instruct}"
 JUDGE_MODEL="${JUDGE_MODEL:-}"
 DATASET="${DATASET:-natural_questions}"
-NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
 NUM_MASKED_OUT="${NUM_MASKED_OUT:-10}"
 STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
@@ -82,7 +82,6 @@ python3 -m eval.evaluate \
     --strategies "$STRATEGIES" \
     --output_dir "$OUTPUT_DIR" \
     --post_hoc_temp 5.0 \
-    --batch_size 10 \
     --scores_output "scoring/scores.json" \
     --experiment_name "$EXPERIMENT_NAME"
 

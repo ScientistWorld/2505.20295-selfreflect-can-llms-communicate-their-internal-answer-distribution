@@ -15,7 +15,7 @@ export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
 
 MODEL_NAME="${MODEL_NAME:-/home/user/data/models/Qwen2.5-7B-Instruct}"
 DATASET="${DATASET:-natural_questions}"
-NUM_QUESTIONS="${NUM_QUESTIONS:-100}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
 NUM_MASKED_OUT="${NUM_MASKED_OUT:-10}"
 STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
