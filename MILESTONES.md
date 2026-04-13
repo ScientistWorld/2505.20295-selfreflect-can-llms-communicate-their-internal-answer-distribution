@@ -56,3 +56,8 @@
 - The first normal-node retry after the Ray fix made it through environment setup, launched the official answer-generation stage, and entered summary generation on Qwen2.5-7B with the cached 50-question Natural Questions benchmark.
 - The new failure is in the local wrapper rather than the paper code or environment: `eval/evaluate.py` imported the official modules directly, but `generate_summaries.py` expects an active `wandb.init()` before calling `wandb.log()`.
 - Patched `eval/evaluate.py` to create one offline Weights & Biases run around the imported official pipeline so the next submission can continue into full summary generation and score computation.
+
+### [2026-04-13 18:40] - method_runs
+- The next retry confirmed the wrapper fix and moved the failure deeper into the official pipeline: answer generation completed and summary generation started on the paper-aligned Qwen2.5-7B benchmark.
+- The job then failed with a true vLLM CUDA OOM because the vendored official GPU planner inferred `gpu_concurrency=4` and Ray attempted to launch four workers inside a single-GPU allocation.
+- Patched `eval/src/selfreflect/utils.py` to honor an explicit `SELFREFLECT_MAX_GPU_CONCURRENCY` cap and set that cap in `scripts/run.sh` so the next submission tests full completion instead of GPU oversubscription.

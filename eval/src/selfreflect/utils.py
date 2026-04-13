@@ -310,6 +310,10 @@ def get_gpus_distribution(model_name: str) -> tuple[int, int]:
     gpus_to_fit_model = get_num_of_gpus_to_fit_model(model_name)
 
     gpu_concurrency = math.floor(torch.cuda.device_count() / gpus_to_fit_model)
+    max_gpu_concurrency = os.environ.get("SELFREFLECT_MAX_GPU_CONCURRENCY")
+    if max_gpu_concurrency is not None:
+        gpu_concurrency = min(gpu_concurrency, max(1, int(max_gpu_concurrency)))
+    gpu_concurrency = max(1, gpu_concurrency)
 
     return gpus_to_fit_model, gpu_concurrency
 

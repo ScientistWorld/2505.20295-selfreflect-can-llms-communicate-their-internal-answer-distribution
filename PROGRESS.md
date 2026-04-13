@@ -26,6 +26,8 @@ Reason:
 - The following retry changed the failure site to `ModuleNotFoundError: No module named 'ray._private'` at the top-level `import ray` in `eval/evaluate.py`. This points to an incomplete Ray installation rather than a method bug, so `environment/setup.sh` now removes any inherited Ray package first and reinstalls the exact pinned `ray==2.46.0` runtime before rerunning the benchmark.
 - The latest normal-node retry confirmed the environment fix worked: the job started Ray, loaded Qwen2.5-7B twice for answer generation, completed the answer-generation stage, and entered summary generation before failing in the wrapper on `wandb.log()` because the imported official modules were run without a `wandb.init()` session.
 - `eval/evaluate.py` now initializes a single offline Weights & Biases run around the imported official pipeline so the next retry exercises the remaining summary and score stages instead of dying on the wrapper bug.
+- The newest retry got past the wrapper bug, finished answer generation, and failed during summary generation because the official helper inferred `gpu_concurrency=4` and Ray/vLLM attempted to place four model workers on the single allocated GPU, exhausting KV-cache memory.
+- `eval/src/selfreflect/utils.py` now respects a `SELFREFLECT_MAX_GPU_CONCURRENCY` override, and `scripts/run.sh` exports it as `1` so the next cluster run stays within the scheduler's actual single-GPU allocation.
 
 ## Latest Measured Results
 
@@ -55,3 +57,9 @@ Submit a GPU job that:
 - refreshes `scoring/scores.json`
 
 If `sample_and_summarize_n10 < greedy` and `basic` / `cot` do not beat `greedy`, the workspace can move to `core_claim`.
+
+## Latest Failure Diagnosis
+
+- Job `b7a97150-b3f` ran for about 301 seconds and reached the official summary-generation stage on the paper-aligned Qwen2.5-7B plus Natural Questions smoke benchmark.
+- The failure is a real runtime OOM, not an environment import issue: the vendored official utility logged `gpus_per_model=1, gpu_concurrency=4`, then vLLM failed while allocating KV cache with `torch.OutOfMemoryError`.
+- This is consistent with Ray over-parallelizing the workload inside a one-GPU job allocation. The next retry caps GPU concurrency to one worker so the official pipeline can finish instead of oversubscribing memory.

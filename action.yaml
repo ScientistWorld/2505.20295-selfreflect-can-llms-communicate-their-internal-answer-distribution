@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry the paper-aligned SelfReflect evaluation after the wrapper-level WandB fix. The last job got through environment setup and answer generation, then failed in `eval/evaluate.py` because imported official modules called `wandb.log()` without `wandb.init()`. The wrapper now opens one offline WandB run around the full pipeline before rerunning the 50-question Qwen2.5-7B Natural Questions benchmark."
+notes: "Retry the paper-aligned SelfReflect evaluation after fixing Ray/vLLM oversubscription. Job b7a97150-b3f completed answer generation and entered summary generation, but the vendored official helper inferred gpu_concurrency=4 and OOMed KV-cache allocation on the single assigned GPU. The pipeline now caps SELFREFLECT_MAX_GPU_CONCURRENCY=1 before rerunning the 50-question Qwen2.5-7B Natural Questions benchmark."
