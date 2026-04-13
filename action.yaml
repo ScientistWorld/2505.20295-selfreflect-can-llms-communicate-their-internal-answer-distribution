@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
-test: false
+test: true
 milestone: method_runs
-notes: ""
+notes: "Retry paper-aligned SelfReflect smoke run after switching to a PyTorch CUDA runtime base image so setup.sh no longer has to download the heavy Torch stack. Run the official pipeline on cached Qwen2.5-7B-Instruct and the local 50-question Natural Questions subset with N=M=10 to refresh scoring/scores.json and verify the main-comparison ordering."
