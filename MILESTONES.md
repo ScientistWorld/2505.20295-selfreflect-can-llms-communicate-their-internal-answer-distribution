@@ -21,3 +21,13 @@
 - The paper-aligned resubmission was blocked by a `setup.sh` timeout rather than a method or script failure.
 - Reduced environment setup work by removing redundant explicit `torch` and `numpy` installs, leaving `vllm` to pull its compatible runtime dependencies.
 - Prepared the same paper-aligned smoke run for resubmission with the lighter environment.
+
+### [2026-04-13 11:55] - method_runs
+- A second setup attempt timed out as well, indicating that online dependency installation is the actual bottleneck.
+- Switched `environment/setup.sh` to prefer an offline local wheel cache under `environment/wheels/` when present.
+- Started pre-downloading the required Python wheels into the workspace so the next submission can avoid setup-time network stalls.
+
+### [2026-04-13 12:10] - method_runs
+- Tightened `environment/setup.sh` further by pinning the Hugging Face stack and replacing `ray[data]` with explicit `ray`, `pandas`, and `pyarrow` requirements.
+- This change removes the resolver backtracking seen during local wheel-cache preparation and keeps the runtime dependencies aligned with the SelfReflect pipeline.
+- Prepared another environment retry using the same paper-aligned smoke-run payload.

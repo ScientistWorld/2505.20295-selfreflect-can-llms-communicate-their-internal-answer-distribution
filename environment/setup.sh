@@ -1,16 +1,39 @@
 #!/bin/bash
 set -euo pipefail
 
-# Keep setup lean: `vllm` already pulls in the matching `torch` and `numpy`
-# wheels, so installing them again separately only increases resolver and
-# download time under the scheduler's 20 minute setup budget.
+WHEEL_DIR="/home/user/environment/wheels"
+
+# Install from pre-downloaded wheels when available so the scheduler's setup
+# step does not spend its budget on network downloads.
+if [ -d "$WHEEL_DIR" ] && find "$WHEEL_DIR" -name '*.whl' -print -quit >/dev/null 2>&1; then
+  uv pip install --system --no-index --find-links "$WHEEL_DIR" \
+    "vllm==0.9.0" \
+    "transformers==4.51.3" \
+    "ray==2.46.0" \
+    "datasets==4.8.4" \
+    "huggingface-hub==0.36.2" \
+    "tokenizers==0.21.4" \
+    "scikit-learn==1.8.0" \
+    "tqdm==4.67.3" \
+    "wandb==0.25.1" \
+    "python-dotenv==1.2.2" \
+    "pynvml==13.0.1" \
+    "pandas==2.3.3" \
+    "pyarrow==23.0.1"
+  exit 0
+fi
+
 uv pip install --system \
   "vllm==0.9.0" \
   "transformers==4.51.3" \
-  "ray[data]==2.46.0" \
-  "datasets>=3.6.0" \
-  "scikit-learn" \
-  "tqdm" \
-  "wandb" \
-  "python-dotenv" \
-  "pynvml"
+  "ray==2.46.0" \
+  "datasets==4.8.4" \
+  "huggingface-hub==0.36.2" \
+  "tokenizers==0.21.4" \
+  "scikit-learn==1.8.0" \
+  "tqdm==4.67.3" \
+  "wandb==0.25.1" \
+  "python-dotenv==1.2.2" \
+  "pynvml==13.0.1" \
+  "pandas==2.3.3" \
+  "pyarrow==23.0.1"

@@ -18,6 +18,8 @@ Reason:
 - The prior paper-aligned submission did not leave a completed run artifact or refreshed `scoring/scores.json`.
 - The next run is configured to use `Qwen2.5-7B-Instruct` on the cached 50-question Natural Questions subset with the official pipeline and `N=M=10`.
 - The first environment retry failed in `setup.sh` with a scheduler timeout, so `environment/setup.sh` was trimmed to remove redundant explicit `torch` and `numpy` installs.
+- The second environment retry hit the same timeout, so the environment strategy is being changed to local wheel installation to avoid network-bound setup.
+- `environment/setup.sh` now also pins the Hugging Face and data stack explicitly and avoids `ray[data]` as a loose extra, so setup no longer spends time on resolver backtracking before installation.
 
 ## Latest Measured Results
 
