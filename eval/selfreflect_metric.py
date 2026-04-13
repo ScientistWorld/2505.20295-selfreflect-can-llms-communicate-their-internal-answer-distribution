@@ -32,6 +32,29 @@ from typing import Optional
 import numpy as np
 import torch
 import torch.nn.functional as F
+
+# ── Compatibility: add all_special_tokens_extended to PreTrainedTokenizerFast ───
+# vLLM 0.6.6 accesses tokenizer.all_special_tokens_extended which was removed in
+# transformers 5.x. Add it as a class-level property.
+from transformers.tokenization_utils_fast import PreTrainedTokenizerFast
+def _get_all_special_tokens_extended(self):
+    result = []
+    seen = set()
+    for value in getattr(self, 'special_tokens_map_extended', {}).values():
+        if isinstance(value, (list, tuple)):
+            for tok in value:
+                if str(tok) not in seen:
+                    result.append(tok)
+                    seen.add(str(tok))
+        elif value is not None:
+            s = str(value)
+            if s not in seen:
+                result.append(value)
+                seen.add(s)
+    return result
+if not hasattr(PreTrainedTokenizerFast, 'all_special_tokens_extended'):
+    PreTrainedTokenizerFast.all_special_tokens_extended = property(_get_all_special_tokens_extended)
+
 import vllm
 import vllm.inputs
 from sklearn.datasets import fetch_20newsgroups
