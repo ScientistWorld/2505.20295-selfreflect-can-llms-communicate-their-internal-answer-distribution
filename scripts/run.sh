@@ -6,8 +6,8 @@ set -e
 
 cd /home/user
 
-# Use Python 3.12 (system-installed in container)
-PYTHON="python3"
+# Use Python 3.12 directly (system-installed in container, not symlinked to 3.10)
+PYTHON="/usr/bin/python3.12"
 
 # Use local model path
 MODEL_PATH="/home/user/shared/models/Qwen2.5-1.5B-Instruct"

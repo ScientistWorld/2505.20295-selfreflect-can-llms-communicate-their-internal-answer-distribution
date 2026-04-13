@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Simple fix: use python3 directly (now system-installed via python3.12-minimal package). uv approach had network dependency. PYTHONPATH and LD_LIBRARY_PATH correctly configured."
+notes: "Fixed: use /usr/bin/python3.12 explicitly (not symlinked to 3.10). Container now has python3.12-minimal installed. PYTHONPATH and LD_LIBRARY_PATH correctly configured for torch_fix packages."
