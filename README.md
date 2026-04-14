@@ -623,6 +623,11 @@ The paper uses open-ended QA where distributions are wide. GSM8K has near-determ
 
 </details>
 
+### Iteration 4: gpt-5.4
+- **Milestone**: `method_runs` | **Status**: error
+- **Working time**: 1m | **GPU**: 0.0h
+- **Jobs**: 24 total (2 completed, 20 failed)
+
 
 ---
 
