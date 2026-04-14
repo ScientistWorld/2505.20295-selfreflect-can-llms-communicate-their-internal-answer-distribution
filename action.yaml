@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: pending
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry the paper-aligned SelfReflect evaluation after fixing the scorer's cache path. Job 910339db-d87 completed official answer generation and all summary-generation strategies, then failed in calculate_score.py because fetch_20newsgroups was hardcoded to read-only /mnt/tmp. The scorer now uses the writable offline cache at /home/user/data/sklearn_cache before rerunning the 50-question Qwen2.5-7B Natural Questions benchmark."
+notes: ""
