@@ -19,3 +19,8 @@
 ### [2026-04-15 02:25] - core_claim
 - Stretch job `50454ec8-be5` attempted `sample_and_summarize_n20` but failed during vLLM initialization with a CUDA OOM before writing n20 scores.
 - Added configurable vLLM GPU memory utilization and max model length controls, and lowered the stretch job defaults to reduce KV-cache pressure while preserving the SelfReflect computation.
+
+### [2026-04-15 03:05] - core_claim
+- Stretch job `1f29f44e-d3c` confirmed the lower-memory settings work: the official pipeline completed n20 answer generation, completed n20 summary generation, saved `data/run_n20/summaries.json`, and entered SelfReflect scoring.
+- The job failed while initializing the scoring LLM because `gpu_memory_utilization` was passed both through shared vLLM kwargs and as the scorer's explicit argument.
+- Fixed the duplicate vLLM keyword path while keeping the official SelfReflect scoring computation unchanged.

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Retry the sample_and_summarize_n20 stretch after job 50454ec8-be5 OOMed during vLLM initialization. The rerun lowers vLLM GPU memory utilization to 0.80 and caps max model length at 16384 while merging n20 into the existing core-claim scores."
+notes: "Retry sample_and_summarize_n20 after fixing duplicate gpu_memory_utilization in the scorer. Previous job completed n20 answer and summary generation, then failed only while initializing the SelfReflect scoring actor."

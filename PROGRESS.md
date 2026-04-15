@@ -67,18 +67,18 @@ These legacy numbers support the expected ordering, but they come from the reduc
 
 ## Next Step
 
-Submit a stretch GPU job for `sample_and_summarize_n20` on the same 50-question Natural Questions subset, merging its score into the existing `main_comparison` results. This targets `core_claim_plus` by checking the paper's N=20 trend without rerunning the already completed single-decoding baselines.
+Retry the stretch GPU job for `sample_and_summarize_n20` on the same 50-question Natural Questions subset, merging its score into the existing `main_comparison` results. This targets `core_claim_plus` by checking the paper's N=20 trend without rerunning the already completed single-decoding baselines.
 
-The first n20 stretch attempt, job `50454ec8-be5`, failed during answer generation before producing scores. vLLM attempted to allocate nearly the full 80 GB GPU for KV cache and then OOMed during initialization. The rerun lowers `SELFREFLECT_GPU_MEMORY_UTILIZATION` to 0.80 and caps `SELFREFLECT_MAX_MODEL_LEN` at 16384 tokens for the stretch job; this should preserve the n20 prompts while leaving enough memory headroom for vLLM initialization.
+The first n20 stretch attempt, job `50454ec8-be5`, failed during answer generation before producing scores. vLLM attempted to allocate nearly the full 80 GB GPU for KV cache and then OOMed during initialization. The rerun lowered `SELFREFLECT_GPU_MEMORY_UTILIZATION` to 0.80 and capped `SELFREFLECT_MAX_MODEL_LEN` at 16384 tokens; job `1f29f44e-d3c` confirmed those settings were sufficient to finish answer and summary generation and enter scoring.
 
 ## Latest Failure Diagnosis
 
-- Job `b7a97150-b3f` ran for about 301 seconds and reached the official summary-generation stage on the paper-aligned Qwen2.5-7B plus Natural Questions smoke benchmark.
-- The failure is a real runtime OOM, not an environment import issue: the vendored official utility logged `gpus_per_model=1, gpu_concurrency=4`, then vLLM failed while allocating KV cache with `torch.OutOfMemoryError`.
-- This is consistent with Ray over-parallelizing the workload inside a one-GPU job allocation. The next retry caps GPU concurrency to one worker so the official pipeline can finish instead of oversubscribing memory.
+- Job `1f29f44e-d3c` reached the official SelfReflect scoring stage for `sample_and_summarize_n20`, then failed at scorer vLLM initialization with `TypeError: vllm.entrypoints.llm.LLM() got multiple values for keyword argument 'gpu_memory_utilization'`.
+- The bug came from passing the same GPU-memory setting through both the shared vLLM kwargs helper and the scorer's explicit `gpu_memory_utilization` argument.
+- `eval/src/selfreflect/utils.py` now keeps `gpu_memory_utilization` out of the shared kwargs helper and applies it only in the generation wrapper, while the scorer retains its explicit argument.
 
 ## Latest Progress
 
-- Job `910339db-d87` advanced materially beyond the previous run: it completed official answer generation, completed official summary generation for `greedy`, `basic`, `cot`, and `sample_and_summarize`, saved the generated summaries, and entered `calculate_score.py`.
-- The new blocker is not methodological. It is a cache-path bug in the vendored official scorer, which tries to place the scikit-learn 20 Newsgroups cache under `/mnt/tmp` even though that mount is read-only in the job environment.
-- The workspace already contains the required archive at `/home/user/data/sklearn_cache/20news-bydate_py3.pkz`, so the next run should stay fully offline and proceed into actual score calculation.
+- Job `1f29f44e-d3c` advanced beyond the prior OOM: it completed n20 official answer generation, completed n20 summary generation, wrote `data/run_n20/summaries.json`, and began score calculation.
+- The latest fix is a wrapper compatibility patch around vLLM initialization, not a method change. The official masked-token SelfReflect scoring path remains intact.
+- The next run should proceed directly through the scoring stage and write the merged n20 result if no further runtime issues appear.

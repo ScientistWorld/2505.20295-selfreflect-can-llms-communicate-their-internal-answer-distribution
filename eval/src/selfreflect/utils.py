@@ -305,9 +305,6 @@ def get_vllm_kwargs(model_name: str, args) -> dict[str, Any]:
     if os.environ.get("SELFREFLECT_ENFORCE_EAGER") == "1":
         output_kwargs["enforce_eager"] = True
 
-    if getattr(args, "gpu_memory_utilization", None) is not None:
-        output_kwargs["gpu_memory_utilization"] = args.gpu_memory_utilization
-
     return output_kwargs
 
 
@@ -496,7 +493,8 @@ class VLLMBaseClass:
         # https://github.com/vllm-project/vllm/issues/1908#issuecomment-2461174904
         vllm.distributed.parallel_state.destroy_model_parallel()
         vllm.distributed.parallel_state.destroy_distributed_environment()
-        del self.llm  # type: ignore
+        if hasattr(self, "llm"):
+            del self.llm  # type: ignore
         clean_up_torch()
 
 
@@ -541,6 +539,8 @@ class VLLMGenerator(VLLMBaseClass):
         # for chat template, https://github.com/vllm-project/vllm/issues/6416
         logger.info(f"HF_TOKEN: {os.getenv('HF_TOKEN', None)}")
         self.vllm_kwargs = get_vllm_kwargs(model_name, args)
+        if getattr(args, "gpu_memory_utilization", None) is not None:
+            self.vllm_kwargs["gpu_memory_utilization"] = args.gpu_memory_utilization
         self.llm = vllm.LLM(
             model=model_name,
             tensor_parallel_size=tensor_parallel_size,
