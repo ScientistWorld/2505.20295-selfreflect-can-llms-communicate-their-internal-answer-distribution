@@ -54,3 +54,8 @@
 - Sub-agent audit confirmed the active evaluator remains method-independent and the scored results come from completed runs.
 - Fixed the standalone greedy baseline wrapper so it writes into `main_comparison` and merges with existing scores instead of creating an orphan `greedy_baseline` experiment.
 - Re-ran shell syntax checks and `python3 validate.py --compare`; all checks passed.
+
+### [2026-04-15 04:35] - core_claim_plus
+- Final verification preserved `core_claim_plus`.
+- Removed an unused nonportable GPU setup helper, aligned `scoring/EXPERIMENTS.md` with the single executable scored experiment, and moved fetched Natural Questions restore paths under `data/downloads/` while keeping the tracked subset as a fallback.
+- Verified Hugging Face and 20 Newsgroups download sources, re-ran shell syntax checks, Python compilation, path scans, and `python3 validate.py --compare`; all checks passed.

@@ -2,12 +2,8 @@
 
 ## main_comparison
 
-This is the executable gym target. It compares candidate methods for producing a single summary string of one fixed language model's answer distribution on open-ended question answering.
+This is the executable gym target and the only experiment currently present in `scoring/scores.json`.
 
-The experiment asks whether a method's summary gives a fixed judge model nearly the same predictive information as a reference set of sampled answers. It reports the primary faithfulness score and a summary-length constraint. Lower values are better for both metrics.
+It compares candidate systems that produce a single text answer for each open-ended question while preserving information about the answer distribution of one fixed language model. All candidates are evaluated on the same question subset, the same cached reference answers, the same judge model, and the same preprocessing.
 
-## selfreflect_metric_validation
-
-This is a reference-only experiment from the paper. It checks whether the metric can distinguish intentionally faithful summaries from intentionally flawed summaries in controlled comparisons.
-
-This workspace records the paper's numbers for context, but does not package the proprietary summary-generation setup needed to rerun this experiment.
+The primary metric rewards closer predictive agreement with the reference answer distribution. The length metric is a constraint so that simply emitting much longer text is not treated as a free improvement. Lower values are better for both reported metrics.

@@ -3,15 +3,20 @@ from pathlib import Path
 
 
 LOCAL_DATASET_PATHS = {
-    "google-research-datasets/natural_questions": Path(
-        "/home/user/data/datasets/natural_questions/dev_questions.jsonl"
-    ),
+    "google-research-datasets/natural_questions": [
+        Path("/home/user/data/downloads/datasets/natural_questions/dev_questions.jsonl"),
+        Path("/home/user/data/datasets/natural_questions/dev_questions.jsonl"),
+    ],
 }
 
 
 def load_local_questions(dataset_name: str, num_questions: int) -> list[dict] | None:
-    path = LOCAL_DATASET_PATHS.get(dataset_name)
-    if path is None or not path.exists():
+    paths = LOCAL_DATASET_PATHS.get(dataset_name)
+    if paths is None:
+        return None
+
+    path = next((candidate for candidate in paths if candidate.exists()), None)
+    if path is None:
         return None
 
     questions: list[dict] = []
