@@ -633,7 +633,4 @@ The paper uses open-ended QA where distributions are wide. GSM8K has near-determ
 
 # Reproduction Milestones
 
-**Current: method_runs**
-
-## Stop Justification
-- Completed at milestone `core_claim`.
+**Current: core_claim**
