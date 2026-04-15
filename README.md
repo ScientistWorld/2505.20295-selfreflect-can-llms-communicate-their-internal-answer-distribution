@@ -628,9 +628,55 @@ The paper uses open-ended QA where distributions are wide. GSM8K has near-determ
 - **Working time**: 1m | **GPU**: 0.0h
 - **Jobs**: 24 total (2 completed, 20 failed)
 
+### Iteration 4: gpt-5.4
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 8m | **GPU**: 0.6h
+- **Jobs**: 29 total (3 completed, 24 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-15 01:42] - method_runs
+- Confirmed the active evaluation path vendors the official SelfReflect algorithm: masked-token judge prompts compare summary context against sampled-answer context with tau=5 logit flattening and Wasserstein-style distance.
+- Fixed the remaining scorer cache path so the 20 Newsgroups TF-IDF stopword helper uses the writable offline workspace cache instead of `/mnt/tmp`.
+- Restored `data/local_datasets.py` so the Natural Questions offline fallback used by `eval/` exists on fresh clones.
+- Validation now passes structurally; the next submitted GPU job will refresh `scoring/scores.json` with the paper-aligned Qwen2.5-7B Natural Questions run.
+
+### [2026-04-15 02:18] - core_claim
+- Job `c0be71d5-6eb` completed the official SelfReflect answer generation, summary generation, and scoring stages for Qwen2.5-7B-Instruct on the 50-question Natural Questions subset.
+- Reproduced the core ordering: `sample_and_summarize_n10` scored 86.021, below greedy at 88.072, while basic and CoT remained worse than greedy at 92.547 and 96.211.
+- The run also measured the constraint metric `summary_length_chars` for all scored methods.
+- The job exit code was caused by a packaging validator error after score writing; the broad `data/` ignore rule has been removed so the local dataset loader and small Natural Questions cache can be tracked.
+
+### [2026-04-15 02:25] - core_claim
+- Stretch job `50454ec8-be5` attempted `sample_and_summarize_n20` but failed during vLLM initialization with a CUDA OOM before writing n20 scores.
+- Added configurable vLLM GPU memory utilization and max model length controls, and lowered the stretch job defaults to reduce KV-cache pressure while preserving the SelfReflect computation.
+
+### [2026-04-15 03:05] - core_claim
+- Stretch job `1f29f44e-d3c` confirmed the lower-memory settings work: the official pipeline completed n20 answer generation, completed n20 summary generation, saved `data/run_n20/summaries.json`, and entered SelfReflect scoring.
+- The job failed while initializing the scoring LLM because `gpu_memory_utilization` was passed both through shared vLLM kwargs and as the scorer's explicit argument.
+- Fixed the duplicate vLLM keyword path while keeping the official SelfReflect scoring computation unchanged.
+
+### [2026-04-15 03:24] - core_claim
+- Retry job `5a13d3bf-4c2` used the scorer fix but landed on a GPU with insufficient free memory and OOMed while redoing answer generation before any n20 score was written.
+- Added a cache-aware evaluation path so the next stretch retry reuses the already generated n20 answers and summaries and proceeds directly to official SelfReflect scoring.
+- Lowered the stretch job's vLLM memory fraction and max sequence length to leave headroom on crowded nodes without changing the SelfReflect algorithm.
+
+### [2026-04-15 03:35] - core_claim_plus
+- Job `90bdeaed-73c` reused the cached N=20 answer and summary artifacts, completed the official SelfReflect masked-token scoring stage, and passed `python3 validate.py --compare`.
+- Added `sample_and_summarize_n20` to the same 50-question Natural Questions comparison: 85.999 SelfReflect score with 245.12 average summary characters.
+- The scaled reproduction now covers greedy, basic, CoT, sample-and-summarize N=10, and sample-and-summarize N=20 for Qwen2.5-7B-Instruct, preserving the paper's core ordering.
+
+### [2026-04-15 04:10] - core_claim_plus
+- Continuation audit confirmed the active evaluator implements the paper's SelfReflect masked-token scoring path in `eval/src/selfreflect` and that the existing `scores.json` values are from completed jobs rather than hardcoded paper numbers.
+- Fixed the audit findings: default model/Hugging Face/scikit-learn caches now live under `data/downloads/`, `scripts/download.sh` repopulates those resources on a fresh clone, and the stale duplicate `eval/selfreflect_metric.py` scorer was replaced by a compatibility shim.
+- Re-ran lightweight checks: shell syntax, Python compilation for changed modules, and `python3 validate.py --compare` all pass.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
