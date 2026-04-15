@@ -10,10 +10,14 @@
 set -e
 cd /home/user
 
-export HF_HOME="/home/user/data/hf_cache"
-export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
+export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_cache/datasets}"
 
-MODEL_NAME="${MODEL_NAME:-/home/user/data/models/Qwen2.5-7B-Instruct}"
+DEFAULT_MODEL="/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
+if [ ! -d "$DEFAULT_MODEL" ] && [ -d "/home/user/data/models/Qwen2.5-7B-Instruct" ]; then
+    DEFAULT_MODEL="/home/user/data/models/Qwen2.5-7B-Instruct"
+fi
+MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"

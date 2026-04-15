@@ -220,7 +220,7 @@ class TFIDF:
         # Load a default corpus (20 Newsgroups dataset)
         sklearn_data_home = os.environ.get(
             "SELFREFLECT_SKLEARN_DATA_HOME",
-            os.environ.get("SCIKIT_LEARN_DATA", "/home/user/data/sklearn_cache"),
+            os.environ.get("SCIKIT_LEARN_DATA", "/home/user/data/downloads/sklearn_cache"),
         )
         newsgroups = fetch_20newsgroups(
             subset="all",

@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim_plus
-notes: "Reproduced the Section 5 core claim at reduced scale with the official SelfReflect metric on Qwen2.5-7B-Instruct and 50 Natural Questions prompts. Completed greedy/basic/CoT/sample-and-summarize N=10 plus an N=20 stretch run; validate.py --compare passes."
+notes: "Continuation audit restored core_claim_plus. Active eval uses the official SelfReflect masked-token scorer, completed Qwen2.5-7B Natural Questions N=10 plus N=20 stretch results remain valid, packaging/cache defaults were fixed to data/downloads, stale duplicate scorer was removed, and validate.py --compare passes."

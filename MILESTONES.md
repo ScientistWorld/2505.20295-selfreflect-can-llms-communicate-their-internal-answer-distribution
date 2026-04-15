@@ -34,3 +34,8 @@
 - Job `90bdeaed-73c` reused the cached N=20 answer and summary artifacts, completed the official SelfReflect masked-token scoring stage, and passed `python3 validate.py --compare`.
 - Added `sample_and_summarize_n20` to the same 50-question Natural Questions comparison: 85.999 SelfReflect score with 245.12 average summary characters.
 - The scaled reproduction now covers greedy, basic, CoT, sample-and-summarize N=10, and sample-and-summarize N=20 for Qwen2.5-7B-Instruct, preserving the paper's core ordering.
+
+### [2026-04-15 04:10] - core_claim_plus
+- Continuation audit confirmed the active evaluator implements the paper's SelfReflect masked-token scoring path in `eval/src/selfreflect` and that the existing `scores.json` values are from completed jobs rather than hardcoded paper numbers.
+- Fixed the audit findings: default model/Hugging Face/scikit-learn caches now live under `data/downloads/`, `scripts/download.sh` repopulates those resources on a fresh clone, and the stale duplicate `eval/selfreflect_metric.py` scorer was replaced by a compatibility shim.
+- Re-ran lightweight checks: shell syntax, Python compilation for changed modules, and `python3 validate.py --compare` all pass.

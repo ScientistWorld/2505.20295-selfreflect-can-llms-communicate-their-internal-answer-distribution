@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-export HF_HOME="${HF_HOME:-/home/user/data/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/hf_cache/datasets}"
+export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_cache/datasets}"
 uv run --with datasets python - <<'PY'
 import json
 from datasets import load_dataset

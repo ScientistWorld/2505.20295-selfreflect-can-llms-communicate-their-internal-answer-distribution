@@ -6,6 +6,7 @@
 - The official Apple codebase is now cloned in `method/ml-selfreflect`.
 - The official SelfReflect implementation has been vendored into `eval/src/selfreflect` so evaluation no longer depends on `method/`.
 - The current implementation audit passed: the active path in `eval/src/selfreflect` follows the paper's actual computation rather than a surrogate.
+- Continuation audit on 2026-04-15 confirmed the prior `core_claim_plus` result is trustworthy after fixing two packaging risks: fetched caches now default to `data/downloads/`, and the stale duplicate metric module has been replaced by a compatibility shim.
 - The workspace scoring contract now includes both the benefit metric `selfreflect_score` and the constraint metric `summary_length_chars`.
 - The environment files now install real dependencies instead of only probing for them.
 
@@ -18,7 +19,7 @@ Reason:
 - The reproduced ordering supports the paper's central claim: explicit sampling plus summarization outperformed greedy, while Basic and CoT single-decoding summaries did not.
 - The evaluation now reports both the benefit metric `selfreflect_score` and the constraint metric `summary_length_chars`.
 - 2026-04-15 update: a read-only implementation audit confirmed the active path is the official-style SelfReflect algorithm in `eval/src/selfreflect`, and `eval/` remains independent of `method/`.
-- The remaining writable-cache issue in the official TF-IDF helper has been fixed by routing 20 Newsgroups through `/home/user/data/sklearn_cache`.
+- The remaining writable-cache issue in the official TF-IDF helper has been fixed by routing 20 Newsgroups through the portable `/home/user/data/downloads/sklearn_cache` cache.
 - `data/local_datasets.py` has been restored so the Natural Questions local-cache fallback used by `eval/src/selfreflect/generate_answers.py` is available on fresh clones.
 - The broad final `data/` ignore rule hid this restored data loader from git; that packaging issue has been fixed.
 - The first environment retry failed in `setup.sh` with a scheduler timeout, so `environment/setup.sh` was trimmed to remove redundant explicit `torch` and `numpy` installs.
@@ -33,7 +34,7 @@ Reason:
 - The newest retry got past the wrapper bug, finished answer generation, and failed during summary generation because the official helper inferred `gpu_concurrency=4` and Ray/vLLM attempted to place four model workers on the single allocated GPU, exhausting KV-cache memory.
 - `eval/src/selfreflect/utils.py` now respects a `SELFREFLECT_MAX_GPU_CONCURRENCY` override, and `scripts/run.sh` exports it as `1` so the next cluster run stays within the scheduler's actual single-GPU allocation.
 - The following retry confirmed the concurrency fix: the official pipeline completed answer generation and all summary-generation strategies on Qwen2.5-7B, then moved into the official SelfReflect scoring stage.
-- That scoring run failed because `eval/src/selfreflect/calculate_score.py` hardcoded `fetch_20newsgroups(..., data_home='/mnt/tmp')`, but `/mnt/tmp` is read-only inside the compute container. The required 20 Newsgroups archive is already cached under `/home/user/data/sklearn_cache`, so the scorer now reads its cache path from environment with that writable workspace location as the default.
+- That scoring run failed because `eval/src/selfreflect/calculate_score.py` hardcoded `fetch_20newsgroups(..., data_home='/mnt/tmp')`, but `/mnt/tmp` is read-only inside the compute container. The required 20 Newsgroups archive is now routed through `/home/user/data/downloads/sklearn_cache`, so the scorer reads its cache path from environment with that writable workspace location as the default.
 - Job `90bdeaed-73c` completed the N=20 stretch scoring run by reusing cached answer/summary artifacts, wrote `sample_and_summarize_n20` into `scoring/scores.json`, and passed `python3 validate.py --compare`.
 
 ## Latest Measured Results
@@ -82,3 +83,5 @@ These legacy numbers support the expected ordering, but they come from the reduc
 - The n20 stretch artifacts needed before scoring already exist from job `1f29f44e-d3c`: 50 questions, 20 masked-out answers, 20 conditioning answers, and one `sample_and_summarize` summary per question.
 - The cache-aware retry in job `90bdeaed-73c` scored those artifacts and merged `sample_and_summarize_n20` into `scoring/scores.json`.
 - The cache-control patch is wrapper logic only; the official masked-token SelfReflect scoring path remains intact.
+- Continuation audit found the active reproduction intact and not a surrogate. It also found that packaging still used ignored `data/models` and cache paths as defaults, and that `eval/selfreflect_metric.py` contained a stale duplicate scorer. The packaging defaults now use `data/downloads/`, `scripts/download.sh` repopulates both the Qwen model and 20 Newsgroups cache there, and the stale scorer has been replaced by a small compatibility module that points users to `scripts/evaluate.sh`.
+- Lightweight validation after the audit fixes passed: shell syntax checks, Python compilation for changed modules, and `python3 validate.py --compare`.

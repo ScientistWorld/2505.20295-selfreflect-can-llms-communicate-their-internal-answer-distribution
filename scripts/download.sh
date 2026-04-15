@@ -1,17 +1,19 @@
 #!/bin/bash
 # Estimated download size: ~16 GB for Qwen2.5-7B-Instruct plus dataset metadata/cache.
-# Estimated disk usage: ~20 GB including the shared model copy and cached Natural Questions files.
+# Estimated disk usage: ~20 GB including cached Natural Questions and 20 Newsgroups files.
 
 set -euo pipefail
 
 cd /home/user
 
-LOCAL_MODELS="/home/user/data/models"
+DOWNLOAD_ROOT="/home/user/data/downloads"
+LOCAL_MODELS="$DOWNLOAD_ROOT/models"
 LOCAL_DATASETS="/home/user/data/datasets"
-mkdir -p "$LOCAL_MODELS" "$LOCAL_DATASETS" "$LOCAL_DATASETS/natural_questions"
+SKLEARN_CACHE="$DOWNLOAD_ROOT/sklearn_cache"
+mkdir -p "$LOCAL_MODELS" "$LOCAL_DATASETS" "$LOCAL_DATASETS/natural_questions" "$SKLEARN_CACHE"
 
-export HF_HOME="/home/user/data/hf_cache"
-export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
+export HF_HOME="$DOWNLOAD_ROOT/hf_cache"
+export HF_DATASETS_CACHE="$HF_HOME/datasets"
 mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE"
 
 MODEL_DIR="$LOCAL_MODELS/Qwen2.5-7B-Instruct"
@@ -21,10 +23,16 @@ from huggingface_hub import snapshot_download
 
 snapshot_download(
     repo_id="Qwen/Qwen2.5-7B-Instruct",
-    local_dir="/home/user/data/models/Qwen2.5-7B-Instruct",
+    local_dir="/home/user/data/downloads/models/Qwen2.5-7B-Instruct",
     local_dir_use_symlinks=False,
 )
 PY
+fi
+
+LEGACY_MODEL_DIR="/home/user/data/models/Qwen2.5-7B-Instruct"
+if [ ! -e "$LEGACY_MODEL_DIR" ]; then
+  mkdir -p /home/user/data/models
+  ln -s ../downloads/models/Qwen2.5-7B-Instruct "$LEGACY_MODEL_DIR"
 fi
 
 QUESTION_FILE="$LOCAL_DATASETS/natural_questions/dev_questions.jsonl"
@@ -45,11 +53,29 @@ PY
   fi
 fi
 
+if [ ! -d "$SKLEARN_CACHE/20news_home" ]; then
+  uv run --with scikit-learn --with numpy --with scipy python - <<'PY'
+from sklearn.datasets import fetch_20newsgroups
+
+fetch_20newsgroups(
+    subset="all",
+    remove=("headers", "footers", "quotes"),
+    data_home="/home/user/data/downloads/sklearn_cache",
+    download_if_missing=True,
+)
+PY
+fi
+
+LEGACY_SKLEARN_CACHE="/home/user/data/sklearn_cache"
+if [ ! -e "$LEGACY_SKLEARN_CACHE" ]; then
+  ln -s downloads/sklearn_cache "$LEGACY_SKLEARN_CACHE"
+fi
+
 cat > "$LOCAL_DATASETS/natural_questions/download_nq_questions.sh" <<'EOF'
 #!/bin/bash
 set -euo pipefail
-export HF_HOME="${HF_HOME:-/home/user/data/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/hf_cache/datasets}"
+export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_cache/datasets}"
 uv run --with datasets python - <<'PY'
 import json
 from datasets import load_dataset

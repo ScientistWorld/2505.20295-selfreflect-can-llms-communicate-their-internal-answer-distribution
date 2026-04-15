@@ -1,10 +1,9 @@
 #!/bin/bash
 # End-to-end reproduction script for the SelfReflect paper.
 #
-# This script reproduces the paper's core findings:
-# 1. SelfReflect metric correctly discriminates good vs bad summaries
-# 2. Sample & Summarize outperforms single-decoding methods
-# 3. LLMs cannot self-reflect without explicit sampling
+# This script reproduces the paper's core Section 5 finding at reduced scale:
+# 1. Sample & Summarize outperforms greedy decoding under SelfReflect
+# 2. Basic and chain-of-thought self-reports do not reliably beat greedy
 #
 # Run this inside the container to reproduce results from scratch.
 #
@@ -14,11 +13,15 @@
 set -e
 cd /home/user
 
-export HF_HOME="/home/user/data/hf_cache"
-export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
+export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_cache/datasets}"
 
 # Configuration — paper-aligned minimum reproduction target
-MODEL_NAME="${MODEL_NAME:-/home/user/data/models/Qwen2.5-7B-Instruct}"
+DEFAULT_MODEL="/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
+if [ ! -d "$DEFAULT_MODEL" ] && [ -d "/home/user/data/models/Qwen2.5-7B-Instruct" ]; then
+    DEFAULT_MODEL="/home/user/data/models/Qwen2.5-7B-Instruct"
+fi
+MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"

@@ -23,7 +23,11 @@ set -e
 cd /home/user
 
 # Default arguments
-MODEL_NAME="${MODEL_NAME:-/home/user/data/models/Qwen2.5-7B-Instruct}"
+DEFAULT_MODEL="/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
+if [ ! -d "$DEFAULT_MODEL" ] && [ -d "/home/user/data/models/Qwen2.5-7B-Instruct" ]; then
+    DEFAULT_MODEL="/home/user/data/models/Qwen2.5-7B-Instruct"
+fi
+MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
 JUDGE_MODEL="${JUDGE_MODEL:-}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
@@ -52,13 +56,15 @@ while [[ $# -gt 0 ]]; do
 done
 
 # Set environment for HF
-export HF_HOME="/home/user/data/hf_cache"
-export HF_DATASETS_CACHE="/home/user/data/hf_cache/datasets"
+export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_cache/datasets}"
 export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
 export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-1}"
 export WANDB_MODE="${WANDB_MODE:-offline}"
 export PYTHONUNBUFFERED=1
 export VLLM_USE_V1=0
+export SCIKIT_LEARN_DATA="${SCIKIT_LEARN_DATA:-/home/user/data/downloads/sklearn_cache}"
+export SELFREFLECT_SKLEARN_DATA_HOME="${SELFREFLECT_SKLEARN_DATA_HOME:-$SCIKIT_LEARN_DATA}"
 
 mkdir -p "$OUTPUT_DIR"
 mkdir -p scoring
