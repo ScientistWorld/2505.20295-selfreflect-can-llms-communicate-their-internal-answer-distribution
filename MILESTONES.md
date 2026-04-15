@@ -49,3 +49,8 @@
 - Final verification preserved `core_claim_plus`.
 - Tightened method-agnostic evaluation, experiment, target, constraint, and direction documentation so from-scratch agents are not given the paper's summary-generation strategy names in problem-facing docs.
 - Re-ran `python3 validate.py --compare`; all checks passed.
+
+### [2026-04-15 04:30] - core_claim_plus
+- Sub-agent audit confirmed the active evaluator remains method-independent and the scored results come from completed runs.
+- Fixed the standalone greedy baseline wrapper so it writes into `main_comparison` and merges with existing scores instead of creating an orphan `greedy_baseline` experiment.
+- Re-ran shell syntax checks and `python3 validate.py --compare`; all checks passed.

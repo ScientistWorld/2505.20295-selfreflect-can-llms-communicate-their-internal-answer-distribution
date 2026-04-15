@@ -29,7 +29,7 @@ echo "  Questions: $NUM_QUESTIONS"
 # The greedy baseline is just one of the strategies evaluated
 # by evaluate.sh. We also run it standalone for clarity.
 STRATEGIES="greedy"
-EXPERIMENT_NAME="greedy_baseline"
+EXPERIMENT_NAME="main_comparison"
 
 ./scripts/evaluate.sh \
     --model "$MODEL_NAME" \
@@ -37,6 +37,7 @@ EXPERIMENT_NAME="greedy_baseline"
     --num_questions "$NUM_QUESTIONS" \
     --strategies "$STRATEGIES" \
     --output_dir "data/baseline" \
-    --experiment_name "$EXPERIMENT_NAME"
+    --experiment_name "$EXPERIMENT_NAME" \
+    --merge_scores
 
 echo "=== Greedy Baseline Complete ==="

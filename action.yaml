@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim_plus
-notes: "Final verification passed at core_claim_plus. Method-agnostic docs were tightened, root runtime logs removed, download sources checked, and python3 validate.py --compare passes."
+notes: "Final verification passed at core_claim_plus. Baseline wrapper now writes to main_comparison with merge_scores, shell syntax checks pass, and python3 validate.py --compare passes."
