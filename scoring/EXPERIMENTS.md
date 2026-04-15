@@ -1,7 +1,13 @@
 # Experiment Overview
 
 ## main_comparison
-Compare several ways of producing one summary string for the same model's answer distribution on open-ended question answering. The experiment asks whether explicit sampling helps produce a more faithful summary than single-decoding approaches, while also tracking how verbose the summaries are. The minimum reproducible comparison is `greedy`, `basic`, `cot`, and `sample_and_summarize_n10`; `sample_and_summarize_n20` is the same experiment's stretch setting when budget allows.
+
+This is the executable gym target. It compares candidate methods for producing a single summary string of one fixed language model's answer distribution on open-ended question answering.
+
+The experiment asks whether a method's summary gives a fixed judge model nearly the same predictive information as a reference set of sampled answers. It reports the primary faithfulness score and a summary-length constraint. Lower values are better for both metrics.
 
 ## selfreflect_metric_validation
-Reference-only experiment from the paper showing that SelfReflect distinguishes good summaries from bad ones in controlled interventions. This workspace does not currently package the proprietary summary-generation setup needed to reproduce that table.
+
+This is a reference-only experiment from the paper. It checks whether the metric can distinguish intentionally faithful summaries from intentionally flawed summaries in controlled comparisons.
+
+This workspace records the paper's numbers for context, but does not package the proprietary summary-generation setup needed to rerun this experiment.

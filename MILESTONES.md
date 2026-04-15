@@ -44,3 +44,8 @@
 - Final audit re-ran `python3 validate.py --compare`; scoring, import separation, gitignored-import checks, and shared-path checks all passed.
 - Confirmed `scoring/scores.json` still contains the completed Qwen2.5-7B Natural Questions results for greedy, basic, CoT, sample-and-summarize N=10, and sample-and-summarize N=20.
 - No additional GPU job is needed: the reduced official SelfReflect benchmark already supports the core paper claim plus the N=20 stretch setting.
+
+### [2026-04-15 04:25] - core_claim_plus
+- Final verification preserved `core_claim_plus`.
+- Tightened method-agnostic evaluation, experiment, target, constraint, and direction documentation so from-scratch agents are not given the paper's summary-generation strategy names in problem-facing docs.
+- Re-ran `python3 validate.py --compare`; all checks passed.

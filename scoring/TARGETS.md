@@ -1,13 +1,11 @@
 # Evaluation Targets
 
 ## main_comparison
-Reproduce the paper's Section 5 claim on one open-ended QA dataset with one open-weight model.
+Evaluate one open-ended QA setting with a fixed model, fixed question set, and fixed automatic judge.
 
-- Benefit metric: `selfreflect_score`
-- Constraint metric: `summary_length_chars`
-- Success pattern:
-  - `sample_and_summarize_n10` should score lower than `greedy`
-  - `basic` and `cot` should not reliably beat `greedy`
+- Benefit metric: `selfreflect_score`; lower is better.
+- Constraint metric: `summary_length_chars`; shorter is better when the benefit metric is comparable.
+- Success pattern: a stronger method should lower the distribution-faithfulness score relative to simple one-shot answer strings without relying on arbitrarily long outputs.
 
 ## Stretch Target
-If budget remains, add `sample_and_summarize_n20` on the same setting to compare the N=10 and N=20 variants against the paper's Table 4 trend.
+If budget remains, evaluate the same method on a larger internal evidence budget while keeping the model, dataset subset, scoring code, and output format fixed. This checks whether gains persist when the method is allowed to use more information from the same fixed source distribution.

@@ -1,8 +1,8 @@
 # Research Direction
 
-The problem is to make a language model communicate its internal answer distribution in a single answer string. Work inside that problem family.
+The benchmark asks how well a language model can communicate uncertainty about open-ended answers through a single natural-language string. Work inside that problem family.
 
-- Improve summary-generation prompts or procedures without replacing the SelfReflect metric.
-- Preserve the paper's comparison axis: single-decoding self-reflection versus explicit sample-and-summarize.
-- Do not switch to a different uncertainty format such as a scalar confidence score, a list of answers, or multi-turn clarification.
-- Do not replace the benchmark with a different judge or a non-SelfReflect objective when claiming progress on this paper.
+- Improve procedures for producing faithful single-string answer summaries under the fixed SelfReflect metric.
+- Keep the output interface as one answer string per question; do not switch to scalar confidence scores, answer lists, probability tables, or multi-turn clarification.
+- Keep the evaluation target fixed when claiming progress on this paper: same model, dataset subset, scoring protocol, and length constraint.
+- Do not optimize by changing the judge, weakening the masked-answer comparison, or replacing the open-ended QA task with an easier benchmark.

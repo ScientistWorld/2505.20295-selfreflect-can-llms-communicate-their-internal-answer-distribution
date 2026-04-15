@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim_plus
-notes: "Final audit confirms core_claim_plus. Active eval uses the official SelfReflect masked-token scorer, completed Qwen2.5-7B Natural Questions N=10 plus N=20 stretch results remain valid, scripts are packaged around data/downloads caches, and python3 validate.py --compare passes."
+notes: "Final verification passed at core_claim_plus. Method-agnostic docs were tightened, root runtime logs removed, download sources checked, and python3 validate.py --compare passes."
