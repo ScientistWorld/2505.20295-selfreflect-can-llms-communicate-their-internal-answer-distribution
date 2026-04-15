@@ -130,6 +130,7 @@ def write_scores_json(
     output_path: str,
     experiment_name: str,
     num_conditioning: int,
+    merge_existing: bool = False,
 ) -> dict:
     results = {}
     for strategy, score in avg_scores.items():
@@ -141,7 +142,13 @@ def write_scores_json(
             "summary_length_chars": summary_lengths.get(name),
         }
 
-    payload = {"experiments": {experiment_name: {"results": results}}}
+    payload = {"experiments": {}}
+    if merge_existing and Path(output_path).exists():
+        with open(output_path) as handle:
+            payload = json.load(handle)
+
+    experiment = payload.setdefault("experiments", {}).setdefault(experiment_name, {"results": {}})
+    experiment.setdefault("results", {}).update(results)
     with open(output_path, "w") as handle:
         json.dump(payload, handle, indent=2)
     return payload
@@ -221,6 +228,11 @@ def main():
     parser.add_argument("--post_hoc_temp", type=float, default=5.0)
     parser.add_argument("--scores_output", type=str, default="scoring/scores.json")
     parser.add_argument("--experiment_name", type=str, default="main_comparison")
+    parser.add_argument(
+        "--merge_scores",
+        action="store_true",
+        help="Merge new results into an existing scores.json instead of replacing it.",
+    )
     args = parser.parse_args()
 
     strategies = [item.strip() for item in args.strategies.split(",") if item.strip()]
@@ -242,6 +254,7 @@ def main():
         output_path=args.scores_output,
         experiment_name=args.experiment_name,
         num_conditioning=args.num_conditioning,
+        merge_existing=args.merge_scores,
     )
 
     print("\n=== SelfReflect Scores ===")

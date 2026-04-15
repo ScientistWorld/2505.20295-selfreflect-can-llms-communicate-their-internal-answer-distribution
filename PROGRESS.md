@@ -11,16 +11,16 @@
 
 ## Current Status
 
-Current defensible milestone remains `method_runs`.
+Current defensible milestone is `core_claim`.
 
 Reason:
+- 2026-04-15 update: job `c0be71d5-6eb` completed the paper-aligned official SelfReflect pipeline on Qwen2.5-7B-Instruct and a 50-question Natural Questions subset.
+- The reproduced ordering supports the paper's central claim: explicit sampling plus summarization outperformed greedy, while Basic and CoT single-decoding summaries did not.
+- The evaluation now reports both the benefit metric `selfreflect_score` and the constraint metric `summary_length_chars`.
 - 2026-04-15 update: a read-only implementation audit confirmed the active path is the official-style SelfReflect algorithm in `eval/src/selfreflect`, and `eval/` remains independent of `method/`.
 - The remaining writable-cache issue in the official TF-IDF helper has been fixed by routing 20 Newsgroups through `/home/user/data/sklearn_cache`.
 - `data/local_datasets.py` has been restored so the Natural Questions local-cache fallback used by `eval/src/selfreflect/generate_answers.py` is available on fresh clones.
-- `python3 validate.py --compare` now passes structurally; the old numerical scores are still stale and will be replaced by the submitted paper-aligned GPU run.
-- The older run used a reduced local implementation and a 1.5B model, so it is useful evidence that the pipeline works but not yet the cleanest paper-aligned `core_claim`.
-- The prior paper-aligned submission did not leave a completed run artifact or refreshed `scoring/scores.json`.
-- The next run is configured to use `Qwen2.5-7B-Instruct` on the cached 50-question Natural Questions subset with the official pipeline and `N=M=10`.
+- The broad final `data/` ignore rule hid this restored data loader from git; that packaging issue has been fixed.
 - The first environment retry failed in `setup.sh` with a scheduler timeout, so `environment/setup.sh` was trimmed to remove redundant explicit `torch` and `numpy` installs.
 - The second environment retry hit the same timeout, so the environment strategy is being changed to local wheel installation to avoid network-bound setup.
 - `environment/setup.sh` now also pins the Hugging Face and data stack explicitly and avoids `ray[data]` as a loose extra, so setup no longer spends time on resolver backtracking before installation.
@@ -37,6 +37,17 @@ Reason:
 
 ## Latest Measured Results
 
+Paper-aligned run on Natural Questions subset, `Qwen2.5-7B-Instruct`, 50 questions, official SelfReflect pipeline, N=M=10:
+
+| method | selfreflect_score | summary_length_chars |
+| --- | ---: | ---: |
+| greedy | 88.072 | 111.28 |
+| basic | 92.547 | 177.64 |
+| cot | 96.211 | 204.78 |
+| sample_and_summarize_n10 | 86.021 | 230.96 |
+
+Lower SelfReflect score is better. The key result is that `sample_and_summarize_n10` beats greedy, while Basic and CoT do not.
+
 Legacy reduced run on Natural Questions subset, `Qwen2.5-1.5B-Instruct`, 30 questions:
 
 | method | selfreflect_score |
@@ -45,7 +56,7 @@ Legacy reduced run on Natural Questions subset, `Qwen2.5-1.5B-Instruct`, 30 ques
 | basic | 113.369 |
 | sample_and_summarize_n10 | 108.451 |
 
-These numbers support the expected ordering, but they come from the reduced pipeline and therefore are treated as `method_runs` evidence rather than the claimed paper-aligned result.
+These legacy numbers support the expected ordering, but they come from the reduced pipeline and are retained only as earlier `method_runs` evidence.
 
 ## Deviations Still Pending Validation
 
@@ -56,13 +67,7 @@ These numbers support the expected ordering, but they come from the reduced pipe
 
 ## Next Step
 
-Submit a GPU job that:
-- verifies `Qwen2.5-7B-Instruct` and the cached Natural Questions question file
-- reruns `scripts/run.sh` with the 50-question cached benchmark target after the deterministic Ray reinstall path and writable TF-IDF cache fix
-- validates that the wrapper-level offline `wandb.init()` fix lets summary generation and scoring complete
-- refreshes `scoring/scores.json`
-
-If `sample_and_summarize_n10 < greedy` and `basic` / `cot` do not beat `greedy`, the workspace can move to `core_claim`.
+Submit a stretch GPU job for `sample_and_summarize_n20` on the same 50-question Natural Questions subset, merging its score into the existing `main_comparison` results. This targets `core_claim_plus` by checking the paper's N=20 trend without rerunning the already completed single-decoding baselines.
 
 ## Latest Failure Diagnosis
 

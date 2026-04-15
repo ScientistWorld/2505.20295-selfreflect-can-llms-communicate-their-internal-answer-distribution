@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Audit confirmed the active SelfReflect implementation is real, but scoring/scores.json is stale. Rerun the paper-aligned Qwen2.5-7B Natural Questions SelfReflect pipeline after the writable TF-IDF cache fix to refresh scores for greedy/basic/cot/sample_and_summarize_n10 with summary_length_chars."
+milestone: core_claim
+notes: "Core claim is reproduced from job c0be71d5-6eb. Submit a stretch Qwen2.5-7B Natural Questions run for sample_and_summarize_n20 only, merging it into the existing scores.json to target core_claim_plus."

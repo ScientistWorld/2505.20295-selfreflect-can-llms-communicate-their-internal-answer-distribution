@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -9,3 +9,9 @@
 - Fixed the remaining scorer cache path so the 20 Newsgroups TF-IDF stopword helper uses the writable offline workspace cache instead of `/mnt/tmp`.
 - Restored `data/local_datasets.py` so the Natural Questions offline fallback used by `eval/` exists on fresh clones.
 - Validation now passes structurally; the next submitted GPU job will refresh `scoring/scores.json` with the paper-aligned Qwen2.5-7B Natural Questions run.
+
+### [2026-04-15 02:18] - core_claim
+- Job `c0be71d5-6eb` completed the official SelfReflect answer generation, summary generation, and scoring stages for Qwen2.5-7B-Instruct on the 50-question Natural Questions subset.
+- Reproduced the core ordering: `sample_and_summarize_n10` scored 86.021, below greedy at 88.072, while basic and CoT remained worse than greedy at 92.547 and 96.211.
+- The run also measured the constraint metric `summary_length_chars` for all scored methods.
+- The job exit code was caused by a packaging validator error after score writing; the broad `data/` ignore rule has been removed so the local dataset loader and small Natural Questions cache can be tracked.

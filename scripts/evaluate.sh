@@ -32,6 +32,7 @@ NUM_MASKED_OUT="${NUM_MASKED_OUT:-10}"
 STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
 OUTPUT_DIR="${OUTPUT_DIR:-data}"
 EXPERIMENT_NAME="${EXPERIMENT_NAME:-main_comparison}"
+MERGE_SCORES="${MERGE_SCORES:-0}"
 
 # Parse optional arguments
 while [[ $# -gt 0 ]]; do
@@ -45,6 +46,7 @@ while [[ $# -gt 0 ]]; do
         --strategies) STRATEGIES="$2"; shift 2 ;;
         --output_dir) OUTPUT_DIR="$2"; shift 2 ;;
         --experiment_name) EXPERIMENT_NAME="$2"; shift 2 ;;
+        --merge_scores) MERGE_SCORES="1"; shift ;;
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
 done
@@ -70,6 +72,12 @@ echo "  Conditioning answers: $NUM_CONDITIONING"
 echo "  Masked-out answers: $NUM_MASKED_OUT"
 echo "  Strategies: $STRATEGIES"
 echo "  Output: $OUTPUT_DIR"
+echo "  Merge scores: $MERGE_SCORES"
+
+MERGE_ARGS=()
+if [ "$MERGE_SCORES" = "1" ]; then
+    MERGE_ARGS+=(--merge_scores)
+fi
 
 # Run the evaluation
 python3 -m eval.evaluate \
@@ -83,7 +91,8 @@ python3 -m eval.evaluate \
     --output_dir "$OUTPUT_DIR" \
     --post_hoc_temp 5.0 \
     --scores_output "scoring/scores.json" \
-    --experiment_name "$EXPERIMENT_NAME"
+    --experiment_name "$EXPERIMENT_NAME" \
+    "${MERGE_ARGS[@]}"
 
 echo ""
 echo "=== Scores written to scoring/scores.json ==="

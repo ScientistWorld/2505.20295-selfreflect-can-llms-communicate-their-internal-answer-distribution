@@ -18,9 +18,11 @@ MODEL_PATH="${MODEL_PATH:-/home/user/data/models/Qwen2.5-7B-Instruct}"
 JUDGE_MODEL_PATH="${JUDGE_MODEL_PATH:-$MODEL_PATH}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
-NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
-NUM_MASKED_OUT="${NUM_MASKED_OUT:-10}"
-STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
+NUM_CONDITIONING="${NUM_CONDITIONING:-20}"
+NUM_MASKED_OUT="${NUM_MASKED_OUT:-20}"
+STRATEGIES="${STRATEGIES:-sample_and_summarize}"
+OUTPUT_DIR="${OUTPUT_DIR:-data/run_n${NUM_CONDITIONING}}"
+MERGE_SCORES="${MERGE_SCORES:-1}"
 
 if [ ! -d "$MODEL_PATH" ]; then
     echo "Missing model at $MODEL_PATH"
@@ -40,7 +42,8 @@ bash scripts/evaluate.sh \
     --num_conditioning "$NUM_CONDITIONING" \
     --num_masked_out "$NUM_MASKED_OUT" \
     --strategies "$STRATEGIES" \
-    --output_dir "data/run" \
-    --experiment_name "main_comparison"
+    --output_dir "$OUTPUT_DIR" \
+    --experiment_name "main_comparison" \
+    $(if [ "$MERGE_SCORES" = "1" ]; then echo "--merge_scores"; fi)
 
 python3 validate.py --compare
