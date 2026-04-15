@@ -24,3 +24,8 @@
 - Stretch job `1f29f44e-d3c` confirmed the lower-memory settings work: the official pipeline completed n20 answer generation, completed n20 summary generation, saved `data/run_n20/summaries.json`, and entered SelfReflect scoring.
 - The job failed while initializing the scoring LLM because `gpu_memory_utilization` was passed both through shared vLLM kwargs and as the scorer's explicit argument.
 - Fixed the duplicate vLLM keyword path while keeping the official SelfReflect scoring computation unchanged.
+
+### [2026-04-15 03:24] - core_claim
+- Retry job `5a13d3bf-4c2` used the scorer fix but landed on a GPU with insufficient free memory and OOMed while redoing answer generation before any n20 score was written.
+- Added a cache-aware evaluation path so the next stretch retry reuses the already generated n20 answers and summaries and proceeds directly to official SelfReflect scoring.
+- Lowered the stretch job's vLLM memory fraction and max sequence length to leave headroom on crowded nodes without changing the SelfReflect algorithm.

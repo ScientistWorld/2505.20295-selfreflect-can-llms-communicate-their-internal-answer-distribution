@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Retry sample_and_summarize_n20 after fixing duplicate gpu_memory_utilization in the scorer. Previous job completed n20 answer and summary generation, then failed only while initializing the SelfReflect scoring actor."
+notes: "Retry sample_and_summarize_n20 as a cache-aware scoring run. Previous job OOMed while redoing answer generation, so this run reuses cached n20 answers/summaries and lowers vLLM memory to 0.55 with max_model_len 8192."

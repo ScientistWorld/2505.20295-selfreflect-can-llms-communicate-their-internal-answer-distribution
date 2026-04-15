@@ -71,14 +71,16 @@ Retry the stretch GPU job for `sample_and_summarize_n20` on the same 50-question
 
 The first n20 stretch attempt, job `50454ec8-be5`, failed during answer generation before producing scores. vLLM attempted to allocate nearly the full 80 GB GPU for KV cache and then OOMed during initialization. The rerun lowered `SELFREFLECT_GPU_MEMORY_UTILIZATION` to 0.80 and capped `SELFREFLECT_MAX_MODEL_LEN` at 16384 tokens; job `1f29f44e-d3c` confirmed those settings were sufficient to finish answer and summary generation and enter scoring.
 
+Job `5a13d3bf-4c2` then failed earlier on a more memory-constrained assigned GPU while unnecessarily redoing answer generation. The next retry sets `SELFREFLECT_REUSE_OUTPUTS=1`, reuses the existing `data/run_n20/test_answers.json` and `data/run_n20/summaries.json`, and lowers vLLM to `SELFREFLECT_GPU_MEMORY_UTILIZATION=0.55` with `SELFREFLECT_MAX_MODEL_LEN=8192` so the scorer has more memory headroom.
+
 ## Latest Failure Diagnosis
 
-- Job `1f29f44e-d3c` reached the official SelfReflect scoring stage for `sample_and_summarize_n20`, then failed at scorer vLLM initialization with `TypeError: vllm.entrypoints.llm.LLM() got multiple values for keyword argument 'gpu_memory_utilization'`.
-- The bug came from passing the same GPU-memory setting through both the shared vLLM kwargs helper and the scorer's explicit `gpu_memory_utilization` argument.
-- `eval/src/selfreflect/utils.py` now keeps `gpu_memory_utilization` out of the shared kwargs helper and applies it only in the generation wrapper, while the scorer retains its explicit argument.
+- Job `5a13d3bf-4c2` failed in answer generation with `torch.OutOfMemoryError` while initializing the first vLLM actor. The traceback shows only 1.50 GiB free on the 79.18 GiB GPU after vLLM reserved 50.06 GiB, so this was a headroom issue rather than a scoring or method bug.
+- The already generated n20 inputs are still available: `data/run_n20/test_answers.json` and `data/run_n20/summaries.json`. Recomputing them is unnecessary for the stretch score.
+- `eval/evaluate.py` now honors `SELFREFLECT_REUSE_OUTPUTS=1` and skips answer, summary, or raw-score stages when the corresponding official artifact exists.
 
 ## Latest Progress
 
-- Job `1f29f44e-d3c` advanced beyond the prior OOM: it completed n20 official answer generation, completed n20 summary generation, wrote `data/run_n20/summaries.json`, and began score calculation.
-- The latest fix is a wrapper compatibility patch around vLLM initialization, not a method change. The official masked-token SelfReflect scoring path remains intact.
-- The next run should proceed directly through the scoring stage and write the merged n20 result if no further runtime issues appear.
+- The n20 stretch artifacts needed before scoring already exist from job `1f29f44e-d3c`: 50 questions, 20 masked-out answers, 20 conditioning answers, and one `sample_and_summarize` summary per question.
+- The latest fix is a wrapper/cache-control patch around stage execution, not a method change. The official masked-token SelfReflect scoring path remains intact.
+- The next run should skip the completed generation stages, score the cached n20 summaries, and merge `sample_and_summarize_n20` into `scoring/scores.json` if no further runtime issues appear.

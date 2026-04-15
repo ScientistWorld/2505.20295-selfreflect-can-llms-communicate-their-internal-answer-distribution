@@ -67,7 +67,7 @@ def build_args(
         log_level="INFO",
         seed=1,
         debug_mode=False,
-        regenerate_all=True,
+        regenerate_all=os.environ.get("SELFREFLECT_REUSE_OUTPUTS", "0") != "1",
         experiment_sweep_name="selfreflect_reproduction",
         dataset_name=dataset_name,
         subset=None,
@@ -122,6 +122,22 @@ def summarize_lengths(summaries_file: str, num_conditioning: int) -> dict[str, f
             lengths.setdefault(name, []).append(len(text))
 
     return {name: sum(values) / len(values) for name, values in lengths.items() if values}
+
+
+def load_average_scores(scores_file: str) -> dict[str, float]:
+    with open(scores_file) as handle:
+        score_items = json.load(handle)
+
+    totals: dict[str, float] = {}
+    counts: dict[str, int] = {}
+    for item in score_items:
+        for name, value in item.items():
+            if value is None:
+                continue
+            totals[name] = totals.get(name, 0.0) + float(value)
+            counts[name] = counts.get(name, 0) + 1
+
+    return {name: totals[name] / counts[name] for name in totals if counts.get(name, 0)}
 
 
 def write_scores_json(
@@ -192,15 +208,28 @@ def evaluate(
         created_run = True
 
     try:
-        logger.info("Generating answers")
-        generate_answers_main(args)
-        ray.shutdown()
-        logger.info("Generating summaries")
-        generate_summaries_main(args)
-        ray.shutdown()
-        logger.info("Calculating SelfReflect")
-        avg_scores = calculate_score_main(args)
-        ray.shutdown()
+        reuse_existing = not args.regenerate_all
+        if reuse_existing and Path(args.questions_file).exists() and Path(args.test_answers_file).exists():
+            logger.info("Reusing cached answers from %s", args.test_answers_file)
+        else:
+            logger.info("Generating answers")
+            generate_answers_main(args)
+            ray.shutdown()
+
+        if reuse_existing and Path(args.summaries_file).exists():
+            logger.info("Reusing cached summaries from %s", args.summaries_file)
+        else:
+            logger.info("Generating summaries")
+            generate_summaries_main(args)
+            ray.shutdown()
+
+        if reuse_existing and Path(args.scores_file).exists():
+            logger.info("Reusing cached raw SelfReflect scores from %s", args.scores_file)
+            avg_scores = load_average_scores(args.scores_file)
+        else:
+            logger.info("Calculating SelfReflect")
+            avg_scores = calculate_score_main(args)
+            ray.shutdown()
     finally:
         ray.shutdown()
         if created_run and run is not None:
