@@ -197,6 +197,7 @@ environment/overlay.img
 jobs/
 tmp/
 method/ml-selfreflect/data/
+method/ml-selfreflect/data/**
 protocol.md
 *.egg-info
 core.[0-9]*
