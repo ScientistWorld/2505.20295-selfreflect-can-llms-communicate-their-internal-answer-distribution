@@ -69,6 +69,8 @@ These legacy numbers support the expected ordering, but they come from the reduc
 
 Submit a stretch GPU job for `sample_and_summarize_n20` on the same 50-question Natural Questions subset, merging its score into the existing `main_comparison` results. This targets `core_claim_plus` by checking the paper's N=20 trend without rerunning the already completed single-decoding baselines.
 
+The first n20 stretch attempt, job `50454ec8-be5`, failed during answer generation before producing scores. vLLM attempted to allocate nearly the full 80 GB GPU for KV cache and then OOMed during initialization. The rerun lowers `SELFREFLECT_GPU_MEMORY_UTILIZATION` to 0.80 and caps `SELFREFLECT_MAX_MODEL_LEN` at 16384 tokens for the stretch job; this should preserve the n20 prompts while leaving enough memory headroom for vLLM initialization.
+
 ## Latest Failure Diagnosis
 
 - Job `b7a97150-b3f` ran for about 301 seconds and reached the official summary-generation stage on the paper-aligned Qwen2.5-7B plus Natural Questions smoke benchmark.

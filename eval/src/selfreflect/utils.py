@@ -270,7 +270,7 @@ def get_vllm_kwargs(model_name: str, args) -> dict[str, Any]:
 
     output_kwargs["enable_prefix_caching"] = True
 
-    output_kwargs["max_model_len"] = 32 * 1024  # 32K
+    output_kwargs["max_model_len"] = int(os.environ.get("SELFREFLECT_MAX_MODEL_LEN", 32 * 1024))
     if any(model_name.startswith(k) for k in ("microsoft/phi-4",)):
         output_kwargs["max_model_len"] = 16 * 1024  # 16K since that's its context length
 
@@ -302,6 +302,11 @@ def get_vllm_kwargs(model_name: str, args) -> dict[str, Any]:
 
     if args.debug_mode:
         output_kwargs["enforce_eager"] = True
+    if os.environ.get("SELFREFLECT_ENFORCE_EAGER") == "1":
+        output_kwargs["enforce_eager"] = True
+
+    if getattr(args, "gpu_memory_utilization", None) is not None:
+        output_kwargs["gpu_memory_utilization"] = args.gpu_memory_utilization
 
     return output_kwargs
 

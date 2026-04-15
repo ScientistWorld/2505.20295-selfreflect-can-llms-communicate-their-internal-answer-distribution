@@ -93,7 +93,7 @@ def build_args(
         cpu_gpu_variant_for_wasserstein="cpu_logitsprocessor",
         clear_logprobs_cache=False,
         clear_final_cache=False,
-        gpu_memory_utilization=0.9,
+        gpu_memory_utilization=float(os.environ.get("SELFREFLECT_GPU_MEMORY_UTILIZATION", "0.9")),
     )
 
     if args.dataset_name == "mandarjoshi/trivia_qa":

@@ -203,3 +203,9 @@ core.[0-9]*
 
 # Auto-added by swarm
 data/
+!data/
+data/*
+!data/.gitkeep
+!data/local_datasets.py
+!data/datasets/
+!data/datasets/**
