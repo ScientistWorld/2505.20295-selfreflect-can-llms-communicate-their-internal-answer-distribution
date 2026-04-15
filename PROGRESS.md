@@ -11,7 +11,7 @@
 
 ## Current Status
 
-Current defensible milestone is `core_claim`.
+Current defensible milestone is `core_claim_plus`.
 
 Reason:
 - 2026-04-15 update: job `c0be71d5-6eb` completed the paper-aligned official SelfReflect pipeline on Qwen2.5-7B-Instruct and a 50-question Natural Questions subset.
@@ -34,6 +34,7 @@ Reason:
 - `eval/src/selfreflect/utils.py` now respects a `SELFREFLECT_MAX_GPU_CONCURRENCY` override, and `scripts/run.sh` exports it as `1` so the next cluster run stays within the scheduler's actual single-GPU allocation.
 - The following retry confirmed the concurrency fix: the official pipeline completed answer generation and all summary-generation strategies on Qwen2.5-7B, then moved into the official SelfReflect scoring stage.
 - That scoring run failed because `eval/src/selfreflect/calculate_score.py` hardcoded `fetch_20newsgroups(..., data_home='/mnt/tmp')`, but `/mnt/tmp` is read-only inside the compute container. The required 20 Newsgroups archive is already cached under `/home/user/data/sklearn_cache`, so the scorer now reads its cache path from environment with that writable workspace location as the default.
+- Job `90bdeaed-73c` completed the N=20 stretch scoring run by reusing cached answer/summary artifacts, wrote `sample_and_summarize_n20` into `scoring/scores.json`, and passed `python3 validate.py --compare`.
 
 ## Latest Measured Results
 
@@ -45,6 +46,7 @@ Paper-aligned run on Natural Questions subset, `Qwen2.5-7B-Instruct`, 50 questio
 | basic | 92.547 | 177.64 |
 | cot | 96.211 | 204.78 |
 | sample_and_summarize_n10 | 86.021 | 230.96 |
+| sample_and_summarize_n20 | 85.999 | 245.12 |
 
 Lower SelfReflect score is better. The key result is that `sample_and_summarize_n10` beats greedy, while Basic and CoT do not.
 
@@ -58,29 +60,25 @@ Legacy reduced run on Natural Questions subset, `Qwen2.5-1.5B-Instruct`, 30 ques
 
 These legacy numbers support the expected ordering, but they come from the reduced pipeline and are retained only as earlier `method_runs` evidence.
 
-## Deviations Still Pending Validation
+## Deviations From Paper
 
-- Paper setting uses `Qwen2.5-7B-Instruct`; the old run used `Qwen2.5-1.5B-Instruct`.
-- Paper uses the released pipeline; the old run used a local approximation.
-- Paper uses open-ended QA datasets from Section 5; the packaged minimum reproduction uses the Natural Questions portion only, via a locally cached question file.
-- Paper Table 4 uses 1000 questions across multiple datasets; the packaged smoke test uses the 50 locally cached Natural Questions questions to establish the ordering trend before any scale-up.
+- Paper Table 4 averages over Natural Questions, TriviaQA, and SimpleQA; this packaged reproduction validates the core ordering on the Natural Questions portion only.
+- Paper Table 4 uses 1000 questions per dataset and the metric definition uses up to N=M=50 sampled answers; this workspace uses 50 questions and reports N=M=10 plus an N=M=20 stretch setting to fit the available GPU budget.
+- The paper's Section 4 controlled summary-quality validation uses generated good/bad summaries from a proprietary model setup; this workspace records those paper numbers in `reference.json` but does not package that experiment as an executable target.
 
-## Next Step
+## What Remains
 
-Retry the stretch GPU job for `sample_and_summarize_n20` on the same 50-question Natural Questions subset, merging its score into the existing `main_comparison` results. This targets `core_claim_plus` by checking the paper's N=20 trend without rerunning the already completed single-decoding baselines.
+- A `majority` or higher reproduction would require running the full three-dataset benchmark and adding the Section 4 metric-validation study or other secondary experiments.
+- Scaling to the paper's N=M=50 setting is straightforward in the scripts, but it was not attempted after the N=20 stretch run because the core claim was already reproduced and previous retries showed memory sensitivity on crowded single-GPU nodes.
 
-The first n20 stretch attempt, job `50454ec8-be5`, failed during answer generation before producing scores. vLLM attempted to allocate nearly the full 80 GB GPU for KV cache and then OOMed during initialization. The rerun lowered `SELFREFLECT_GPU_MEMORY_UTILIZATION` to 0.80 and capped `SELFREFLECT_MAX_MODEL_LEN` at 16384 tokens; job `1f29f44e-d3c` confirmed those settings were sufficient to finish answer and summary generation and enter scoring.
-
-Job `5a13d3bf-4c2` then failed earlier on a more memory-constrained assigned GPU while unnecessarily redoing answer generation. The next retry sets `SELFREFLECT_REUSE_OUTPUTS=1`, reuses the existing `data/run_n20/test_answers.json` and `data/run_n20/summaries.json`, and lowers vLLM to `SELFREFLECT_GPU_MEMORY_UTILIZATION=0.55` with `SELFREFLECT_MAX_MODEL_LEN=8192` so the scorer has more memory headroom.
-
-## Latest Failure Diagnosis
+## Failure Diagnosis From Retries
 
 - Job `5a13d3bf-4c2` failed in answer generation with `torch.OutOfMemoryError` while initializing the first vLLM actor. The traceback shows only 1.50 GiB free on the 79.18 GiB GPU after vLLM reserved 50.06 GiB, so this was a headroom issue rather than a scoring or method bug.
-- The already generated n20 inputs are still available: `data/run_n20/test_answers.json` and `data/run_n20/summaries.json`. Recomputing them is unnecessary for the stretch score.
-- `eval/evaluate.py` now honors `SELFREFLECT_REUSE_OUTPUTS=1` and skips answer, summary, or raw-score stages when the corresponding official artifact exists.
+- The already generated n20 inputs were available as `data/run_n20/test_answers.json` and `data/run_n20/summaries.json`, so the successful retry skipped recomputation and ran the official scoring stage only.
+- `eval/evaluate.py` honors `SELFREFLECT_REUSE_OUTPUTS=1` and skips answer, summary, or raw-score stages when the corresponding official artifact exists.
 
 ## Latest Progress
 
 - The n20 stretch artifacts needed before scoring already exist from job `1f29f44e-d3c`: 50 questions, 20 masked-out answers, 20 conditioning answers, and one `sample_and_summarize` summary per question.
-- The latest fix is a wrapper/cache-control patch around stage execution, not a method change. The official masked-token SelfReflect scoring path remains intact.
-- The next run should skip the completed generation stages, score the cached n20 summaries, and merge `sample_and_summarize_n20` into `scoring/scores.json` if no further runtime issues appear.
+- The cache-aware retry in job `90bdeaed-73c` scored those artifacts and merged `sample_and_summarize_n20` into `scoring/scores.json`.
+- The cache-control patch is wrapper logic only; the official masked-token SelfReflect scoring path remains intact.

@@ -29,4 +29,4 @@
 - [x] Legacy reduced run reached `method_runs`
 - [x] Paper-aligned Qwen2.5-7B + Natural Questions run submitted
 - [x] `core_claim` confirmed from paper-aligned results
-- [ ] Stretch `sample_and_summarize_n20` run completed
+- [x] Stretch `sample_and_summarize_n20` run completed

@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
-milestone: core_claim
-notes: "Retry sample_and_summarize_n20 as a cache-aware scoring run. Previous job OOMed while redoing answer generation, so this run reuses cached n20 answers/summaries and lowers vLLM memory to 0.55 with max_model_len 8192."
+action: done
+milestone: core_claim_plus
+notes: "Reproduced the Section 5 core claim at reduced scale with the official SelfReflect metric on Qwen2.5-7B-Instruct and 50 Natural Questions prompts. Completed greedy/basic/CoT/sample-and-summarize N=10 plus an N=20 stretch run; validate.py --compare passes."
