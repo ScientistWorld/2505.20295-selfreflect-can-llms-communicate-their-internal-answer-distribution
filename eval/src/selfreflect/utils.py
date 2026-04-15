@@ -218,10 +218,14 @@ class ChatTokenizer:
 class TFIDF:
     def __init__(self):
         # Load a default corpus (20 Newsgroups dataset)
+        sklearn_data_home = os.environ.get(
+            "SELFREFLECT_SKLEARN_DATA_HOME",
+            os.environ.get("SCIKIT_LEARN_DATA", "/home/user/data/sklearn_cache"),
+        )
         newsgroups = fetch_20newsgroups(
             subset="all",
             remove=("headers", "footers", "quotes"),
-            data_home="/mnt/tmp",
+            data_home=sklearn_data_home,
             download_if_missing=False,
         )
         corpus = newsgroups.data  # type: ignore

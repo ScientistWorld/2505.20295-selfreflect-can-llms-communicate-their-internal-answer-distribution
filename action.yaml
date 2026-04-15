@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: ""
+notes: "Run the paper-aligned Qwen2.5-7B Natural Questions SelfReflect pipeline after fixing the writable TF-IDF cache path and restoring the local dataset helper. Expected output is refreshed scoring/scores.json for greedy/basic/cot/sample_and_summarize_n10."

@@ -14,6 +14,10 @@
 Current defensible milestone remains `method_runs`.
 
 Reason:
+- 2026-04-15 update: a read-only implementation audit confirmed the active path is the official-style SelfReflect algorithm in `eval/src/selfreflect`, and `eval/` remains independent of `method/`.
+- The remaining writable-cache issue in the official TF-IDF helper has been fixed by routing 20 Newsgroups through `/home/user/data/sklearn_cache`.
+- `data/local_datasets.py` has been restored so the Natural Questions local-cache fallback used by `eval/src/selfreflect/generate_answers.py` is available on fresh clones.
+- `python3 validate.py --compare` now passes structurally; the old numerical scores are still stale and will be replaced by the submitted paper-aligned GPU run.
 - The older run used a reduced local implementation and a 1.5B model, so it is useful evidence that the pipeline works but not yet the cleanest paper-aligned `core_claim`.
 - The prior paper-aligned submission did not leave a completed run artifact or refreshed `scoring/scores.json`.
 - The next run is configured to use `Qwen2.5-7B-Instruct` on the cached 50-question Natural Questions subset with the official pipeline and `N=M=10`.
@@ -54,7 +58,7 @@ These numbers support the expected ordering, but they come from the reduced pipe
 
 Submit a GPU job that:
 - verifies `Qwen2.5-7B-Instruct` and the cached Natural Questions question file
-- reruns `scripts/run.sh` with the 50-question cached benchmark target after the deterministic Ray reinstall path
+- reruns `scripts/run.sh` with the 50-question cached benchmark target after the deterministic Ray reinstall path and writable TF-IDF cache fix
 - validates that the wrapper-level offline `wandb.init()` fix lets summary generation and scoring complete
 - refreshes `scoring/scores.json`
 

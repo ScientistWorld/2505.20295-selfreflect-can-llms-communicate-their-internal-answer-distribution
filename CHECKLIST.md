@@ -27,5 +27,5 @@
 
 ## Runs
 - [x] Legacy reduced run reached `method_runs`
-- [ ] Paper-aligned Qwen2.5-7B + Natural Questions run submitted
+- [x] Paper-aligned Qwen2.5-7B + Natural Questions run submitted
 - [ ] `core_claim` confirmed from paper-aligned results
