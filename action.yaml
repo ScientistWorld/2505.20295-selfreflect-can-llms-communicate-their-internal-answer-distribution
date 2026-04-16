@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim_plus
-notes: "Final verification passed at core_claim_plus. Portable download paths and scored experiment docs were tightened; shell checks, path scans, and python3 validate.py --compare pass."
+notes: "Packaged fresh-clone artifact paths: fixed download targets, removed legacy model fallbacks, and tightened data ignore rules."
