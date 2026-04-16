@@ -24,9 +24,6 @@ cd /home/user
 
 # Default arguments
 DEFAULT_MODEL="/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
-if [ ! -d "$DEFAULT_MODEL" ] && [ -d "/home/user/data/models/Qwen2.5-7B-Instruct" ]; then
-    DEFAULT_MODEL="/home/user/data/models/Qwen2.5-7B-Instruct"
-fi
 MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
 JUDGE_MODEL="${JUDGE_MODEL:-}"
 DATASET="${DATASET:-natural_questions}"

@@ -19,9 +19,6 @@ export SCIKIT_LEARN_DATA="${SCIKIT_LEARN_DATA:-/home/user/data/downloads/sklearn
 export SELFREFLECT_SKLEARN_DATA_HOME="${SELFREFLECT_SKLEARN_DATA_HOME:-$SCIKIT_LEARN_DATA}"
 
 DEFAULT_MODEL_PATH="/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
-if [ ! -d "$DEFAULT_MODEL_PATH" ] && [ -d "/home/user/data/models/Qwen2.5-7B-Instruct" ]; then
-    DEFAULT_MODEL_PATH="/home/user/data/models/Qwen2.5-7B-Instruct"
-fi
 MODEL_PATH="${MODEL_PATH:-$DEFAULT_MODEL_PATH}"
 JUDGE_MODEL_PATH="${JUDGE_MODEL_PATH:-$MODEL_PATH}"
 DATASET="${DATASET:-natural_questions}"

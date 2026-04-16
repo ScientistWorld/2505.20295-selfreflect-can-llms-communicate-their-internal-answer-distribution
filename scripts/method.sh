@@ -14,9 +14,6 @@ export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_cache/datasets}"
 
 DEFAULT_MODEL="/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
-if [ ! -d "$DEFAULT_MODEL" ] && [ -d "/home/user/data/models/Qwen2.5-7B-Instruct" ]; then
-    DEFAULT_MODEL="/home/user/data/models/Qwen2.5-7B-Instruct"
-fi
 MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
