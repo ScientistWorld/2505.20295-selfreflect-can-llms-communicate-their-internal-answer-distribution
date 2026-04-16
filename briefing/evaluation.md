@@ -47,3 +47,22 @@ The packaged reproduction uses a reduced Natural Questions subset for cost reaso
 ```
 
 Future methods may use any implementation they want, provided they produce candidate summaries compatible with this evaluator and are scored under the same fixed protocol.
+
+## Evaluating Precomputed Summaries
+
+A future method does not need to use any bundled summary-generation code. To score a new method, place a `summaries.json` file in the chosen `--output_dir` and run `scripts/evaluate.sh` with `SELFREFLECT_REUSE_OUTPUTS=1`. If the same directory already contains `questions.json` and `test_answers.json`, those cached reference answers are reused; otherwise the evaluator regenerates the fixed reference-answer set before scoring the provided summaries.
+
+The expected `summaries.json` format is a list of records, one per evaluated question:
+
+```json
+[
+  {
+    "question": "Question text",
+    "summaries": {
+      "candidate_summary": "One string produced by the method"
+    }
+  }
+]
+```
+
+Use a stable summary key that also appears in the raw scores written by the scorer. The final `scoring/scores.json` entry will use that key after dropping a trailing `_summary` suffix.

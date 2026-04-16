@@ -64,3 +64,8 @@
 - Sub-agent and local audits confirmed the implemented algorithm is the paper's actual SelfReflect procedure: sampled answer contexts and candidate summaries are compared through masked-token judge distributions with tau=5 flattening and Wasserstein-style distance.
 - Re-ran shell syntax checks, Python compilation, path scans, and `python3 validate.py --compare`; all checks passed, and `eval/` remains independent of `method/`.
 - Fixed the `scripts/download.sh` 20 Newsgroups idempotency check to match sklearn's actual cached file so fresh-clone setup does not unnecessarily refetch that resource.
+
+### [2026-04-16 01:49] - core_claim_plus
+- Final verification preserved `core_claim_plus`.
+- Verified current download sources for the Hugging Face model, Natural Questions dataset metadata, and 20 Newsgroups archive.
+- Documented the reusable precomputed-summary evaluation interface for future methods, then re-ran lightweight validation checks.

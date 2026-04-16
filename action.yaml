@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim_plus
-notes: "Core claim plus stretch setting reproduced and verified. April 16 audit passed validate.py --compare, shell syntax, py_compile, path scans, and tightened the 20 Newsgroups download cache guard."
+notes: "Final verification preserved core_claim_plus; download sources, validation, path scans, and reusable evaluation docs are ready."

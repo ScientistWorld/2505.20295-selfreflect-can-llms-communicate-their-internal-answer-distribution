@@ -2,25 +2,23 @@
 
 ## Initial Assessment
 
-The workspace started at `core_claim_plus`. That milestone remains justified: `scoring/scores.json` contains completed Qwen2.5-7B Natural Questions results for the executable `main_comparison`, and `python3 validate.py --compare` passes. The reproduced ordering supports the paper's core claim at reduced scale: the sampled-summary conditions beat greedy, while the single-decoding conditions do not.
+The workspace started at `core_claim_plus`. That milestone remains justified: `scoring/scores.json` contains completed Qwen2.5-7B Natural Questions results for the executable `main_comparison`, and the reproduced ordering supports the paper's core claim at reduced scale. The scored sample-based summary conditions beat greedy, while the single-decoding conditions do not.
 
 ## Issues Found
 
-- **Minor:** `scoring/EXPERIMENTS.md` still described a reference-only experiment that is not present in `scoring/scores.json`. The executable experiment documentation should match the scored experiment structure exactly.
-- **Minor:** `scripts/setup_gpu.sh` was tracked but unused and referenced local package-cache paths under `/home/user/env_pykgs` and `/home/user/tmp/torch_fix`, which are not portable to a fresh clone.
-- **Minor:** `scripts/download.sh` wrote fetched Natural Questions content into a tracked `data/datasets/` path. Public fetched data should be restored under `data/downloads/`, with tracked data used only as the small offline fallback.
-- **Cosmetic / infrastructure:** `README.md` is a mounted character-device artifact in this environment and cannot be removed or restored from inside the container (`Device or resource busy`). This affects git cleanliness in the live worker but not the committed benchmark code, scoring, data, scripts, or validation.
+- **Minor:** `briefing/evaluation.md` did not explicitly document the precomputed-summary interface that future methods should use to run the scorer without relying on bundled summary generators.
+- **Minor:** A sub-agent flagged that `reference.json` includes the paper's reference-only metric-validation experiment while `scores.json` includes only `main_comparison`. This is acceptable because `TARGETS.md` and `EXPERIMENTS.md` name only the executable scored target, but the distinction should be understood as context rather than a missing run.
+- **Cosmetic / infrastructure:** The live worker still has unrelated mounted/system changes in files such as `README.md`, `jobs/`, `manifest.json`, and `trajectory/`. These are outside the benchmark source files verified here.
 
 ## Fixes Applied
 
-- Reduced `scoring/EXPERIMENTS.md` to the one experiment currently present in `scoring/scores.json`: `main_comparison`.
-- Removed the unused, nonportable `scripts/setup_gpu.sh` helper.
-- Updated `scripts/download.sh` and `data/local_datasets.py` so fetched Natural Questions questions live under `data/downloads/datasets/...`, while the tracked 50-question subset remains a fallback for lightweight offline use.
+- Added a reusable precomputed-summary section to `briefing/evaluation.md`.
+- Added the same interface hint to `scripts/evaluate.sh` so future agents can discover it from the command entry point.
 - Verified download sources:
-  - Hugging Face model API for `Qwen/Qwen2.5-7B-Instruct`: HTTP 200.
+  - Hugging Face model config for `Qwen/Qwen2.5-7B-Instruct`: HTTP 200 after redirect.
   - Hugging Face dataset API for `google-research-datasets/natural_questions`: HTTP 200.
-  - Scikit-learn 20 Newsgroups source resolves to `https://ndownloader.figshare.com/files/5975967`; `HEAD` to the signed S3 URL returns 403, but a ranged `GET` returns HTTP 206 and one byte as expected.
-- Re-ran shell syntax checks, Python compilation for changed data/eval modules, `python3 validate.py --compare`, import-separation checks, and committed-code path scans for `shared/`, `env_pykgs`, and `torch_fix`.
+  - Scikit-learn 20 Newsgroups source `https://ndownloader.figshare.com/files/5975967`: ranged `GET` resolves to the signed S3 object and returns HTTP 206.
+- Re-ran shell syntax checks, Python compilation for evaluation/data modules, path scans for nonportable `shared/` references, and `python3 validate.py --compare`.
 
 ## Final Judgment
 

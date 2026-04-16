@@ -17,6 +17,11 @@
 # Example usage:
 #   ./evaluate.sh                              # evaluate with defaults
 #   ./evaluate.sh --model Qwen/Qwen2.5-1.5B-Instruct --dataset natural_questions
+#
+# To evaluate a different method, write candidate summaries to
+# "$OUTPUT_DIR/summaries.json" using the format documented in
+# briefing/evaluation.md, then run with:
+#   SELFREFLECT_REUSE_OUTPUTS=1 ./scripts/evaluate.sh --output_dir "$OUTPUT_DIR" --strategies candidate --merge_scores
 
 set -e
 
