@@ -40,7 +40,7 @@ PY
   fi
 fi
 
-if [ ! -d "$SKLEARN_CACHE/20news_home" ]; then
+if [ ! -f "$SKLEARN_CACHE/20news-bydate_py3.pkz" ]; then
   uv run --with scikit-learn --with numpy --with scipy python - <<'PY'
 from sklearn.datasets import fetch_20newsgroups
 

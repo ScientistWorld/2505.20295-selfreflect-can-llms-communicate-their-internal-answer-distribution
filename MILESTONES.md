@@ -59,3 +59,8 @@
 - Final verification preserved `core_claim_plus`.
 - Removed an unused nonportable GPU setup helper, aligned `scoring/EXPERIMENTS.md` with the single executable scored experiment, and moved fetched Natural Questions restore paths under `data/downloads/` while keeping the tracked subset as a fallback.
 - Verified Hugging Face and 20 Newsgroups download sources, re-ran shell syntax checks, Python compilation, path scans, and `python3 validate.py --compare`; all checks passed.
+
+### [2026-04-16 00:00] - core_claim_plus
+- Sub-agent and local audits confirmed the implemented algorithm is the paper's actual SelfReflect procedure: sampled answer contexts and candidate summaries are compared through masked-token judge distributions with tau=5 flattening and Wasserstein-style distance.
+- Re-ran shell syntax checks, Python compilation, path scans, and `python3 validate.py --compare`; all checks passed, and `eval/` remains independent of `method/`.
+- Fixed the `scripts/download.sh` 20 Newsgroups idempotency check to match sklearn's actual cached file so fresh-clone setup does not unnecessarily refetch that resource.

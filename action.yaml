@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim_plus
-notes: "Packaged fresh-clone artifact paths: fixed download targets, removed legacy model fallbacks, and tightened data ignore rules."
+notes: "Core claim plus stretch setting reproduced and verified. April 16 audit passed validate.py --compare, shell syntax, py_compile, path scans, and tightened the 20 Newsgroups download cache guard."
