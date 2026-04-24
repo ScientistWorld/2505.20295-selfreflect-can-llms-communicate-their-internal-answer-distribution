@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Rerun the train/test split after exporting /home/user/eval in PYTHONPATH and propagating that same path into Ray worker runtime_env so the held-out scorer can import src.selfreflect consistently."
+notes: "seed-split held-out evaluation; 10 train metrics and 10 test metrics across 5 methods; stable train->test gap with average selfreflect increase 1.73 (range 0.76-2.48) and same best method on both slices; only non-blocking caveats are offline wandb and TRANSFORMERS_CACHE deprecation warnings."
