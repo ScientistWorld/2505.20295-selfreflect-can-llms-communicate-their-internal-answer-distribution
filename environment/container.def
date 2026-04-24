@@ -3,6 +3,7 @@ From: pytorch/pytorch:2.7.0-cuda12.6-cudnn9-runtime
 
 %post
     apt-get update && apt-get install -y \
+        ca-certificates \
         git \
         curl \
         wget \
