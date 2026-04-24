@@ -3,6 +3,9 @@ set -euo pipefail
 
 unset SSL_CERT_FILE SSL_CERT_DIR REQUESTS_CA_BUNDLE CURL_CA_BUNDLE
 
+PACKAGE_DIR="/home/user/python_packages"
+export PYTHONPATH="$PACKAGE_DIR${PYTHONPATH:+:$PYTHONPATH}"
+
 if ! python3 - <<'PY'
 import importlib.util
 import sys
@@ -12,7 +15,10 @@ missing = [name for name in required if importlib.util.find_spec(name) is None]
 sys.exit(0 if not missing else 1)
 PY
 then
-  uv pip install --system \
+  rm -rf "$PACKAGE_DIR"
+  mkdir -p "$PACKAGE_DIR"
+
+  command python3 -m pip install --no-cache-dir --target "$PACKAGE_DIR" \
     "ray==2.46.0" \
     "vllm==0.9.0" \
     "transformers==4.51.3" \

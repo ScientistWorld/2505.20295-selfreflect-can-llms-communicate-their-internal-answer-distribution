@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Rebuild with import-checked setup.sh so fresh containers cannot skip ray/vllm installs via a stale workspace stamp, then run the repaired train/test split evaluators and validate scores_{train,test}.json."
+notes: "Install runtime deps into bind-mounted /home/user/python_packages to avoid overlay cleanup failures, prepend that path in scripts/run.sh, then run the repaired train/test split evaluators and validate scores_{train,test}.json."
