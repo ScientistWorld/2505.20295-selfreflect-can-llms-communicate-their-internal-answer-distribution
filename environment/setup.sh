@@ -27,7 +27,7 @@ install_selfreflect_deps() {
 
 # Install from pre-downloaded wheels when available so the scheduler's setup
 # step does not spend its budget on network downloads.
-if [ -d "$WHEEL_DIR" ] && find "$WHEEL_DIR" -name '*.whl' -print -quit >/dev/null 2>&1; then
+if compgen -G "$WHEEL_DIR"'/*.whl' > /dev/null; then
   install_selfreflect_deps --no-index --find-links "$WHEEL_DIR"
 else
   install_selfreflect_deps
