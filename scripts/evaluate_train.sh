@@ -22,13 +22,14 @@
 
 set -e
 
-cd /home/user
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
 
 # Train slice uses seed=1 for reproducibility
 export SELFREFLECT_SEED="${SELFREFLECT_SEED:-1}"
 
 # Default arguments (mirrors evaluate.sh)
-DEFAULT_MODEL="/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
+DEFAULT_MODEL="$ROOT_DIR/data/downloads/models/Qwen2.5-7B-Instruct"
 MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
 JUDGE_MODEL="${JUDGE_MODEL:-}"
 DATASET="${DATASET:-natural_questions}"
@@ -66,17 +67,17 @@ if [ -z "$OUTPUT_DIR" ]; then
 fi
 
 # Set environment for HF
-export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_cache/datasets}"
+export HF_HOME="${HF_HOME:-$ROOT_DIR/data/downloads/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-$HF_HOME/datasets}"
 export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
 export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-1}"
 export WANDB_MODE="${WANDB_MODE:-offline}"
 export PYTHONUNBUFFERED=1
 export VLLM_USE_V1=0
-export SCIKIT_LEARN_DATA="${SCIKIT_LEARN_DATA:-/home/user/data/downloads/sklearn_cache}"
+export SCIKIT_LEARN_DATA="${SCIKIT_LEARN_DATA:-$ROOT_DIR/data/downloads/sklearn_cache}"
 export SELFREFLECT_SKLEARN_DATA_HOME="${SELFREFLECT_SKLEARN_DATA_HOME:-$SCIKIT_LEARN_DATA}"
-PACKAGE_DIR="${PACKAGE_DIR:-/home/user/.python_packages}"
-EVAL_DIR="${EVAL_DIR:-/home/user/eval}"
+PACKAGE_DIR="${PACKAGE_DIR:-$ROOT_DIR/.python_packages}"
+EVAL_DIR="${EVAL_DIR:-$ROOT_DIR/eval}"
 export PACKAGE_DIR EVAL_DIR
 export PYTHONPATH="$PACKAGE_DIR:$EVAL_DIR${PYTHONPATH:+:$PYTHONPATH}"
 

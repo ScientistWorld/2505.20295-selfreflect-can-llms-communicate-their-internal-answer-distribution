@@ -4,14 +4,14 @@
 
 set -euo pipefail
 
-cd /home/user
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
 
-DOWNLOAD_ROOT="/home/user/data/downloads"
+DOWNLOAD_ROOT="$ROOT_DIR/data/downloads"
 LOCAL_MODELS="$DOWNLOAD_ROOT/models"
 LOCAL_DATASETS="$DOWNLOAD_ROOT/datasets"
-TRACKED_DATASETS="/home/user/data/datasets"
 SKLEARN_CACHE="$DOWNLOAD_ROOT/sklearn_cache"
-mkdir -p "$LOCAL_MODELS" "$LOCAL_DATASETS" "$LOCAL_DATASETS/natural_questions" "$TRACKED_DATASETS/natural_questions" "$SKLEARN_CACHE"
+mkdir -p "$LOCAL_MODELS" "$LOCAL_DATASETS" "$LOCAL_DATASETS/natural_questions" "$SKLEARN_CACHE"
 
 export HF_HOME="$DOWNLOAD_ROOT/hf_cache"
 export HF_DATASETS_CACHE="$HF_HOME/datasets"
@@ -24,36 +24,28 @@ fi
 
 QUESTION_FILE="$LOCAL_DATASETS/natural_questions/dev_questions.jsonl"
 if [ ! -f "$QUESTION_FILE" ]; then
-  if uv run --with datasets python - <<'PY'
+  QUESTION_FILE="$QUESTION_FILE" uv run --with datasets python - <<'PY'
 import json
+import os
 from datasets import load_dataset
 
 dataset = load_dataset("google-research-datasets/natural_questions", "dev", split="validation")
-with open("/home/user/data/downloads/datasets/natural_questions/dev_questions.jsonl", "w") as handle:
+with open(os.environ["QUESTION_FILE"], "w") as handle:
     for row in dataset:
         handle.write(json.dumps({"question": row["question"]["text"]}) + "\n")
 PY
-  then
-    :
-  else
-    cp "$TRACKED_DATASETS/nq_test.jsonl" "$QUESTION_FILE"
-  fi
 fi
 
 if [ ! -f "$SKLEARN_CACHE/20news-bydate_py3.pkz" ]; then
-  uv run --with scikit-learn --with numpy --with scipy python - <<'PY'
+  SKLEARN_CACHE="$SKLEARN_CACHE" uv run --with scikit-learn --with numpy --with scipy python - <<'PY'
+import os
 from sklearn.datasets import fetch_20newsgroups
 
 fetch_20newsgroups(
     subset="all",
     remove=("headers", "footers", "quotes"),
-    data_home="/home/user/data/downloads/sklearn_cache",
+    data_home=os.environ["SKLEARN_CACHE"],
     download_if_missing=True,
 )
 PY
-fi
-
-LEGACY_SKLEARN_CACHE="/home/user/data/sklearn_cache"
-if [ ! -e "$LEGACY_SKLEARN_CACHE" ]; then
-  ln -s downloads/sklearn_cache "$LEGACY_SKLEARN_CACHE"
 fi

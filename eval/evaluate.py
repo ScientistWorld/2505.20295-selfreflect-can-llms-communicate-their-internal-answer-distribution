@@ -10,7 +10,7 @@ import ray
 import wandb
 
 
-EVAL_ROOT = Path("/home/user/eval")
+EVAL_ROOT = Path(__file__).resolve().parent
 if str(EVAL_ROOT) not in sys.path:
     sys.path.insert(0, str(EVAL_ROOT))
 

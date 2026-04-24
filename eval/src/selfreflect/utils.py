@@ -15,6 +15,7 @@ import random
 import re
 import string
 import sys
+from pathlib import Path
 import numpy as np
 import pynvml
 import torch
@@ -28,6 +29,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from transformers import AutoConfig, AutoTokenizer  # type: ignore
 
 logger = logging.getLogger(__name__)
+DEFAULT_SKLEARN_CACHE = str(
+    Path(__file__).resolve().parents[3] / "data" / "downloads" / "sklearn_cache"
+)
 
 
 def get_ray_runtime_env(extra_env_vars: dict[str, str] | None = None) -> dict[str, dict[str, str]]:
@@ -246,7 +250,7 @@ class TFIDF:
         # Load a default corpus (20 Newsgroups dataset)
         sklearn_data_home = os.environ.get(
             "SELFREFLECT_SKLEARN_DATA_HOME",
-            os.environ.get("SCIKIT_LEARN_DATA", "/home/user/data/downloads/sklearn_cache"),
+            os.environ.get("SCIKIT_LEARN_DATA", DEFAULT_SKLEARN_CACHE),
         )
         newsgroups = fetch_20newsgroups(
             subset="all",

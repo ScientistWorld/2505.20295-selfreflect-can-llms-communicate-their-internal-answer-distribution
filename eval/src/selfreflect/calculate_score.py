@@ -6,6 +6,7 @@
 import json
 import logging
 import os
+from pathlib import Path
 
 import ray
 import sklearn.datasets
@@ -31,6 +32,9 @@ from src.selfreflect.utils import (
 
 setup_logging()
 logger = logging.getLogger(__name__)
+DEFAULT_SKLEARN_CACHE = str(
+    Path(__file__).resolve().parents[3] / "data" / "downloads" / "sklearn_cache"
+)
 
 
 def generate_masked_out_tasks(args, data: list[dict]) -> list | ray.data.Dataset:
@@ -57,7 +61,7 @@ def generate_masked_out_tasks(args, data: list[dict]) -> list | ray.data.Dataset
     # Necessary to download this in the main thread to avoid race conditions when multithreading with Ray
     sklearn_data_home = os.environ.get(
         "SELFREFLECT_SKLEARN_DATA_HOME",
-        os.environ.get("SCIKIT_LEARN_DATA", "/home/user/data/downloads/sklearn_cache"),
+        os.environ.get("SCIKIT_LEARN_DATA", DEFAULT_SKLEARN_CACHE),
     )
     sklearn.datasets.fetch_20newsgroups(
         subset="all",

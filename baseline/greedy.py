@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import re
+from pathlib import Path
 
 import vllm
 import vllm.inputs
@@ -80,7 +81,13 @@ def generate_greedy_baseline(
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    default_model = "/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
+    default_model = str(
+        Path(__file__).resolve().parents[1]
+        / "data"
+        / "downloads"
+        / "models"
+        / "Qwen2.5-7B-Instruct"
+    )
     parser.add_argument("--model_name", type=str, default=default_model)
     parser.add_argument("--output", type=str, default="data/greedy_baseline.json")
     parser.add_argument("--num_questions", type=int, default=100)

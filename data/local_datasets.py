@@ -2,10 +2,13 @@ import json
 from pathlib import Path
 
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
 LOCAL_DATASET_PATHS = {
     "google-research-datasets/natural_questions": [
-        Path("/home/user/data/downloads/datasets/natural_questions/dev_questions.jsonl"),
-        Path("/home/user/data/datasets/natural_questions/dev_questions.jsonl"),
+        REPO_ROOT / "data" / "downloads" / "datasets" / "natural_questions" / "dev_questions.jsonl",
+        REPO_ROOT / "data" / "datasets" / "natural_questions" / "dev_questions.jsonl",
     ],
 }
 

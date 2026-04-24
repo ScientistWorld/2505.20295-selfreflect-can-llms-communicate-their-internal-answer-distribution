@@ -8,12 +8,13 @@
 #   bash scripts/baseline.sh
 
 set -e
-cd /home/user
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
 
-export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
-export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_cache/datasets}"
+export HF_HOME="${HF_HOME:-$ROOT_DIR/data/downloads/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-$HF_HOME/datasets}"
 
-DEFAULT_MODEL="/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
+DEFAULT_MODEL="$ROOT_DIR/data/downloads/models/Qwen2.5-7B-Instruct"
 MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
