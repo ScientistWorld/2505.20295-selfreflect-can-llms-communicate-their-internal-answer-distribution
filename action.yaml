@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
+gpus: 1
+test: false
 milestone: core_claim_plus
-notes: "Final verification preserved core_claim_plus; download sources, validation, path scans, and reusable evaluation docs are ready."
+notes: "Run evaluate_{train,test}.sh on the frozen Qwen2.5-7B final method, populate scores_train/test.json for N=10 plus the N=20 sample-and-summarize variant, and validate the split artifacts."

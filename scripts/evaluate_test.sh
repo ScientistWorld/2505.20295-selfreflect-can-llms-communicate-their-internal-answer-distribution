@@ -43,10 +43,13 @@ DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
 NUM_MASKED_OUT="${NUM_MASKED_OUT:-10}"
-OUTPUT_DIR="${OUTPUT_DIR:-data_test}"
+STRATEGIES="${STRATEGIES:-}"
+OUTPUT_DIR="${OUTPUT_DIR:-}"
+TRAIN_OUTPUT_DIR="${TRAIN_OUTPUT_DIR:-}"
+TRAIN_SUMMARIES="${TRAIN_SUMMARIES:-}"
 EXPERIMENT_NAME="${EXPERIMENT_NAME:-main_comparison}"
 
-# Parse optional arguments (skip --strategies as we read from scores_train.json)
+# Parse optional arguments
 while [[ $# -gt 0 ]]; do
     case $1 in
         --model) MODEL_NAME="$2"; shift 2 ;;
@@ -55,11 +58,34 @@ while [[ $# -gt 0 ]]; do
         --num_questions) NUM_QUESTIONS="$2"; shift 2 ;;
         --num_conditioning) NUM_CONDITIONING="$2"; shift 2 ;;
         --num_masked_out) NUM_MASKED_OUT="$2"; shift 2 ;;
+        --strategies) STRATEGIES="$2"; shift 2 ;;
         --output_dir) OUTPUT_DIR="$2"; shift 2 ;;
+        --train_output_dir) TRAIN_OUTPUT_DIR="$2"; shift 2 ;;
+        --train_summaries) TRAIN_SUMMARIES="$2"; shift 2 ;;
         --experiment_name) EXPERIMENT_NAME="$2"; shift 2 ;;
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
 done
+
+if [ -z "$OUTPUT_DIR" ]; then
+    if [ "$NUM_CONDITIONING" = "10" ]; then
+        OUTPUT_DIR="data/test"
+    else
+        OUTPUT_DIR="data/test_n${NUM_CONDITIONING}"
+    fi
+fi
+
+if [ -z "$TRAIN_OUTPUT_DIR" ]; then
+    if [ "$NUM_CONDITIONING" = "10" ]; then
+        TRAIN_OUTPUT_DIR="data/run"
+    else
+        TRAIN_OUTPUT_DIR="data/run_n${NUM_CONDITIONING}"
+    fi
+fi
+
+if [ -z "$TRAIN_SUMMARIES" ]; then
+    TRAIN_SUMMARIES="${TRAIN_OUTPUT_DIR}/summaries.json"
+fi
 
 # Set environment for HF
 export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
@@ -82,10 +108,13 @@ if [ ! -f "scoring/scores_train.json" ]; then
     exit 1
 fi
 
-# Read methods from scores_train.json
-# Extract method names from the experiment results
+# Read methods from scores_train.json unless strategies were explicitly provided.
+if [ -n "$STRATEGIES" ]; then
+    METHODS="$STRATEGIES"
+else
 METHODS=$(python3 -c "
 import json
+import re
 import sys
 
 with open('scoring/scores_train.json', 'r') as f:
@@ -111,9 +140,27 @@ if not methods:
     print('ERROR: No methods found in experiment', exp_name)
     sys.exit(1)
 
-# Convert to comma-separated list for bash
-print(','.join(methods))
+supported = []
+for method in methods:
+    if int('$NUM_CONDITIONING') == 10 and method in {'greedy', 'basic', 'cot', 'sample_and_summarize'}:
+        supported.append(method)
+        continue
+    match = re.fullmatch(r'(sample_and_summarize)_n(\\d+)', method)
+    if match and int(match.group(2)) == int('$NUM_CONDITIONING'):
+        supported.append(match.group(1))
+
+supported = list(dict.fromkeys(supported))
+if not supported:
+    print(
+        'ERROR: No compatible methods found in experiment',
+        exp_name,
+        'for num_conditioning=$NUM_CONDITIONING'
+    )
+    sys.exit(1)
+
+print(','.join(supported))
 ")
+fi
 
 if [ -z "$METHODS" ]; then
     echo "ERROR: Could not extract methods from scoring/scores_train.json"
@@ -129,9 +176,14 @@ echo "  Conditioning answers: $NUM_CONDITIONING"
 echo "  Masked-out answers: $NUM_MASKED_OUT"
 echo "  Methods: $METHODS"
 echo "  Output: $OUTPUT_DIR"
+echo "  Train summaries: $TRAIN_SUMMARIES"
 echo "  Seed: $SELFREFLECT_SEED"
 echo ""
-echo "  Methods discovered from scoring/scores_train.json"
+if [ -n "$STRATEGIES" ]; then
+    echo "  Methods provided explicitly"
+else
+    echo "  Methods discovered from scoring/scores_train.json"
+fi
 echo ""
 
 # Run the test evaluation
@@ -149,7 +201,7 @@ python3 -m eval.test.evaluate \
     --post_hoc_temp 5.0 \
     --scores_output "scoring/scores_test.json" \
     --experiment_name "$EXPERIMENT_NAME" \
-    --train_summaries "data/summaries.json"
+    --train_summaries "$TRAIN_SUMMARIES"
 
 echo ""
 echo "=== Test scores written to scoring/scores_test.json ==="

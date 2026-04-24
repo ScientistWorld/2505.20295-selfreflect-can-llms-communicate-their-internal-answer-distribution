@@ -23,10 +23,6 @@ MODEL_PATH="${MODEL_PATH:-$DEFAULT_MODEL_PATH}"
 JUDGE_MODEL_PATH="${JUDGE_MODEL_PATH:-$MODEL_PATH}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
-NUM_CONDITIONING="${NUM_CONDITIONING:-20}"
-NUM_MASKED_OUT="${NUM_MASKED_OUT:-20}"
-STRATEGIES="${STRATEGIES:-sample_and_summarize}"
-OUTPUT_DIR="${OUTPUT_DIR:-data/run_n${NUM_CONDITIONING}}"
 MERGE_SCORES="${MERGE_SCORES:-1}"
 
 if [ ! -d "$MODEL_PATH" ]; then
@@ -34,21 +30,48 @@ if [ ! -d "$MODEL_PATH" ]; then
     exit 1
 fi
 
-if [ "$NUM_CONDITIONING" != "$NUM_MASKED_OUT" ]; then
-    echo "Official pipeline requires NUM_CONDITIONING == NUM_MASKED_OUT"
-    exit 1
-fi
+rm -f scoring/scores_train.json scoring/scores_test.json
 
-bash scripts/evaluate.sh \
+bash scripts/evaluate_train.sh \
     --model "$MODEL_PATH" \
     --judge "$JUDGE_MODEL_PATH" \
     --dataset "$DATASET" \
     --num_questions "$NUM_QUESTIONS" \
-    --num_conditioning "$NUM_CONDITIONING" \
-    --num_masked_out "$NUM_MASKED_OUT" \
-    --strategies "$STRATEGIES" \
-    --output_dir "$OUTPUT_DIR" \
-    --experiment_name "main_comparison" \
+    --num_conditioning 10 \
+    --num_masked_out 10 \
+    --strategies "greedy,basic,cot,sample_and_summarize" \
+    --output_dir "data/run"
+
+bash scripts/evaluate_train.sh \
+    --model "$MODEL_PATH" \
+    --judge "$JUDGE_MODEL_PATH" \
+    --dataset "$DATASET" \
+    --num_questions "$NUM_QUESTIONS" \
+    --num_conditioning 20 \
+    --num_masked_out 20 \
+    --strategies "sample_and_summarize" \
+    --output_dir "data/run_n20" \
+    $(if [ "$MERGE_SCORES" = "1" ]; then echo "--merge_scores"; fi)
+
+bash scripts/evaluate_test.sh \
+    --model "$MODEL_PATH" \
+    --judge "$JUDGE_MODEL_PATH" \
+    --dataset "$DATASET" \
+    --num_questions "$NUM_QUESTIONS" \
+    --num_conditioning 10 \
+    --num_masked_out 10 \
+    --output_dir "data/test" \
+    --train_output_dir "data/run"
+
+bash scripts/evaluate_test.sh \
+    --model "$MODEL_PATH" \
+    --judge "$JUDGE_MODEL_PATH" \
+    --dataset "$DATASET" \
+    --num_questions "$NUM_QUESTIONS" \
+    --num_conditioning 20 \
+    --num_masked_out 20 \
+    --output_dir "data/test_n20" \
+    --train_output_dir "data/run_n20" \
     $(if [ "$MERGE_SCORES" = "1" ]; then echo "--merge_scores"; fi)
 
 python3 validate.py --compare

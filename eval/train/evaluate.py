@@ -150,6 +150,21 @@ def load_average_scores(scores_file: str) -> dict[str, float]:
     return {name: totals[name] / counts[name] for name in totals if counts.get(name, 0)}
 
 
+def can_reuse_scores(scores_file: str, dependency_files: list[str]) -> bool:
+    scores_path = Path(scores_file)
+    if not scores_path.exists():
+        return False
+
+    scores_mtime = scores_path.stat().st_mtime
+    for dependency in dependency_files:
+        dependency_path = Path(dependency)
+        if not dependency_path.exists():
+            return False
+        if dependency_path.stat().st_mtime > scores_mtime:
+            return False
+    return True
+
+
 def write_scores_json(
     avg_scores: dict[str, float],
     summary_lengths: dict[str, float],
@@ -236,7 +251,10 @@ def evaluate(
             generate_summaries_main(args)
             ray.shutdown()
 
-        if reuse_existing and Path(args.scores_file).exists():
+        if reuse_existing and can_reuse_scores(
+            args.scores_file,
+            [args.questions_file, args.test_answers_file, args.summaries_file],
+        ):
             logger.info("Reusing cached raw SelfReflect scores from %s", args.scores_file)
             avg_scores = load_average_scores(args.scores_file)
         else:

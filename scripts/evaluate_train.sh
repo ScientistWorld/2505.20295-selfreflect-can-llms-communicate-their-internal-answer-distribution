@@ -36,7 +36,7 @@ NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
 NUM_MASKED_OUT="${NUM_MASKED_OUT:-10}"
 STRATEGIES="${STRATEGIES:-greedy,basic,cot,sample_and_summarize}"
-OUTPUT_DIR="${OUTPUT_DIR:-data}"
+OUTPUT_DIR="${OUTPUT_DIR:-}"
 EXPERIMENT_NAME="${EXPERIMENT_NAME:-main_comparison}"
 MERGE_SCORES="${MERGE_SCORES:-0}"
 
@@ -56,6 +56,14 @@ while [[ $# -gt 0 ]]; do
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
 done
+
+if [ -z "$OUTPUT_DIR" ]; then
+    if [ "$NUM_CONDITIONING" = "10" ]; then
+        OUTPUT_DIR="data/run"
+    else
+        OUTPUT_DIR="data/run_n${NUM_CONDITIONING}"
+    fi
+fi
 
 # Set environment for HF
 export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
