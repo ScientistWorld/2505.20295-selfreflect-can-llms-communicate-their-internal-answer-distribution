@@ -18,3 +18,4 @@ From: pytorch/pytorch:2.7.0-cuda12.6-cudnn9-runtime
     export PYTHONUNBUFFERED=1
     export UV_CACHE_DIR=/tmp/uv-cache
     export VLLM_USE_V1=0
+    export SELFREFLECT_ENV_REV=20260424_overlay_refresh_1
