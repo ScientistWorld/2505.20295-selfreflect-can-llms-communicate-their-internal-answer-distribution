@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Install runtime deps into the host-backed workspace .python_packages directory so they survive setup/run container boundaries, then run the repaired train/test split evaluators and validate scores_{train,test}.json."
+notes: "Silence setup-phase wrapper hazards by installing flask and replacing the setup-time vllm import with a spec check, while keeping runtime deps in workspace .python_packages for the repaired train/test evaluation run."

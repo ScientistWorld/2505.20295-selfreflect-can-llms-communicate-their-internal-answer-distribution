@@ -29,6 +29,7 @@ then
     "scikit-learn==1.7.2" \
     "tqdm==4.67.3" \
     "wandb==0.25.1" \
+    "flask==3.1.0" \
     "python-dotenv==1.2.2" \
     "pynvml==13.0.1" \
     "pandas==2.3.3" \
@@ -36,8 +37,11 @@ then
 fi
 
 python3 - <<'PY'
-import ray
-import vllm
-import wandb
-import datasets
+import importlib.util
+import sys
+
+required = ("ray", "vllm", "wandb", "datasets", "flask")
+missing = [name for name in required if importlib.util.find_spec(name) is None]
+if missing:
+    raise SystemExit(f"Missing packages after setup: {missing}")
 PY
