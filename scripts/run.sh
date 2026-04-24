@@ -9,7 +9,8 @@ export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export WANDB_MODE=offline
 export PYTHONUNBUFFERED=1
-export PYTHONPATH="/home/user/python_packages${PYTHONPATH:+:$PYTHONPATH}"
+PACKAGE_DIR="${PACKAGE_DIR:-/home/user/.python_packages}"
+export PYTHONPATH="$PACKAGE_DIR${PYTHONPATH:+:$PYTHONPATH}"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 export VLLM_USE_V1=0
 export SELFREFLECT_MAX_GPU_CONCURRENCY="${SELFREFLECT_MAX_GPU_CONCURRENCY:-1}"
@@ -32,12 +33,13 @@ if [ ! -d "$MODEL_PATH" ]; then
 fi
 
 python3 - <<'PY'
+import os
 import sys
 
 for module_name in ("ray", "vllm", "wandb", "datasets"):
     __import__(module_name)
 
-print(f"Runtime imports OK on Python {sys.version.split()[0]}")
+print(f"Runtime imports OK on Python {sys.version.split()[0]} with PACKAGE_DIR={os.environ.get('PACKAGE_DIR', '')}")
 PY
 
 rm -f scoring/scores_train.json scoring/scores_test.json
