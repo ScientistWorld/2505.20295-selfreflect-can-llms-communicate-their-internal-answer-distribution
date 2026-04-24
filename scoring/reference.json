@@ -5,8 +5,16 @@
       "weight": 0.4,
       "primary_metric": "good_vs_bad_pct",
       "metrics": {
-        "good_vs_bad_pct": {"higher_is_better": true, "coefficient": 1.0},
-        "good_vs_almost_good_pct": {"higher_is_better": true, "coefficient": 0.8}
+        "good_vs_bad_pct": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Percentage of cases where the metric correctly prefers a good summary over a bad one. Higher = better discrimination ability."
+        },
+        "good_vs_almost_good_pct": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Percentage of cases where the metric correctly prefers a good summary over an 'almost good' one. Stricter discrimination test."
+        }
       },
       "results": {
         "SelfReflect":   {"type": "proposed", "good_vs_bad_pct": 98.77, "good_vs_almost_good_pct": 93.20},
@@ -19,8 +27,16 @@
       "weight": 0.6,
       "primary_metric": "selfreflect_score",
       "metrics": {
-        "selfreflect_score": {"higher_is_better": false, "coefficient": 1.0},
-        "summary_length_chars": {"higher_is_better": false, "coefficient": -0.1}
+        "selfreflect_score": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "SelfReflect score (x10^-3): average 1-Wasserstein distance between predictive distributions. Lower = summary better captures model's answer distribution."
+        },
+        "summary_length_chars": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Average character length of generated summaries. Constraint metric to prevent gaming via verbose outputs."
+        }
       },
       "results": {
         "greedy":                    {"type": "baseline", "selfreflect_score": 96, "summary_length_chars": 104.79},

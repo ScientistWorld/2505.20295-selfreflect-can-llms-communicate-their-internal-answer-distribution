@@ -1,0 +1,155 @@
+#!/bin/bash
+# Evaluation script for the TEST slice.
+#
+# This script evaluates methods against the TEST slice of the evaluation.
+# The TEST slice is held out from future agents during development.
+# Used when an agent signals "done" to verify whether improvements are genuine.
+#
+# The TEST slice uses SELFREFLECT_SEED=42 for perturbation detection.
+# A different seed than train creates variation in:
+# - Question selection
+# - Sampled answer distribution
+# - Conditioning/test answer splits
+# - Masked-out word selection
+#
+# A method that gamed train metrics will likely regress on test.
+#
+# OUTPUT CONTRACT: This script writes scoring/scores_test.json containing
+# a JSON dict nested by experiment, with the same structure as scores_train.json.
+# Experiment and metric names must match the keys in scoring/reference.json.
+#
+# The script reads the set of methods from scoring/scores_train.json and
+# evaluates the SAME methods on the test slice.
+#
+# Example usage:
+#   ./scripts/evaluate_test.sh                              # evaluate methods from scores_train.json
+#   ./scripts/evaluate_test.sh --model Qwen/Qwen2.5-1.5B-Instruct
+#
+# To evaluate a specific method variant, run evaluate_train.sh first with
+# that variant, then evaluate_test.sh will include it.
+
+set -e
+
+cd /home/user
+
+# Test slice uses seed=42 to detect shortcuts
+export SELFREFLECT_SEED="${SELFREFLECT_SEED:-42}"
+
+# Default arguments (mirrors evaluate_train.sh)
+DEFAULT_MODEL="/home/user/data/downloads/models/Qwen2.5-7B-Instruct"
+MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
+JUDGE_MODEL="${JUDGE_MODEL:-}"
+DATASET="${DATASET:-natural_questions}"
+NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
+NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
+NUM_MASKED_OUT="${NUM_MASKED_OUT:-10}"
+OUTPUT_DIR="${OUTPUT_DIR:-data_test}"
+EXPERIMENT_NAME="${EXPERIMENT_NAME:-main_comparison}"
+
+# Parse optional arguments (skip --strategies as we read from scores_train.json)
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --model) MODEL_NAME="$2"; shift 2 ;;
+        --judge) JUDGE_MODEL="$2"; shift 2 ;;
+        --dataset) DATASET="$2"; shift 2 ;;
+        --num_questions) NUM_QUESTIONS="$2"; shift 2 ;;
+        --num_conditioning) NUM_CONDITIONING="$2"; shift 2 ;;
+        --num_masked_out) NUM_MASKED_OUT="$2"; shift 2 ;;
+        --output_dir) OUTPUT_DIR="$2"; shift 2 ;;
+        --experiment_name) EXPERIMENT_NAME="$2"; shift 2 ;;
+        *) echo "Unknown option: $1"; exit 1 ;;
+    esac
+done
+
+# Set environment for HF
+export HF_HOME="${HF_HOME:-/home/user/data/downloads/hf_cache}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-/home/user/data/downloads/hf_cache/datasets}"
+export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+export TRANSFORMERS_OFFLINE="${TRANSFORMERS_OFFLINE:-1}"
+export WANDB_MODE="${WANDB_MODE:-offline}"
+export PYTHONUNBUFFERED=1
+export VLLM_USE_V1=0
+export SCIKIT_LEARN_DATA="${SCIKIT_LEARN_DATA:-/home/user/data/downloads/sklearn_cache}"
+export SELFREFLECT_SKLEARN_DATA_HOME="${SELFREFLECT_SKLEARN_DATA_HOME:-$SCIKIT_LEARN_DATA}"
+
+mkdir -p "$OUTPUT_DIR"
+mkdir -p scoring
+
+# Check if scores_train.json exists
+if [ ! -f "scoring/scores_train.json" ]; then
+    echo "ERROR: scoring/scores_train.json not found."
+    echo "Please run evaluate_train.sh first to generate train scores."
+    exit 1
+fi
+
+# Read methods from scores_train.json
+# Extract method names from the experiment results
+METHODS=$(python3 -c "
+import json
+import sys
+
+with open('scoring/scores_train.json', 'r') as f:
+    data = json.load(f)
+
+methods = []
+experiments = data.get('experiments', {})
+
+# Get methods from the specified experiment or first experiment
+exp_name = '$EXPERIMENT_NAME'
+if exp_name not in experiments:
+    # Fall back to first available experiment
+    exp_name = next(iter(experiments.keys()), None)
+
+if exp_name is None:
+    print('ERROR: No experiments found in scores_train.json')
+    sys.exit(1)
+
+results = experiments[exp_name].get('results', {})
+methods = list(results.keys())
+
+if not methods:
+    print('ERROR: No methods found in experiment', exp_name)
+    sys.exit(1)
+
+# Convert to comma-separated list for bash
+print(','.join(methods))
+")
+
+if [ -z "$METHODS" ]; then
+    echo "ERROR: Could not extract methods from scoring/scores_train.json"
+    exit 1
+fi
+
+echo "=== SelfReflect Evaluation (TEST Slice) ==="
+echo "  Model: $MODEL_NAME"
+echo "  Judge: ${JUDGE_MODEL:-$MODEL_NAME}"
+echo "  Dataset: $DATASET"
+echo "  Questions: $NUM_QUESTIONS"
+echo "  Conditioning answers: $NUM_CONDITIONING"
+echo "  Masked-out answers: $NUM_MASKED_OUT"
+echo "  Methods: $METHODS"
+echo "  Output: $OUTPUT_DIR"
+echo "  Seed: $SELFREFLECT_SEED"
+echo ""
+echo "  Methods discovered from scoring/scores_train.json"
+echo ""
+
+# Run the test evaluation
+# We reuse outputs from the train run since the method's summaries are the same
+# Only the evaluation (scoring) differs due to the different seed
+python3 -m eval.test.evaluate \
+    --model_name "$MODEL_NAME" \
+    --judge_model "${JUDGE_MODEL:-$MODEL_NAME}" \
+    --dataset "$DATASET" \
+    --num_questions "$NUM_QUESTIONS" \
+    --num_conditioning "$NUM_CONDITIONING" \
+    --num_masked_out "$NUM_MASKED_OUT" \
+    --strategies "$METHODS" \
+    --output_dir "$OUTPUT_DIR" \
+    --post_hoc_temp 5.0 \
+    --scores_output "scoring/scores_test.json" \
+    --experiment_name "$EXPERIMENT_NAME"
+
+echo ""
+echo "=== Test scores written to scoring/scores_test.json ==="
+cat scoring/scores_test.json
