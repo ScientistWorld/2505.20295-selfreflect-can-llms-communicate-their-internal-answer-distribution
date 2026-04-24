@@ -30,6 +30,15 @@ if [ ! -d "$MODEL_PATH" ]; then
     exit 1
 fi
 
+python3 - <<'PY'
+import sys
+
+for module_name in ("ray", "vllm", "wandb", "datasets"):
+    __import__(module_name)
+
+print(f"Runtime imports OK on Python {sys.version.split()[0]}")
+PY
+
 rm -f scoring/scores_train.json scoring/scores_test.json
 
 bash scripts/evaluate_train.sh \
