@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_{train,test}.sh on the frozen Qwen2.5-7B final method, populate scores_train/test.json for N=10 plus the N=20 sample-and-summarize variant, and validate the split artifacts."
+notes: "Run evaluate_{train,test}.sh on the frozen Qwen2.5-7B final method after environment cleanup, populate scores_train/test.json for N=10 plus the N=20 sample-and-summarize variant, and validate the split artifacts."
