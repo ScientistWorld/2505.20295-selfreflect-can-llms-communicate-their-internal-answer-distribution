@@ -1,10 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-if ! command -v uv >/dev/null 2>&1; then
-  python3 -m pip install --break-system-packages uv
-fi
-
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 
@@ -43,7 +39,6 @@ install_selfreflect_deps() {
 # step does not spend its budget on network downloads.
 if [ -d "$WHEEL_DIR" ] && find "$WHEEL_DIR" -name '*.whl' -print -quit >/dev/null 2>&1; then
   install_selfreflect_deps --no-index --find-links "$WHEEL_DIR"
-  exit 0
+else
+  install_selfreflect_deps
 fi
-
-install_selfreflect_deps
