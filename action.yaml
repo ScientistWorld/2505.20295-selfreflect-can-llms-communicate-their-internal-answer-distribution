@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Rebuild the container with UV_CACHE_DIR set for the scheduler setup wrapper, then run evaluate_{train,test}.sh on the frozen Qwen2.5-7B final method and validate the split artifacts."
+notes: "Rebuild the container, install runtime deps into /home/user/python_packages via setup.sh, then run evaluate_{train,test}.sh on the frozen Qwen2.5-7B final method and validate the split artifacts."

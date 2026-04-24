@@ -16,5 +16,6 @@ From: pytorch/pytorch:2.7.0-cuda12.6-cudnn9-runtime
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
+    export PYTHONPATH=/home/user/python_packages${PYTHONPATH:+:$PYTHONPATH}
     export UV_CACHE_DIR=/tmp/uv-cache
     export VLLM_USE_V1=0
