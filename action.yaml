@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "seed-split held-out evaluation; 10 train metrics and 10 test metrics across 5 methods; stable train->test gap with average selfreflect increase 1.73 (range 0.76-2.48) and same best method on both slices; only non-blocking caveats are offline wandb and TRANSFORMERS_CACHE deprecation warnings."
+notes: "Audited fresh-clone packaging: download.sh now uses only public fetches into data/downloads and all runnable path defaults are repo-root-relative with no shared or hardcoded /home/user dependencies."
