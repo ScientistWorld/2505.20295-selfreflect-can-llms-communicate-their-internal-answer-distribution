@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Core claim plus is packaged and validated. Final integrity audit fixed public entrypoint PYTHONPATH exports, enforced pinned setup dependencies, fixed the default judge to the packaged Qwen2.5-7B-Instruct path, and clarified paper-vs-packaged benchmark scope."
+notes: "Final verification passed at core_claim_plus; cleaned the gym surface, removed obsolete duplicate eval trees, corrected log placement, and confirmed scoring, packaging, and method/eval separation."
