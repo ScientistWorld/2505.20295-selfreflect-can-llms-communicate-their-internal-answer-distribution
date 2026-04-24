@@ -74,3 +74,8 @@
 - Final packaging and integrity audit preserved `core_claim_plus`; no new GPU run was needed because the reproduced scores were unchanged.
 - Fixed the remaining fresh-clone entrypoint issue by exporting the packaged `.python_packages` and `eval` paths from all public scripts, not only the split-run harness.
 - Tightened benchmark integrity without changing recorded numbers: the default judge is now fixed to the packaged Qwen2.5-7B-Instruct path, scoring now fails on missing summaries instead of silently skipping questions, and the reference/evaluation docs now explicitly mark the paper-vs-packaged comparison as directional.
+
+### [2026-04-24 15:00] - core_claim_plus
+- Added a reduced Section 4.1 metric-validation pipeline in `eval/` that reuses the cached Natural Questions answer-distribution artifacts from the completed main run.
+- The new path prepares deterministic good, truncated almost-good, and mismatched bad summaries, then scores them with the same vendored official SelfReflect scorer used by the main experiment.
+- Updated `scripts/run.sh` for a score-only GPU submission so the next job tests the secondary metric-discrimination claim without redoing answer generation.

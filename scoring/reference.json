@@ -1,7 +1,7 @@
 {
   "experiments": {
     "selfreflect_metric_validation": {
-      "description": "SelfReflect metric discriminates good vs bad summaries on Natural Questions (Table 1 from paper). Higher % = better discrimination.",
+      "description": "Paper reference only: Table 1 discrimination study on Natural Questions using externally generated good, bad, and almost-good summaries. The executable packaged target is a reduced proxy on the cached Natural Questions subset with deterministic truncation and mismatched-summary perturbations, so side-by-side comparison is directional rather than like-for-like.",
       "weight": 0.4,
       "primary_metric": "good_vs_bad_pct",
       "metrics": {
