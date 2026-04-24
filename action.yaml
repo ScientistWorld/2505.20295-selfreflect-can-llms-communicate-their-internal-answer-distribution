@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Use the rebuilt environment/container.sif and run evaluate_{train,test}.sh on the frozen Qwen2.5-7B final method, then validate the split artifacts."
+notes: "Rerun environment setup after clearing broken inherited SSL cert vars in setup.sh, then run evaluate_{train,test}.sh on the frozen Qwen2.5-7B final method and validate the split artifacts."

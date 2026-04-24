@@ -1,6 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
+# The scheduler sometimes injects certificate paths that do not exist in the
+# container image. Clear them so uv uses its default trust store instead of
+# emitting invalid-path warnings or inheriting a broken TLS configuration.
+unset SSL_CERT_FILE SSL_CERT_DIR REQUESTS_CA_BUNDLE CURL_CA_BUNDLE
+
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 
