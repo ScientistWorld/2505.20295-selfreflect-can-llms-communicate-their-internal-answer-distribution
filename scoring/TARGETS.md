@@ -15,4 +15,4 @@ Evaluate whether the metric prefers a better one-string summary over controlled 
 
 - Benefit metrics: `good_vs_bad_pct` and `good_vs_almost_good_pct`; higher is better.
 - Protocol: reuse the cached Natural Questions answer-distribution artifacts, score three summary variants for each question, and compute the fraction of questions where the better summary gets the lower SelfReflect score.
-- Packaged reduced proxy: the executable benchmark uses cached sample-and-summarize summaries as the better summaries, deterministic truncation as the almost-good degradation, and cyclically mismatched summaries from other questions as the bad degradation.
+- Packaged reduced proxy: the executable benchmark uses deterministic perturbations of cached summaries to create one clearly better candidate, one near-miss candidate, and one clearly wrong candidate for each fixed answer distribution.

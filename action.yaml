@@ -2,7 +2,5 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
-gpus: 0
-test: false
 milestone: core_claim_plus
-notes: "Final verification passed at core_claim_plus; cleaned the gym surface, removed obsolete duplicate eval trees, corrected log placement, and confirmed scoring, packaging, and method/eval separation."
+notes: "Final verification passed; fixed method leakage in gym-facing scoring docs and confirmed the workspace is ready for gym use."

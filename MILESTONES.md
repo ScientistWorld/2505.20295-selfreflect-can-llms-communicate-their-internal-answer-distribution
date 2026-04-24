@@ -79,3 +79,8 @@
 - Added a reduced Section 4.1 metric-validation pipeline in `eval/` that reuses the cached Natural Questions answer-distribution artifacts from the completed main run.
 - The new path prepares deterministic good, truncated almost-good, and mismatched bad summaries, then scores them with the same vendored official SelfReflect scorer used by the main experiment.
 - Updated `scripts/run.sh` for a score-only GPU submission so the next job tests the secondary metric-discrimination claim without redoing answer generation.
+
+### [2026-04-24 15:10] - core_claim_plus
+- Final verification preserved `core_claim_plus`.
+- Removed method-specific wording from the gym-facing scoring docs so `scoring/EXPERIMENTS.md` and `scoring/TARGETS.md` stay compatible with from-scratch scientist agents.
+- Re-checked validation, portability, and download-source integrity, then replaced the pending score-only submission with a final closeout because no extra compute was needed.
