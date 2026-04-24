@@ -3,9 +3,15 @@ set -euo pipefail
 
 unset SSL_CERT_FILE SSL_CERT_DIR REQUESTS_CA_BUNDLE CURL_CA_BUNDLE
 
-STAMP_FILE="/home/user/.selfreflect_deps_v2_system"
+if ! python3 - <<'PY'
+import importlib.util
+import sys
 
-if [ ! -f "$STAMP_FILE" ]; then
+required = ("ray", "vllm", "wandb", "datasets")
+missing = [name for name in required if importlib.util.find_spec(name) is None]
+sys.exit(0 if not missing else 1)
+PY
+then
   uv pip install --system \
     "ray==2.46.0" \
     "vllm==0.9.0" \
@@ -20,6 +26,11 @@ if [ ! -f "$STAMP_FILE" ]; then
     "pynvml==13.0.1" \
     "pandas==2.3.3" \
     "pyarrow==23.0.1"
-
-  touch "$STAMP_FILE"
 fi
+
+python3 - <<'PY'
+import ray
+import vllm
+import wandb
+import datasets
+PY

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Re-run setup with wrapper-compatible uv pip --system installs, verify runtime imports for ray/vllm/wandb/datasets inside scripts/run.sh, then execute the repaired train/test split evaluators and validate scores_{train,test}.json."
+notes: "Rebuild with import-checked setup.sh so fresh containers cannot skip ray/vllm installs via a stale workspace stamp, then run the repaired train/test split evaluators and validate scores_{train,test}.json."
