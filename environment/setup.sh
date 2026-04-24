@@ -5,7 +5,11 @@ unset SSL_CERT_FILE SSL_CERT_DIR REQUESTS_CA_BUNDLE CURL_CA_BUNDLE
 
 WORKSPACE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGE_DIR="${WORKSPACE_DIR}/.python_packages"
+SETUP_REV="20260424_setup_targetpip_v1"
 export PYTHONPATH="$PACKAGE_DIR${PYTHONPATH:+:$PYTHONPATH}"
+
+echo "SELFREFLECT_SETUP_REV=$SETUP_REV"
+printf '%s\n' "$SETUP_REV" > "${WORKSPACE_DIR}/.setup_rev"
 
 if ! python3 - <<'PY'
 import importlib.util
@@ -19,7 +23,7 @@ then
   rm -rf "$PACKAGE_DIR"
   mkdir -p "$PACKAGE_DIR"
 
-  python3 -m pip install --no-cache-dir --target "$PACKAGE_DIR" \
+  command python3 -m pip install --no-cache-dir --target "$PACKAGE_DIR" \
     "ray==2.46.0" \
     "vllm==0.9.0" \
     "transformers==4.51.3" \
