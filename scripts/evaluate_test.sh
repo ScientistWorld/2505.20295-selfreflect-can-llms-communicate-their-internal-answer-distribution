@@ -48,6 +48,7 @@ OUTPUT_DIR="${OUTPUT_DIR:-}"
 TRAIN_OUTPUT_DIR="${TRAIN_OUTPUT_DIR:-}"
 TRAIN_SUMMARIES="${TRAIN_SUMMARIES:-}"
 EXPERIMENT_NAME="${EXPERIMENT_NAME:-main_comparison}"
+MERGE_SCORES="${MERGE_SCORES:-0}"
 
 # Parse optional arguments
 while [[ $# -gt 0 ]]; do
@@ -63,6 +64,7 @@ while [[ $# -gt 0 ]]; do
         --train_output_dir) TRAIN_OUTPUT_DIR="$2"; shift 2 ;;
         --train_summaries) TRAIN_SUMMARIES="$2"; shift 2 ;;
         --experiment_name) EXPERIMENT_NAME="$2"; shift 2 ;;
+        --merge_scores) MERGE_SCORES="1"; shift ;;
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
 done
@@ -177,6 +179,7 @@ echo "  Masked-out answers: $NUM_MASKED_OUT"
 echo "  Methods: $METHODS"
 echo "  Output: $OUTPUT_DIR"
 echo "  Train summaries: $TRAIN_SUMMARIES"
+echo "  Merge scores: $MERGE_SCORES"
 echo "  Seed: $SELFREFLECT_SEED"
 echo ""
 if [ -n "$STRATEGIES" ]; then
@@ -185,6 +188,11 @@ else
     echo "  Methods discovered from scoring/scores_train.json"
 fi
 echo ""
+
+MERGE_ARGS=()
+if [ "$MERGE_SCORES" = "1" ]; then
+    MERGE_ARGS+=(--merge_scores)
+fi
 
 # Run the test evaluation
 # We reuse summaries from the train run (data/summaries.json)
@@ -201,7 +209,8 @@ python3 -m eval.test.evaluate \
     --post_hoc_temp 5.0 \
     --scores_output "scoring/scores_test.json" \
     --experiment_name "$EXPERIMENT_NAME" \
-    --train_summaries "$TRAIN_SUMMARIES"
+    --train_summaries "$TRAIN_SUMMARIES" \
+    "${MERGE_ARGS[@]}"
 
 echo ""
 echo "=== Test scores written to scoring/scores_test.json ==="

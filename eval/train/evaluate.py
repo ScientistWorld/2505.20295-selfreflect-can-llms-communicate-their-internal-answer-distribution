@@ -15,11 +15,14 @@ import sys
 from argparse import Namespace
 from pathlib import Path
 
-# Set up path to local src/ before importing
-EVAL_SLICE_DIR = Path(__file__).parent
-SRC_PATH = EVAL_SLICE_DIR / "src"
-if str(SRC_PATH) not in sys.path:
-    sys.path.insert(0, str(SRC_PATH))
+# Set up path to shared eval/src before importing.
+EVAL_ROOT = Path(__file__).resolve().parents[1]
+SRC_PARENT = EVAL_ROOT
+SRC_PATH = EVAL_ROOT / "src"
+if not SRC_PATH.is_dir():
+    raise RuntimeError(f"Expected shared eval sources at {SRC_PATH}, but the directory is missing.")
+if str(SRC_PARENT) not in sys.path:
+    sys.path.insert(0, str(SRC_PARENT))
 
 # Set default seed for this slice (can be overridden by SELFREFLECT_SEED env var)
 TRAIN_SEED = int(os.environ.get("SELFREFLECT_SEED", "1"))
