@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Silence setup-phase wrapper hazards by installing flask and replacing the setup-time vllm import with a spec check, while keeping runtime deps in workspace .python_packages for the repaired train/test evaluation run."
+notes: "Force a fresh environment signature after stale setup-log reuse, suppress root pip warnings, and rerun the repaired train/test evaluation with runtime deps installed in workspace .python_packages."
