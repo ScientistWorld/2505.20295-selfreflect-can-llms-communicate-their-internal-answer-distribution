@@ -69,3 +69,8 @@
 - Final verification preserved `core_claim_plus`.
 - Verified current download sources for the Hugging Face model, Natural Questions dataset metadata, and 20 Newsgroups archive.
 - Documented the reusable precomputed-summary evaluation interface for future methods, then re-ran lightweight validation checks.
+
+### [2026-04-24 14:55] - core_claim_plus
+- Final packaging and integrity audit preserved `core_claim_plus`; no new GPU run was needed because the reproduced scores were unchanged.
+- Fixed the remaining fresh-clone entrypoint issue by exporting the packaged `.python_packages` and `eval` paths from all public scripts, not only the split-run harness.
+- Tightened benchmark integrity without changing recorded numbers: the default judge is now fixed to the packaged Qwen2.5-7B-Instruct path, scoring now fails on missing summaries instead of silently skipping questions, and the reference/evaluation docs now explicitly mark the paper-vs-packaged comparison as directional.

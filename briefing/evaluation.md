@@ -22,10 +22,10 @@ A perfect summary would give the judge the same predictive information as the sa
 - Use open-ended question-answering data from the packaged dataset cache.
 - Evaluate the same fixed language model across all methods in a comparison.
 - Use the same sampled-answer distribution for all candidate summaries in a run.
-- Use the fixed judge model and fixed preprocessing configured in `scripts/evaluate.sh`.
+- Use the fixed judge model and fixed preprocessing configured in `scripts/evaluate.sh`. In the packaged benchmark this fixed judge is `Qwen2.5-7B-Instruct`, independent of the candidate summary generator.
 - Report mean scores over all evaluated questions.
 
-The packaged reproduction uses a reduced Natural Questions subset for cost reasons. Larger runs should keep the same protocol and increase the number of questions and sampled answers.
+The packaged reproduction uses a reduced Natural Questions subset for cost reasons. Larger runs should keep the same protocol and increase the number of questions and sampled answers. The paper reference numbers in `scoring/reference.json` come from a three-dataset aggregate, so comparisons against the executable packaged target should be treated as directional rather than exact.
 
 ## Output Contract
 

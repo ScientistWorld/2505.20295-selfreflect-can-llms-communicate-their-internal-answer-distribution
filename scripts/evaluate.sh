@@ -30,8 +30,9 @@ cd "$ROOT_DIR"
 
 # Default arguments
 DEFAULT_MODEL="$ROOT_DIR/data/downloads/models/Qwen2.5-7B-Instruct"
+DEFAULT_JUDGE="$ROOT_DIR/data/downloads/models/Qwen2.5-7B-Instruct"
 MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
-JUDGE_MODEL="${JUDGE_MODEL:-}"
+JUDGE_MODEL="${JUDGE_MODEL:-$DEFAULT_JUDGE}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
@@ -68,13 +69,17 @@ export PYTHONUNBUFFERED=1
 export VLLM_USE_V1=0
 export SCIKIT_LEARN_DATA="${SCIKIT_LEARN_DATA:-$ROOT_DIR/data/downloads/sklearn_cache}"
 export SELFREFLECT_SKLEARN_DATA_HOME="${SELFREFLECT_SKLEARN_DATA_HOME:-$SCIKIT_LEARN_DATA}"
+PACKAGE_DIR="${PACKAGE_DIR:-$ROOT_DIR/.python_packages}"
+EVAL_DIR="${EVAL_DIR:-$ROOT_DIR/eval}"
+export PACKAGE_DIR EVAL_DIR
+export PYTHONPATH="$PACKAGE_DIR:$EVAL_DIR${PYTHONPATH:+:$PYTHONPATH}"
 
 mkdir -p "$OUTPUT_DIR"
 mkdir -p scoring
 
 echo "=== SelfReflect Evaluation ==="
 echo "  Model: $MODEL_NAME"
-echo "  Judge: ${JUDGE_MODEL:-$MODEL_NAME}"
+echo "  Judge: $JUDGE_MODEL"
 echo "  Dataset: $DATASET"
 echo "  Questions: $NUM_QUESTIONS"
 echo "  Conditioning answers: $NUM_CONDITIONING"
@@ -91,7 +96,7 @@ fi
 # Run the evaluation
 python3 -m eval.evaluate \
     --model_name "$MODEL_NAME" \
-    --judge_model "${JUDGE_MODEL:-$MODEL_NAME}" \
+    --judge_model "$JUDGE_MODEL" \
     --dataset "$DATASET" \
     --num_questions "$NUM_QUESTIONS" \
     --num_conditioning "$NUM_CONDITIONING" \

@@ -458,8 +458,9 @@ def main(args):
             d["summaries"] = summaries[d["question"]]
             combined.append(d)
         else:
-            logger.warning(
-                f"Could not find summaries for a question, skipping it (Question = {d['question']})"
+            raise ValueError(
+                "Missing summary for evaluation question. "
+                f"Question={d['question']!r}; test answers and summaries must cover the same set."
             )
 
     # Prepare the masked-out tasks (CPU only)

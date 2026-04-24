@@ -13,6 +13,10 @@ cd "$ROOT_DIR"
 
 export HF_HOME="${HF_HOME:-$ROOT_DIR/data/downloads/hf_cache}"
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-$HF_HOME/datasets}"
+PACKAGE_DIR="${PACKAGE_DIR:-$ROOT_DIR/.python_packages}"
+EVAL_DIR="${EVAL_DIR:-$ROOT_DIR/eval}"
+export PACKAGE_DIR EVAL_DIR
+export PYTHONPATH="$PACKAGE_DIR:$EVAL_DIR${PYTHONPATH:+:$PYTHONPATH}"
 
 DEFAULT_MODEL="$ROOT_DIR/data/downloads/models/Qwen2.5-7B-Instruct"
 MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"

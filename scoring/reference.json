@@ -23,7 +23,7 @@
       }
     },
     "main_comparison": {
-      "description": "Main comparison of summarization methods using SelfReflect score (x10^-3, lower is better). Qwen2.5 7B Instruct on Natural Questions + TriviaQA + SimpleQA (Table 4 from paper).",
+      "description": "Paper reference only: Table 4 aggregate over Qwen2.5 7B Instruct on Natural Questions + TriviaQA + SimpleQA. The executable packaged benchmark uses the same method keys on a reduced Natural Questions subset, so side-by-side comparison is directional rather than like-for-like.",
       "weight": 0.6,
       "primary_metric": "selfreflect_score",
       "metrics": {

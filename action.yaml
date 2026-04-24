@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Audited fresh-clone packaging: download.sh now uses only public fetches into data/downloads and all runnable path defaults are repo-root-relative with no shared or hardcoded /home/user dependencies."
+notes: "Core claim plus is packaged and validated. Final integrity audit fixed public entrypoint PYTHONPATH exports, enforced pinned setup dependencies, fixed the default judge to the packaged Qwen2.5-7B-Instruct path, and clarified paper-vs-packaged benchmark scope."

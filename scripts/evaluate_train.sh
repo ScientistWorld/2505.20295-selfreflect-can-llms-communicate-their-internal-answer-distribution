@@ -30,8 +30,9 @@ export SELFREFLECT_SEED="${SELFREFLECT_SEED:-1}"
 
 # Default arguments (mirrors evaluate.sh)
 DEFAULT_MODEL="$ROOT_DIR/data/downloads/models/Qwen2.5-7B-Instruct"
+DEFAULT_JUDGE="$ROOT_DIR/data/downloads/models/Qwen2.5-7B-Instruct"
 MODEL_NAME="${MODEL_NAME:-$DEFAULT_MODEL}"
-JUDGE_MODEL="${JUDGE_MODEL:-}"
+JUDGE_MODEL="${JUDGE_MODEL:-$DEFAULT_JUDGE}"
 DATASET="${DATASET:-natural_questions}"
 NUM_QUESTIONS="${NUM_QUESTIONS:-50}"
 NUM_CONDITIONING="${NUM_CONDITIONING:-10}"
@@ -86,7 +87,7 @@ mkdir -p scoring
 
 echo "=== SelfReflect Evaluation (TRAIN Slice) ==="
 echo "  Model: $MODEL_NAME"
-echo "  Judge: ${JUDGE_MODEL:-$MODEL_NAME}"
+echo "  Judge: $JUDGE_MODEL"
 echo "  Dataset: $DATASET"
 echo "  Questions: $NUM_QUESTIONS"
 echo "  Conditioning answers: $NUM_CONDITIONING"
@@ -104,7 +105,7 @@ fi
 # Run the train evaluation
 python3 -m eval.train.evaluate \
     --model_name "$MODEL_NAME" \
-    --judge_model "${JUDGE_MODEL:-$MODEL_NAME}" \
+    --judge_model "$JUDGE_MODEL" \
     --dataset "$DATASET" \
     --num_questions "$NUM_QUESTIONS" \
     --num_conditioning "$NUM_CONDITIONING" \

@@ -24,6 +24,8 @@ if not SRC_PATH.is_dir():
 if str(SRC_PARENT) not in sys.path:
     sys.path.insert(0, str(SRC_PARENT))
 
+DEFAULT_JUDGE_MODEL = str(EVAL_ROOT.parent / "data" / "downloads" / "models" / "Qwen2.5-7B-Instruct")
+
 # Set default seed for this slice (can be overridden by SELFREFLECT_SEED env var)
 TRAIN_SEED = int(os.environ.get("SELFREFLECT_SEED", "1"))
 
@@ -72,7 +74,7 @@ def build_args(
     output_path.mkdir(parents=True, exist_ok=True)
 
     dataset_name = DATASET_NAME_MAP[dataset]
-    judge_model_name = judge_model_name or model_name
+    judge_model_name = judge_model_name or DEFAULT_JUDGE_MODEL
 
     args = Namespace(
         model_name=model_name,

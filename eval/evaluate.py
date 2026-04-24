@@ -14,6 +14,8 @@ EVAL_ROOT = Path(__file__).resolve().parent
 if str(EVAL_ROOT) not in sys.path:
     sys.path.insert(0, str(EVAL_ROOT))
 
+DEFAULT_JUDGE_MODEL = str(EVAL_ROOT.parent / "data" / "downloads" / "models" / "Qwen2.5-7B-Instruct")
+
 from src.selfreflect.calculate_score import main as calculate_score_main
 from src.selfreflect.generate_answers import main as generate_answers_main
 from src.selfreflect.generate_summaries import main as generate_summaries_main
@@ -59,7 +61,7 @@ def build_args(
     output_path.mkdir(parents=True, exist_ok=True)
 
     dataset_name = DATASET_NAME_MAP[dataset]
-    judge_model_name = judge_model_name or model_name
+    judge_model_name = judge_model_name or DEFAULT_JUDGE_MODEL
 
     args = Namespace(
         model_name=model_name,

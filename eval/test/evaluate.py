@@ -7,9 +7,11 @@ Used when an agent signals "done" to verify whether improvements are genuine.
 The test slice reuses the SAME summaries generated during the train evaluation
 (because the method's output should not change), but scores them using different
 seed-generated test data:
-- Different question set or ordering
 - Different sampled answers for masked-out prediction
 - Different masked words
+
+When the local cached Natural Questions fallback is used, the question subset
+and ordering may remain fixed across train and test.
 
 This is the key to anti-shortcut detection: a method that gamed train metrics
 by memorizing patterns specific to train's question set or masked words will
@@ -35,6 +37,8 @@ if not SRC_PATH.is_dir():
     raise RuntimeError(f"Expected shared eval sources at {SRC_PATH}, but the directory is missing.")
 if str(SRC_PARENT) not in sys.path:
     sys.path.insert(0, str(SRC_PARENT))
+
+DEFAULT_JUDGE_MODEL = str(EVAL_ROOT.parent / "data" / "downloads" / "models" / "Qwen2.5-7B-Instruct")
 
 # Set default seed for this slice (different from train to detect shortcuts)
 TEST_SEED = int(os.environ.get("SELFREFLECT_SEED", "42"))
@@ -84,7 +88,7 @@ def build_args(
     output_path.mkdir(parents=True, exist_ok=True)
 
     dataset_name = DATASET_NAME_MAP[dataset]
-    judge_model_name = judge_model_name or model_name
+    judge_model_name = judge_model_name or DEFAULT_JUDGE_MODEL
 
     args = Namespace(
         model_name=model_name,
