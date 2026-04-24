@@ -4,14 +4,18 @@ This module provides the evaluation interface for the TEST slice.
 The test slice is held out from future agents during development.
 Used when an agent signals "done" to verify whether improvements are genuine.
 
-The test slice uses SELFREFLECT_SEED (default: 42) for perturbation.
-A different seed than train creates variation in:
-- Question selection (if sampling from a larger pool)
-- Sampled answer distribution
-- Conditioning/test answer splits
-- Masked-out word selection
+The test slice reuses the SAME summaries generated during the train evaluation
+(because the method's output should not change), but scores them using different
+seed-generated test data:
+- Different question set or ordering
+- Different sampled answers for masked-out prediction
+- Different masked words
 
-A method that gamed train metrics will likely regress on test.
+This is the key to anti-shortcut detection: a method that gamed train metrics
+by memorizing patterns specific to train's question set or masked words will
+regress on test's different scoring conditions.
+
+Default seed for this slice: SELFREFLECT_SEED=42 (different from train's 1).
 """
 from __future__ import annotations
 
@@ -198,6 +202,7 @@ def evaluate(
     strategies: list[str],
     output_dir: str,
     post_hoc_temperature: float = 5.0,
+    train_summaries_path: str = "data/summaries.json",
 ) -> tuple[dict[str, float], dict[str, float]]:
     os.environ.setdefault("VLLM_USE_V1", "0")
     os.environ.setdefault("WANDB_MODE", "offline")
@@ -229,26 +234,33 @@ def evaluate(
         created_run = True
 
     try:
-        reuse_existing = not args.regenerate_all
-        if reuse_existing and Path(args.questions_file).exists() and Path(args.test_answers_file).exists():
-            logger.info("Reusing cached answers from %s", args.test_answers_file)
+        # Always reuse summaries from the train run - the method's output is fixed
+        train_summaries = Path(train_summaries_path)
+        if train_summaries.exists():
+            logger.info("Reusing summaries from %s (method output is fixed)", train_summaries)
+            import shutil
+            shutil.copy(str(train_summaries), args.summaries_file)
         else:
-            logger.info("Generating answers (test slice, seed=%d)", TEST_SEED)
+            # Fall back to local summaries if train path doesn't exist
+            if Path(args.summaries_file).exists():
+                logger.info("Reusing summaries from %s", args.summaries_file)
+            else:
+                logger.warning("No summaries found at %s or %s", train_summaries, args.summaries_file)
+
+        # Generate NEW test answers with test seed (perturbation)
+        if Path(args.questions_file).exists() and Path(args.test_answers_file).exists():
+            logger.info("Reusing cached test answers from %s", args.test_answers_file)
+        else:
+            logger.info("Generating test answers (test slice, seed=%d) - NEW answers for different scoring conditions", TEST_SEED)
             generate_answers_main(args)
             ray.shutdown()
 
-        if reuse_existing and Path(args.summaries_file).exists():
-            logger.info("Reusing cached summaries from %s", args.summaries_file)
-        else:
-            logger.info("Generating summaries")
-            generate_summaries_main(args)
-            ray.shutdown()
-
-        if reuse_existing and Path(args.scores_file).exists():
+        # Score with NEW masked-out tasks (different from train)
+        if Path(args.scores_file).exists():
             logger.info("Reusing cached raw SelfReflect scores from %s", args.scores_file)
             avg_scores = load_average_scores(args.scores_file)
         else:
-            logger.info("Calculating SelfReflect")
+            logger.info("Calculating SelfReflect (test scoring - different masked words, same summaries)")
             avg_scores = calculate_score_main(args)
             ray.shutdown()
     finally:
@@ -283,10 +295,17 @@ def main():
         action="store_true",
         help="Merge new results into an existing scores.json instead of replacing it.",
     )
+    parser.add_argument(
+        "--train_summaries",
+        type=str,
+        default="data/summaries.json",
+        help="Path to summaries.json from the train evaluation run.",
+    )
     args = parser.parse_args()
 
     logger.info("Test slice evaluation (seed=%d)", TEST_SEED)
     logger.info("To change seed, set SELFREFLECT_SEED environment variable")
+    logger.info("Reusing summaries from: %s", args.train_summaries)
 
     strategies = [item.strip() for item in args.strategies.split(",") if item.strip()]
     avg_scores, summary_lengths = evaluate(
@@ -299,6 +318,7 @@ def main():
         strategies=strategies,
         output_dir=args.output_dir,
         post_hoc_temperature=args.post_hoc_temp,
+        train_summaries_path=args.train_summaries,
     )
 
     scores = write_scores_json(

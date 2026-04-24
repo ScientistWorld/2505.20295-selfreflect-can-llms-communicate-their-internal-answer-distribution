@@ -135,8 +135,8 @@ echo "  Methods discovered from scoring/scores_train.json"
 echo ""
 
 # Run the test evaluation
-# We reuse outputs from the train run since the method's summaries are the same
-# Only the evaluation (scoring) differs due to the different seed
+# We reuse summaries from the train run (data/summaries.json)
+# Only the scoring differs due to the different seed
 python3 -m eval.test.evaluate \
     --model_name "$MODEL_NAME" \
     --judge_model "${JUDGE_MODEL:-$MODEL_NAME}" \
@@ -148,7 +148,8 @@ python3 -m eval.test.evaluate \
     --output_dir "$OUTPUT_DIR" \
     --post_hoc_temp 5.0 \
     --scores_output "scoring/scores_test.json" \
-    --experiment_name "$EXPERIMENT_NAME"
+    --experiment_name "$EXPERIMENT_NAME" \
+    --train_summaries "data/summaries.json"
 
 echo ""
 echo "=== Test scores written to scoring/scores_test.json ==="
