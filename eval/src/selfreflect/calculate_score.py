@@ -23,6 +23,7 @@ from src.selfreflect.utils import (
     VLLMBaseClass,
     average_inner_dicts,
     get_gpus_distribution,
+    get_ray_runtime_env,
     get_vllm_kwargs,
     set_seeds,
     setup_logging,
@@ -238,8 +239,8 @@ def calculate_metric(
         def ray_remote_args_fn():
             nonlocal vllm_port
             ray_remote_args = dict(
-                runtime_env=dict(
-                    env_vars={
+                runtime_env=get_ray_runtime_env(
+                    {
                         "VLLM_PORT": str(vllm_port := vllm_port + 5),
                         "VLLM_USE_V1": str(0),
                     }

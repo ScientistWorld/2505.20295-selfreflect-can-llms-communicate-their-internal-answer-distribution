@@ -99,6 +99,10 @@ export PYTHONUNBUFFERED=1
 export VLLM_USE_V1=0
 export SCIKIT_LEARN_DATA="${SCIKIT_LEARN_DATA:-/home/user/data/downloads/sklearn_cache}"
 export SELFREFLECT_SKLEARN_DATA_HOME="${SELFREFLECT_SKLEARN_DATA_HOME:-$SCIKIT_LEARN_DATA}"
+PACKAGE_DIR="${PACKAGE_DIR:-/home/user/.python_packages}"
+EVAL_DIR="${EVAL_DIR:-/home/user/eval}"
+export PACKAGE_DIR EVAL_DIR
+export PYTHONPATH="$PACKAGE_DIR:$EVAL_DIR${PYTHONPATH:+:$PYTHONPATH}"
 
 mkdir -p "$OUTPUT_DIR"
 mkdir -p scoring

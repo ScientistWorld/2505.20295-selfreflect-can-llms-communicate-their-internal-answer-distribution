@@ -30,6 +30,32 @@ from transformers import AutoConfig, AutoTokenizer  # type: ignore
 logger = logging.getLogger(__name__)
 
 
+def get_ray_runtime_env(extra_env_vars: dict[str, str] | None = None) -> dict[str, dict[str, str]]:
+    env_vars: dict[str, str] = {}
+    for key in (
+        "PYTHONPATH",
+        "PACKAGE_DIR",
+        "EVAL_DIR",
+        "HF_HOME",
+        "HF_DATASETS_CACHE",
+        "HF_HUB_OFFLINE",
+        "TRANSFORMERS_OFFLINE",
+        "WANDB_MODE",
+        "SCIKIT_LEARN_DATA",
+        "SELFREFLECT_SKLEARN_DATA_HOME",
+        "SELFREFLECT_MAX_GPU_CONCURRENCY",
+        "SELFREFLECT_GPU_MEMORY_UTILIZATION",
+        "SELFREFLECT_MAX_MODEL_LEN",
+        "VLLM_USE_V1",
+    ):
+        value = os.environ.get(key)
+        if value:
+            env_vars[key] = value
+    if extra_env_vars:
+        env_vars.update(extra_env_vars)
+    return dict(env_vars=env_vars)
+
+
 def setup_logging(
     log_file: str = "app.log", debug_log_file: str = "debug.log", str_log_level: str = "DEBUG"
 ):
@@ -676,7 +702,7 @@ def generate(model_name, ray_dataset, sampling_params, args, ray_step_name):
         def ray_remote_args_fn():
             nonlocal vllm_port
             ray_remote_args = dict(
-                runtime_env=dict(env_vars={"VLLM_PORT": str(vllm_port := vllm_port + 5)})
+                runtime_env=get_ray_runtime_env({"VLLM_PORT": str(vllm_port := vllm_port + 5)})
             )
             return ray_remote_args
 

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Bypass the scheduler uv shim for target-directory installs by restoring command python3 -m pip in setup.sh, emit a fresh setup revision marker, and rerun the repaired train/test evaluation with workspace .python_packages."
+notes: "Rerun the train/test split after exporting /home/user/eval in PYTHONPATH and propagating that same path into Ray worker runtime_env so the held-out scorer can import src.selfreflect consistently."
