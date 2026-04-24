@@ -1,6 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
+if ! command -v uv >/dev/null 2>&1; then
+  python3 -m pip install --break-system-packages uv
+fi
+
+export UV_SYSTEM_PYTHON=1
+export UV_BREAK_SYSTEM_PACKAGES=1
+
 WHEEL_DIR="/home/user/environment/wheels"
 
 install_selfreflect_deps() {
