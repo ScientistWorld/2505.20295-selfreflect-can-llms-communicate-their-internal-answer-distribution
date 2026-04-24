@@ -14,7 +14,9 @@
 # With the local Natural Questions cache fallback, the question subset/order
 # may stay fixed even when the seed changes.
 #
-# A method that gamed train metrics will likely regress on test.
+# This provides a lightweight perturbation check against train-side shortcutting.
+# With the local Natural Questions cache fallback it is not a fully disjoint
+# held-out question set.
 #
 # OUTPUT CONTRACT: This script writes scoring/scores_test.json containing
 # a JSON dict nested by experiment, with the same structure as scores_train.json.

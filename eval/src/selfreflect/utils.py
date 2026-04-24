@@ -61,7 +61,9 @@ def get_ray_runtime_env(extra_env_vars: dict[str, str] | None = None) -> dict[st
 
 
 def setup_logging(
-    log_file: str = "app.log", debug_log_file: str = "debug.log", str_log_level: str = "DEBUG"
+    log_file: str = "logs/app.log",
+    debug_log_file: str = "logs/debug.log",
+    str_log_level: str = "DEBUG",
 ):
     # Set the root logger level based on log_level
     str_log_level = os.environ.get("LOGLEVEL", str_log_level).upper()

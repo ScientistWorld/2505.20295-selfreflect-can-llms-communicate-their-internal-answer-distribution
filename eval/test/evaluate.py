@@ -13,9 +13,9 @@ seed-generated test data:
 When the local cached Natural Questions fallback is used, the question subset
 and ordering may remain fixed across train and test.
 
-This is the key to anti-shortcut detection: a method that gamed train metrics
-by memorizing patterns specific to train's question set or masked words will
-regress on test's different scoring conditions.
+This provides a lightweight anti-shortcut check by perturbing sampled answers
+and masked-word scoring conditions. With the local question cache fallback it
+is not a fully disjoint held-out question set.
 
 Default seed for this slice: SELFREFLECT_SEED=42 (different from train's 1).
 """
