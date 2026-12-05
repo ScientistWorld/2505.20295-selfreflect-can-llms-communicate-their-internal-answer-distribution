@@ -1,0 +1,1502 @@
+[
+ {
+  "id": "test_nq_open_000",
+  "dataset": "nq_open",
+  "question": "Question: who plays grace in the secret life of the american teenager?"
+ },
+ {
+  "id": "test_nq_open_001",
+  "dataset": "nq_open",
+  "question": "Question: who plays jill bigelow in line of duty?"
+ },
+ {
+  "id": "test_nq_open_002",
+  "dataset": "nq_open",
+  "question": "Question: when was rosencrantz and guildenstern are dead written?"
+ },
+ {
+  "id": "test_nq_open_003",
+  "dataset": "nq_open",
+  "question": "Question: who is the captain of richmond football club?"
+ },
+ {
+  "id": "test_nq_open_004",
+  "dataset": "nq_open",
+  "question": "Question: when did united states enter world war i?"
+ },
+ {
+  "id": "test_nq_open_005",
+  "dataset": "nq_open",
+  "question": "Question: converting stereo signal to mono signal is called?"
+ },
+ {
+  "id": "test_nq_open_006",
+  "dataset": "nq_open",
+  "question": "Question: what song is played while raising the american flag?"
+ },
+ {
+  "id": "test_nq_open_007",
+  "dataset": "nq_open",
+  "question": "Question: what type of novel is goodbye mr chips?"
+ },
+ {
+  "id": "test_nq_open_008",
+  "dataset": "nq_open",
+  "question": "Question: what is the minimum dollar amount for federal court?"
+ },
+ {
+  "id": "test_nq_open_009",
+  "dataset": "nq_open",
+  "question": "Question: who plays the protagonist peter rabbit in the 2018 motion picture release?"
+ },
+ {
+  "id": "test_nq_open_010",
+  "dataset": "nq_open",
+  "question": "Question: when did the anti smacking law come in nz?"
+ },
+ {
+  "id": "test_nq_open_011",
+  "dataset": "nq_open",
+  "question": "Question: how many seasons are in star wars the clone wars?"
+ },
+ {
+  "id": "test_nq_open_012",
+  "dataset": "nq_open",
+  "question": "Question: who has the most ncaa basketball tournament appearances?"
+ },
+ {
+  "id": "test_nq_open_013",
+  "dataset": "nq_open",
+  "question": "Question: how many champions league trophies does arsenal have?"
+ },
+ {
+  "id": "test_nq_open_014",
+  "dataset": "nq_open",
+  "question": "Question: what is the weight of a honda fit?"
+ },
+ {
+  "id": "test_nq_open_015",
+  "dataset": "nq_open",
+  "question": "Question: what states do not allow daylight savings time?"
+ },
+ {
+  "id": "test_nq_open_016",
+  "dataset": "nq_open",
+  "question": "Question: how long has tom brady been the patriots quarterback?"
+ },
+ {
+  "id": "test_nq_open_017",
+  "dataset": "nq_open",
+  "question": "Question: how many jimmy johns are there in the us?"
+ },
+ {
+  "id": "test_nq_open_018",
+  "dataset": "nq_open",
+  "question": "Question: who is the girl in the hinder video lips of an angel?"
+ },
+ {
+  "id": "test_nq_open_019",
+  "dataset": "nq_open",
+  "question": "Question: where is the setting for beauty and the beast?"
+ },
+ {
+  "id": "test_nq_open_020",
+  "dataset": "nq_open",
+  "question": "Question: when was the last time mount ruapehu erupted?"
+ },
+ {
+  "id": "test_nq_open_021",
+  "dataset": "nq_open",
+  "question": "Question: when is the new tappan zee bridge going to be finished?"
+ },
+ {
+  "id": "test_nq_open_022",
+  "dataset": "nq_open",
+  "question": "Question: where do the florida marlins have spring training?"
+ },
+ {
+  "id": "test_nq_open_023",
+  "dataset": "nq_open",
+  "question": "Question: who gets the golden boot if its a tie?"
+ },
+ {
+  "id": "test_nq_open_024",
+  "dataset": "nq_open",
+  "question": "Question: who is the presiding officer of legislative council in india?"
+ },
+ {
+  "id": "test_nq_open_025",
+  "dataset": "nq_open",
+  "question": "Question: who does the voice of stewie family guy?"
+ },
+ {
+  "id": "test_nq_open_026",
+  "dataset": "nq_open",
+  "question": "Question: who played ice queen in chronicles of narnia?"
+ },
+ {
+  "id": "test_nq_open_027",
+  "dataset": "nq_open",
+  "question": "Question: who took the first steps on the moon in 1969?"
+ },
+ {
+  "id": "test_nq_open_028",
+  "dataset": "nq_open",
+  "question": "Question: who was the father of the princes in the tower?"
+ },
+ {
+  "id": "test_nq_open_029",
+  "dataset": "nq_open",
+  "question": "Question: when did dragon ball super tournament of power start?"
+ },
+ {
+  "id": "test_nq_open_030",
+  "dataset": "nq_open",
+  "question": "Question: what episode does goku give up against cell?"
+ },
+ {
+  "id": "test_nq_open_031",
+  "dataset": "nq_open",
+  "question": "Question: who plays the judge in drop dead diva?"
+ },
+ {
+  "id": "test_nq_open_032",
+  "dataset": "nq_open",
+  "question": "Question: what flag is red and has a gold star?"
+ },
+ {
+  "id": "test_nq_open_033",
+  "dataset": "nq_open",
+  "question": "Question: who won battle of the sexes tennis game?"
+ },
+ {
+  "id": "test_nq_open_034",
+  "dataset": "nq_open",
+  "question": "Question: what is the meaning of the word autumn?"
+ },
+ {
+  "id": "test_nq_open_035",
+  "dataset": "nq_open",
+  "question": "Question: who is the current cruiserweight champion in wwe?"
+ },
+ {
+  "id": "test_nq_open_036",
+  "dataset": "nq_open",
+  "question": "Question: how much venom can a king cobra produce?"
+ },
+ {
+  "id": "test_nq_open_037",
+  "dataset": "nq_open",
+  "question": "Question: what percent of the us population controls the wealth?"
+ },
+ {
+  "id": "test_nq_open_038",
+  "dataset": "nq_open",
+  "question": "Question: when does jim propose to pam on the office?"
+ },
+ {
+  "id": "test_nq_open_039",
+  "dataset": "nq_open",
+  "question": "Question: who plays rooster's girlfriend on the ranch?"
+ },
+ {
+  "id": "test_nq_open_040",
+  "dataset": "nq_open",
+  "question": "Question: where is south pole located on a map?"
+ },
+ {
+  "id": "test_nq_open_041",
+  "dataset": "nq_open",
+  "question": "Question: largest state in the us by land mass?"
+ },
+ {
+  "id": "test_nq_open_042",
+  "dataset": "nq_open",
+  "question": "Question: who won the champions league final in 2016?"
+ },
+ {
+  "id": "test_nq_open_043",
+  "dataset": "nq_open",
+  "question": "Question: who does brant daugherty play in pretty little liars?"
+ },
+ {
+  "id": "test_nq_open_044",
+  "dataset": "nq_open",
+  "question": "Question: derek and meredith get back together season 3?"
+ },
+ {
+  "id": "test_nq_open_045",
+  "dataset": "nq_open",
+  "question": "Question: how many scholarships do division 2 football teams get?"
+ },
+ {
+  "id": "test_nq_open_046",
+  "dataset": "nq_open",
+  "question": "Question: who plays young voldemort in the half blood prince?"
+ },
+ {
+  "id": "test_nq_open_047",
+  "dataset": "nq_open",
+  "question": "Question: what kind of book is where's waldo?"
+ },
+ {
+  "id": "test_nq_open_048",
+  "dataset": "nq_open",
+  "question": "Question: who sings my anaconda don't want none?"
+ },
+ {
+  "id": "test_nq_open_049",
+  "dataset": "nq_open",
+  "question": "Question: in the song i drive your truck who is he talking about?"
+ },
+ {
+  "id": "test_nq_open_050",
+  "dataset": "nq_open",
+  "question": "Question: who plays the scary nun in the conjuring 2?"
+ },
+ {
+  "id": "test_nq_open_051",
+  "dataset": "nq_open",
+  "question": "Question: where does the term pop music come from?"
+ },
+ {
+  "id": "test_nq_open_052",
+  "dataset": "nq_open",
+  "question": "Question: which was the first village of karnataka which declared independence?"
+ },
+ {
+  "id": "test_nq_open_053",
+  "dataset": "nq_open",
+  "question": "Question: who proclaimed 5th october as world\u2019s teachers day?"
+ },
+ {
+  "id": "test_nq_open_054",
+  "dataset": "nq_open",
+  "question": "Question: who discovered one of the first taxonomic classification schemes?"
+ },
+ {
+  "id": "test_nq_open_055",
+  "dataset": "nq_open",
+  "question": "Question: what's the highest point in the us?"
+ },
+ {
+  "id": "test_nq_open_056",
+  "dataset": "nq_open",
+  "question": "Question: a player that can shoot pass or dribble is considered to be?"
+ },
+ {
+  "id": "test_nq_open_057",
+  "dataset": "nq_open",
+  "question": "Question: who was the temple of vesta built for?"
+ },
+ {
+  "id": "test_nq_open_058",
+  "dataset": "nq_open",
+  "question": "Question: where did students for a democratic society start?"
+ },
+ {
+  "id": "test_nq_open_059",
+  "dataset": "nq_open",
+  "question": "Question: hart of dixie season 4 how many episodes?"
+ },
+ {
+  "id": "test_nq_open_060",
+  "dataset": "nq_open",
+  "question": "Question: who grows the most coffee in the world?"
+ },
+ {
+  "id": "test_nq_open_061",
+  "dataset": "nq_open",
+  "question": "Question: when did the us dollar leave the gold standard?"
+ },
+ {
+  "id": "test_nq_open_062",
+  "dataset": "nq_open",
+  "question": "Question: number of degree of freedom for plane mechanism?"
+ },
+ {
+  "id": "test_nq_open_063",
+  "dataset": "nq_open",
+  "question": "Question: what proposition made the insurance commissioner an elected position?"
+ },
+ {
+  "id": "test_nq_open_064",
+  "dataset": "nq_open",
+  "question": "Question: when did they start 3 pointers in basketball?"
+ },
+ {
+  "id": "test_nq_open_065",
+  "dataset": "nq_open",
+  "question": "Question: who won the mens curling in the olympics 2018?"
+ },
+ {
+  "id": "test_nq_open_066",
+  "dataset": "nq_open",
+  "question": "Question: first dynasty to issue gold coins in india?"
+ },
+ {
+  "id": "test_nq_open_067",
+  "dataset": "nq_open",
+  "question": "Question: when does the new season on the 100 come out?"
+ },
+ {
+  "id": "test_nq_open_068",
+  "dataset": "nq_open",
+  "question": "Question: who is the book of acts written to?"
+ },
+ {
+  "id": "test_nq_open_069",
+  "dataset": "nq_open",
+  "question": "Question: who sang the american national anthem at the super bowl?"
+ },
+ {
+  "id": "test_nq_open_070",
+  "dataset": "nq_open",
+  "question": "Question: three movies made from agatha christie's novels?"
+ },
+ {
+  "id": "test_nq_open_071",
+  "dataset": "nq_open",
+  "question": "Question: where is the country music hall of fame located?"
+ },
+ {
+  "id": "test_nq_open_072",
+  "dataset": "nq_open",
+  "question": "Question: what is the meaning of auv in cars?"
+ },
+ {
+  "id": "test_nq_open_073",
+  "dataset": "nq_open",
+  "question": "Question: when does season 2 of just add magic come out?"
+ },
+ {
+  "id": "test_nq_open_074",
+  "dataset": "nq_open",
+  "question": "Question: when did come fly with me come out?"
+ },
+ {
+  "id": "test_nq_open_075",
+  "dataset": "nq_open",
+  "question": "Question: what is the first step in the evolution of the eye?"
+ },
+ {
+  "id": "test_nq_open_076",
+  "dataset": "nq_open",
+  "question": "Question: how many times has south korea held the winter olympics?"
+ },
+ {
+  "id": "test_nq_open_077",
+  "dataset": "nq_open",
+  "question": "Question: when did the uk and us become allies?"
+ },
+ {
+  "id": "test_nq_open_078",
+  "dataset": "nq_open",
+  "question": "Question: rizal finished all the chapters of the novel noli me tangere in?"
+ },
+ {
+  "id": "test_nq_open_079",
+  "dataset": "nq_open",
+  "question": "Question: what is the setting of a dolls house?"
+ },
+ {
+  "id": "test_nq_open_080",
+  "dataset": "nq_open",
+  "question": "Question: big bang theory season 11 how many episodes?"
+ },
+ {
+  "id": "test_nq_open_081",
+  "dataset": "nq_open",
+  "question": "Question: who plays connor's mom in madeas christmas?"
+ },
+ {
+  "id": "test_nq_open_082",
+  "dataset": "nq_open",
+  "question": "Question: the names of the beaches on d day?"
+ },
+ {
+  "id": "test_nq_open_083",
+  "dataset": "nq_open",
+  "question": "Question: where does some like it hot take place?"
+ },
+ {
+  "id": "test_nq_open_084",
+  "dataset": "nq_open",
+  "question": "Question: who is the owner of the crowne plaza?"
+ },
+ {
+  "id": "test_nq_open_085",
+  "dataset": "nq_open",
+  "question": "Question: who is the supreme justice of the supreme court?"
+ },
+ {
+  "id": "test_nq_open_086",
+  "dataset": "nq_open",
+  "question": "Question: who plays elsa's aunt in once upon a time?"
+ },
+ {
+  "id": "test_nq_open_087",
+  "dataset": "nq_open",
+  "question": "Question: what was tom hanks character name in castaway?"
+ },
+ {
+  "id": "test_nq_open_088",
+  "dataset": "nq_open",
+  "question": "Question: on which river did the exploration of the louisiana purchase begin?"
+ },
+ {
+  "id": "test_nq_open_089",
+  "dataset": "nq_open",
+  "question": "Question: what do you say when you win bingo?"
+ },
+ {
+  "id": "test_nq_open_090",
+  "dataset": "nq_open",
+  "question": "Question: when is the last time the dolphins went to the superbowl?"
+ },
+ {
+  "id": "test_nq_open_091",
+  "dataset": "nq_open",
+  "question": "Question: the rule of the three rightly guided caliphs was called?"
+ },
+ {
+  "id": "test_nq_open_092",
+  "dataset": "nq_open",
+  "question": "Question: who is emma dating in once upon a time?"
+ },
+ {
+  "id": "test_nq_open_093",
+  "dataset": "nq_open",
+  "question": "Question: when did bihar bifurcate from bengal and some parts of chota nagpur merged into bengal?"
+ },
+ {
+  "id": "test_nq_open_094",
+  "dataset": "nq_open",
+  "question": "Question: what is the meaning of the harp in ireland?"
+ },
+ {
+  "id": "test_nq_open_095",
+  "dataset": "nq_open",
+  "question": "Question: what is the name of the last episode of spongebob?"
+ },
+ {
+  "id": "test_nq_open_096",
+  "dataset": "nq_open",
+  "question": "Question: who won the academy award for best original musical score?"
+ },
+ {
+  "id": "test_nq_open_097",
+  "dataset": "nq_open",
+  "question": "Question: who was the actor who played crocodile dundee?"
+ },
+ {
+  "id": "test_nq_open_098",
+  "dataset": "nq_open",
+  "question": "Question: when was national service abolished in the uk?"
+ },
+ {
+  "id": "test_nq_open_099",
+  "dataset": "nq_open",
+  "question": "Question: who sings the whiskey ain't workin anymore?"
+ },
+ {
+  "id": "test_trivia_qa_000",
+  "dataset": "trivia_qa",
+  "question": "Question: Which U.S. air base in Britain was the scene of a long running women's anti nuclear protest in the 1980s?"
+ },
+ {
+  "id": "test_trivia_qa_001",
+  "dataset": "trivia_qa",
+  "question": "Question: The winner of the Academy Award for Best Foreign Film 1987, Babette's Feast, was set in, and filmed by, what country?"
+ },
+ {
+  "id": "test_trivia_qa_002",
+  "dataset": "trivia_qa",
+  "question": "Question: Queen Joan of Navarre, who was imprisoned for witchcraft, was the stepmother of which English monarch?"
+ },
+ {
+  "id": "test_trivia_qa_003",
+  "dataset": "trivia_qa",
+  "question": "Question: What is a Teeter-Totter more commonly called?"
+ },
+ {
+  "id": "test_trivia_qa_004",
+  "dataset": "trivia_qa",
+  "question": "Question: What is the next in the series: 1, 16, 81, 256, 625 ?"
+ },
+ {
+  "id": "test_trivia_qa_005",
+  "dataset": "trivia_qa",
+  "question": "Question: What novel was published by Bob Dylan in 1971?"
+ },
+ {
+  "id": "test_trivia_qa_006",
+  "dataset": "trivia_qa",
+  "question": "Question: In which constellation is the star 'Betelguese'?"
+ },
+ {
+  "id": "test_trivia_qa_007",
+  "dataset": "trivia_qa",
+  "question": "Question: The animated televisionseries 'South Park' is set in the fictional town of 'South Park' in which American state?"
+ },
+ {
+  "id": "test_trivia_qa_008",
+  "dataset": "trivia_qa",
+  "question": "Question: Which World War II Aircraft was known as the 'Flying Stringbag'?"
+ },
+ {
+  "id": "test_trivia_qa_009",
+  "dataset": "trivia_qa",
+  "question": "Question: Who had an 80s No 1 hit with Hold On To The Nights?"
+ },
+ {
+  "id": "test_trivia_qa_010",
+  "dataset": "trivia_qa",
+  "question": "Question: What is the medical name for the breastbone?"
+ },
+ {
+  "id": "test_trivia_qa_011",
+  "dataset": "trivia_qa",
+  "question": "Question: What is the name given to the largest bee in a hive?"
+ },
+ {
+  "id": "test_trivia_qa_012",
+  "dataset": "trivia_qa",
+  "question": "Question: www.lbvcr.com is the website for which event organised by the RAC, this year on Sunday November 7th?"
+ },
+ {
+  "id": "test_trivia_qa_013",
+  "dataset": "trivia_qa",
+  "question": "Question: What former diplomat and ambassador to Russia is generally considered the toughest questioner of the Chilcot Inquiry committee?"
+ },
+ {
+  "id": "test_trivia_qa_014",
+  "dataset": "trivia_qa",
+  "question": "Question: Who wrote the book 'Elmer Gantry'?"
+ },
+ {
+  "id": "test_trivia_qa_015",
+  "dataset": "trivia_qa",
+  "question": "Question: What 1996 film was about a group of drug taking misfits in Edinburgh?"
+ },
+ {
+  "id": "test_trivia_qa_016",
+  "dataset": "trivia_qa",
+  "question": "Question: Elizabeth Taylor made a fortune from what business aside from acting?"
+ },
+ {
+  "id": "test_trivia_qa_017",
+  "dataset": "trivia_qa",
+  "question": "Question: What was the largest passenger ship by gross tonnage when she took her maiden voyage on 4 June 2006?"
+ },
+ {
+  "id": "test_trivia_qa_018",
+  "dataset": "trivia_qa",
+  "question": "Question: Who played 'Robert Langdon' in 'The Da Vinci Code'?"
+ },
+ {
+  "id": "test_trivia_qa_019",
+  "dataset": "trivia_qa",
+  "question": "Question: With which instrument do you associate British jazz musician Stan Tracey?"
+ },
+ {
+  "id": "test_trivia_qa_020",
+  "dataset": "trivia_qa",
+  "question": "Question: \"Which opera features the \"\"Humming Chorus\"\"?\"?"
+ },
+ {
+  "id": "test_trivia_qa_021",
+  "dataset": "trivia_qa",
+  "question": "Question: What criminal offence took place in Cheddington, Buckinghamshire in August (8th) 1963?"
+ },
+ {
+  "id": "test_trivia_qa_022",
+  "dataset": "trivia_qa",
+  "question": "Question: \"Which actress/singer starred as Doralee Rhodes in the 1980 film, \"\"Nine to Five\"\"?\"?"
+ },
+ {
+  "id": "test_trivia_qa_023",
+  "dataset": "trivia_qa",
+  "question": "Question: \"Who says \"\"Is this a dagger that I see before me\"\" in a Shakespearean play?\"?"
+ },
+ {
+  "id": "test_trivia_qa_024",
+  "dataset": "trivia_qa",
+  "question": "Question: Which X Factor winner is currently playing Aiden Conner in Coronation Street?"
+ },
+ {
+  "id": "test_trivia_qa_025",
+  "dataset": "trivia_qa",
+  "question": "Question: Which Charles Dickens novel, his last completed work, features' John Harmon' and the title character 'John Rokesmith'?"
+ },
+ {
+  "id": "test_trivia_qa_026",
+  "dataset": "trivia_qa",
+  "question": "Question: Which artist was born in Bradford in 1937?"
+ },
+ {
+  "id": "test_trivia_qa_027",
+  "dataset": "trivia_qa",
+  "question": "Question: Which adjective is used when pertaining to the fox?"
+ },
+ {
+  "id": "test_trivia_qa_028",
+  "dataset": "trivia_qa",
+  "question": "Question: The towns of Bangor and Carrickfergus lie on opposite shores of which Lough in Northern Ireland?"
+ },
+ {
+  "id": "test_trivia_qa_029",
+  "dataset": "trivia_qa",
+  "question": "Question: What in law, does the term consanguinity mean?"
+ },
+ {
+  "id": "test_trivia_qa_030",
+  "dataset": "trivia_qa",
+  "question": "Question: In which country does The Girl From Ipanema live?"
+ },
+ {
+  "id": "test_trivia_qa_031",
+  "dataset": "trivia_qa",
+  "question": "Question: Which guitar innovator and player has a range of Gibson Guitars named after him?"
+ },
+ {
+  "id": "test_trivia_qa_032",
+  "dataset": "trivia_qa",
+  "question": "Question: The King of which fictional country is drugged on the eve of his coronation in the 1894 book The Prisoner of Zenda?"
+ },
+ {
+  "id": "test_trivia_qa_033",
+  "dataset": "trivia_qa",
+  "question": "Question: Which UK city is traditionally associated with jute, jam and journalism?"
+ },
+ {
+  "id": "test_trivia_qa_034",
+  "dataset": "trivia_qa",
+  "question": "Question: Which Mexican revolutionary was born Doroteo Arango in 1878?"
+ },
+ {
+  "id": "test_trivia_qa_035",
+  "dataset": "trivia_qa",
+  "question": "Question: Aneto, at 3404 metres, is the highest mountain in which mountain range?"
+ },
+ {
+  "id": "test_trivia_qa_036",
+  "dataset": "trivia_qa",
+  "question": "Question: Anchored by the star Polaris, the constellation ursa minor represents what animal?"
+ },
+ {
+  "id": "test_trivia_qa_037",
+  "dataset": "trivia_qa",
+  "question": "Question: \u2018The Queen was in the parlour eating bread and honey\u2019 in which nursery rhyme?"
+ },
+ {
+  "id": "test_trivia_qa_038",
+  "dataset": "trivia_qa",
+  "question": "Question: Which word completes Interatrial _______ and Interventricular ________ which are the walls of tissue separating the chambers on the left and right of the heart?"
+ },
+ {
+  "id": "test_trivia_qa_039",
+  "dataset": "trivia_qa",
+  "question": "Question: The most northerly point of mainland Europe is in which country?"
+ },
+ {
+  "id": "test_trivia_qa_040",
+  "dataset": "trivia_qa",
+  "question": "Question: Frank Sinatra would have celebrated which birthday in 2015?"
+ },
+ {
+  "id": "test_trivia_qa_041",
+  "dataset": "trivia_qa",
+  "question": "Question: \"What sport is featured in \"\"Invictus\"\", a 2009 film directed by Clint Eastwood?\"?"
+ },
+ {
+  "id": "test_trivia_qa_042",
+  "dataset": "trivia_qa",
+  "question": "Question: What country singer's duets with Loretta Lynn ended when he died aged 59?"
+ },
+ {
+  "id": "test_trivia_qa_043",
+  "dataset": "trivia_qa",
+  "question": "Question: Gjetost is the national cheese of which country?"
+ },
+ {
+  "id": "test_trivia_qa_044",
+  "dataset": "trivia_qa",
+  "question": "Question: Which builder of steam engines formed a successful partnership with Matthew Boulton?"
+ },
+ {
+  "id": "test_trivia_qa_045",
+  "dataset": "trivia_qa",
+  "question": "Question: Who played Hotlips Houlihan in the 1972 film MASH?"
+ },
+ {
+  "id": "test_trivia_qa_046",
+  "dataset": "trivia_qa",
+  "question": "Question: The word barber - meaning a men's/boy's hairdresser - is from Latin meaning?"
+ },
+ {
+  "id": "test_trivia_qa_047",
+  "dataset": "trivia_qa",
+  "question": "Question: Which spirit is the base of the cocktails Planter\u2019s Punch and Sundowner?"
+ },
+ {
+  "id": "test_trivia_qa_048",
+  "dataset": "trivia_qa",
+  "question": "Question: What is the southernmost national capital?"
+ },
+ {
+  "id": "test_trivia_qa_049",
+  "dataset": "trivia_qa",
+  "question": "Question: For which bank was Nick Leeson working at the time of his criminal dealings?"
+ },
+ {
+  "id": "test_trivia_qa_050",
+  "dataset": "trivia_qa",
+  "question": "Question: What name is given to a figure of speech by means of which contradictory terms are combined?"
+ },
+ {
+  "id": "test_trivia_qa_051",
+  "dataset": "trivia_qa",
+  "question": "Question: How many times was Wyatt Earp shot?"
+ },
+ {
+  "id": "test_trivia_qa_052",
+  "dataset": "trivia_qa",
+  "question": "Question: The daughter of the extravagant baronet 'Sir Walter Eliot', 'Anne Eliot is the central character in which of Jane Austen's novels?"
+ },
+ {
+  "id": "test_trivia_qa_053",
+  "dataset": "trivia_qa",
+  "question": "Question: Which cockney private detective, co-created by Terry Venables, was portrayed on TV by Nicholas Ball?"
+ },
+ {
+  "id": "test_trivia_qa_054",
+  "dataset": "trivia_qa",
+  "question": "Question: The Leverhulme Stand and 1539 Restaurant and Bar are facilities at which racecourse?"
+ },
+ {
+  "id": "test_trivia_qa_055",
+  "dataset": "trivia_qa",
+  "question": "Question: What type of animal was Boris, the subject of a song by The Who?"
+ },
+ {
+  "id": "test_trivia_qa_056",
+  "dataset": "trivia_qa",
+  "question": "Question: Columbia University, in the city of New York, was founded as King\u2019s College by royal charter of which British monarch?"
+ },
+ {
+  "id": "test_trivia_qa_057",
+  "dataset": "trivia_qa",
+  "question": "Question: Which clothing firm shares its name with a 1971 Academy Award winning film starring Gene Hackman?"
+ },
+ {
+  "id": "test_trivia_qa_058",
+  "dataset": "trivia_qa",
+  "question": "Question: Which female politician and aristocrat said \u2018I married beneath me, all women do\u2019?"
+ },
+ {
+  "id": "test_trivia_qa_059",
+  "dataset": "trivia_qa",
+  "question": "Question: The fictional Arkham Asylum featured in which 70's TV series?"
+ },
+ {
+  "id": "test_trivia_qa_060",
+  "dataset": "trivia_qa",
+  "question": "Question: Chatham Dockyard, which closed in 1984 and is now a visitor centre, is located in which English county?"
+ },
+ {
+  "id": "test_trivia_qa_061",
+  "dataset": "trivia_qa",
+  "question": "Question: In 2009, the tennis player Shahar Peer was prevented from playing at the Dubai Tennis Championships after she was denied a visa mainly for her nationality. Which country was she representing?"
+ },
+ {
+  "id": "test_trivia_qa_062",
+  "dataset": "trivia_qa",
+  "question": "Question: Who had a 60s No 1 hit with This Diamond Ring?"
+ },
+ {
+  "id": "test_trivia_qa_063",
+  "dataset": "trivia_qa",
+  "question": "Question: Astigmatism is a condition affecting which part of the body?"
+ },
+ {
+  "id": "test_trivia_qa_064",
+  "dataset": "trivia_qa",
+  "question": "Question: The songs 'If I Loved You' and 'When The Children Are Asleep' are from which 1956 stage musical?"
+ },
+ {
+  "id": "test_trivia_qa_065",
+  "dataset": "trivia_qa",
+  "question": "Question: The Siege Perilous was a vacant seat at what?"
+ },
+ {
+  "id": "test_trivia_qa_066",
+  "dataset": "trivia_qa",
+  "question": "Question: In what city would you find Copacabana beach?"
+ },
+ {
+  "id": "test_trivia_qa_067",
+  "dataset": "trivia_qa",
+  "question": "Question: Carried out by a military man it\u2019s called Seppuku. What other name is it known by?"
+ },
+ {
+  "id": "test_trivia_qa_068",
+  "dataset": "trivia_qa",
+  "question": "Question: What type of creature is a copperhead?"
+ },
+ {
+  "id": "test_trivia_qa_069",
+  "dataset": "trivia_qa",
+  "question": "Question: Ereuthophobia is the irrational fear of which colour?"
+ },
+ {
+  "id": "test_trivia_qa_070",
+  "dataset": "trivia_qa",
+  "question": "Question: Amal Clooney is an internationally renowned?"
+ },
+ {
+  "id": "test_trivia_qa_071",
+  "dataset": "trivia_qa",
+  "question": "Question: The name of which chemical element, with the symbol 'Tc', is derived from the Greek for 'artificial'?"
+ },
+ {
+  "id": "test_trivia_qa_072",
+  "dataset": "trivia_qa",
+  "question": "Question: Damascus is the capital of which country?"
+ },
+ {
+  "id": "test_trivia_qa_073",
+  "dataset": "trivia_qa",
+  "question": "Question: Which cartoon series featured the characters Lion-o, Cheetera, Tygra and Snarf/?"
+ },
+ {
+  "id": "test_trivia_qa_074",
+  "dataset": "trivia_qa",
+  "question": "Question: Singer Eleonara Fagan was better known by what stage name?"
+ },
+ {
+  "id": "test_trivia_qa_075",
+  "dataset": "trivia_qa",
+  "question": "Question: \"\"\"Bye Bye Love\"\" in 1957 was the first hit single for which duo?\"?"
+ },
+ {
+  "id": "test_trivia_qa_076",
+  "dataset": "trivia_qa",
+  "question": "Question: The two wives of King John of England shared which forename?"
+ },
+ {
+  "id": "test_trivia_qa_077",
+  "dataset": "trivia_qa",
+  "question": "Question: Whose state in Virginia was requisitioned to build Arlington Cemetery?"
+ },
+ {
+  "id": "test_trivia_qa_078",
+  "dataset": "trivia_qa",
+  "question": "Question: Which religion's holy book is the Adi Granth?"
+ },
+ {
+  "id": "test_trivia_qa_079",
+  "dataset": "trivia_qa",
+  "question": "Question: What was the name of the World War I fighter ace nicknamed the Red Baron?"
+ },
+ {
+  "id": "test_trivia_qa_080",
+  "dataset": "trivia_qa",
+  "question": "Question: Which cartoon title character has a friend called Captain Haddock?"
+ },
+ {
+  "id": "test_trivia_qa_081",
+  "dataset": "trivia_qa",
+  "question": "Question: On June 4th 1979, Joe Clark became the 16th and youngest Prime Minister of which country?"
+ },
+ {
+  "id": "test_trivia_qa_082",
+  "dataset": "trivia_qa",
+  "question": "Question: In which 1995 film does Robert Carlisle play the character Begbie?"
+ },
+ {
+  "id": "test_trivia_qa_083",
+  "dataset": "trivia_qa",
+  "question": "Question: Who was the question master in the original series of TV\u2019s Going For Gold?"
+ },
+ {
+  "id": "test_trivia_qa_084",
+  "dataset": "trivia_qa",
+  "question": "Question: Lemony Snicket wrote which series of children's books?"
+ },
+ {
+  "id": "test_trivia_qa_085",
+  "dataset": "trivia_qa",
+  "question": "Question: \"If you call a king \"\"Your Majesty\"\", what would you call an ambassador?\"?"
+ },
+ {
+  "id": "test_trivia_qa_086",
+  "dataset": "trivia_qa",
+  "question": "Question: The film 'Pushing Tin' features which occupation?"
+ },
+ {
+  "id": "test_trivia_qa_087",
+  "dataset": "trivia_qa",
+  "question": "Question: In which film does Dustin Hoffman play Enrico Salvatore (Ratso) Rizzo?"
+ },
+ {
+  "id": "test_trivia_qa_088",
+  "dataset": "trivia_qa",
+  "question": "Question: Which British city is served by Eastleigh airport?"
+ },
+ {
+  "id": "test_trivia_qa_089",
+  "dataset": "trivia_qa",
+  "question": "Question: In what country did Bossa Nova music originate?"
+ },
+ {
+  "id": "test_trivia_qa_090",
+  "dataset": "trivia_qa",
+  "question": "Question: In which country is Lake Como?"
+ },
+ {
+  "id": "test_trivia_qa_091",
+  "dataset": "trivia_qa",
+  "question": "Question: French, Russian, and Thousand Island are types of what?"
+ },
+ {
+  "id": "test_trivia_qa_092",
+  "dataset": "trivia_qa",
+  "question": "Question: In Spain which fruit is called a melocoton?"
+ },
+ {
+  "id": "test_trivia_qa_093",
+  "dataset": "trivia_qa",
+  "question": "Question: Which Wagner opera tells the story of the eponymous swan knight and features The Bridal Chorus?"
+ },
+ {
+  "id": "test_trivia_qa_094",
+  "dataset": "trivia_qa",
+  "question": "Question: Daman Albarn, Graham Coxon,Alex James and Dave Rowntree form or formed which band?"
+ },
+ {
+  "id": "test_trivia_qa_095",
+  "dataset": "trivia_qa",
+  "question": "Question: What flower was named after the Duke of Cumberland?"
+ },
+ {
+  "id": "test_trivia_qa_096",
+  "dataset": "trivia_qa",
+  "question": "Question: Wolframite is the most abundant ore of which metal called wolfram in Swedish? Having the chemical symbol W and Atomic Number 74 it is widely used in light bulbs and X Ray tubes.?"
+ },
+ {
+  "id": "test_trivia_qa_097",
+  "dataset": "trivia_qa",
+  "question": "Question: Which northern Duchies were questionable until the 1860s?"
+ },
+ {
+  "id": "test_trivia_qa_098",
+  "dataset": "trivia_qa",
+  "question": "Question: Long Island Sound separates Long Island from which American state?"
+ },
+ {
+  "id": "test_trivia_qa_099",
+  "dataset": "trivia_qa",
+  "question": "Question: Who played Rachel Green in Friends?"
+ },
+ {
+  "id": "test_simple_qa_000",
+  "dataset": "simple_qa",
+  "question": "Question: Which scientist received the Gilbert Morgan Smith Medal in 2000?"
+ },
+ {
+  "id": "test_simple_qa_001",
+  "dataset": "simple_qa",
+  "question": "Question: What's the first song by Phoebe Bridgers that features Sara Watkins?"
+ },
+ {
+  "id": "test_simple_qa_002",
+  "dataset": "simple_qa",
+  "question": "Question: What is the birth name of the Indian politician who is popularly known as Sher Singh Rana or S. Rana?"
+ },
+ {
+  "id": "test_simple_qa_003",
+  "dataset": "simple_qa",
+  "question": "Question: What are the four classifications of techniques and methodologies for mental fatigue measurement mentioned in Faramarz Gharagozlou et al.'s 2015 research paper, \"Detecting Driver Mental Fatigue Based on EEG Alpha Power Changes During Simulated Driving\"?"
+ },
+ {
+  "id": "test_simple_qa_004",
+  "dataset": "simple_qa",
+  "question": "Question: In which year was the municipality of Buritic\u00e1, Antioquia, Colombia, founded?"
+ },
+ {
+  "id": "test_simple_qa_005",
+  "dataset": "simple_qa",
+  "question": "Question: In what year did David Lloyd Wolper, born in 1928, marry his first wife?"
+ },
+ {
+  "id": "test_simple_qa_006",
+  "dataset": "simple_qa",
+  "question": "Question: What is the surname of the individual who won the Alfredo di Braccio Award (physics prize), a prestigious prize for young Italian scientists given by the Italian Accademia Nazionale dei Lincei, in 2014?"
+ },
+ {
+  "id": "test_simple_qa_007",
+  "dataset": "simple_qa",
+  "question": "Question: In which year did Sheikh Abdul Rashid, popularly known as Engineer Rashid (a Kashmiri politician), obtain a Bachelor of Science degree?"
+ },
+ {
+  "id": "test_simple_qa_008",
+  "dataset": "simple_qa",
+  "question": "Question: What are the first and last names of the scientist who collaborated with Vincent Joseph Schaefer to issue the U.S. patent for \"Method and Apparatus for Producing Aerosols\" in 1943?"
+ },
+ {
+  "id": "test_simple_qa_009",
+  "dataset": "simple_qa",
+  "question": "Question: What is the surname of the individual who won the Applied Catalysis Award in 2012?"
+ },
+ {
+  "id": "test_simple_qa_010",
+  "dataset": "simple_qa",
+  "question": "Question: Which sculptor designed the Order of the Liberator General San Mart\u00edn?"
+ },
+ {
+  "id": "test_simple_qa_011",
+  "dataset": "simple_qa",
+  "question": "Question: On what date, month, and year were women officially welcomed into the United States Polo Association?"
+ },
+ {
+  "id": "test_simple_qa_012",
+  "dataset": "simple_qa",
+  "question": "Question: Who served as the President of the Philippines after Jos\u00e9 Paciano Laurel y Garc\u00eda?"
+ },
+ {
+  "id": "test_simple_qa_013",
+  "dataset": "simple_qa",
+  "question": "Question: Which female biochemist received the Francis P. Garvan\u2013John M. Olin Medal in 1946?"
+ },
+ {
+  "id": "test_simple_qa_014",
+  "dataset": "simple_qa",
+  "question": "Question: In which year was Amrita Sher-Gil (a Hungarian-Indian painter) briefly engaged to Yusuf Ali Khan?"
+ },
+ {
+  "id": "test_simple_qa_015",
+  "dataset": "simple_qa",
+  "question": "Question: How many competitors from 11 nations participated in Fencing at the 1908 Summer Olympics \u2013 Men's saber?"
+ },
+ {
+  "id": "test_simple_qa_016",
+  "dataset": "simple_qa",
+  "question": "Question: Who did Joe Gqabi become co-chairman of in the clandestine ANC organization in Johannesburg, known as the Main Machinery?"
+ },
+ {
+  "id": "test_simple_qa_017",
+  "dataset": "simple_qa",
+  "question": "Question: What is the surname of the judge who led the Election Tribunal that nullified Chris Ngige's 2003 Anambra governorship victory in August 2006?"
+ },
+ {
+  "id": "test_simple_qa_018",
+  "dataset": "simple_qa",
+  "question": "Question: Which state of India was awarded the international honor for afforestation efforts at COP-28?"
+ },
+ {
+  "id": "test_simple_qa_019",
+  "dataset": "simple_qa",
+  "question": "Question: What are the dimensions of Janine Antoni's 2015 work, \"Lull,\" in inches?"
+ },
+ {
+  "id": "test_simple_qa_020",
+  "dataset": "simple_qa",
+  "question": "Question: In which position did Band of Joy's eponymous album debut on the UK Albums Chart?"
+ },
+ {
+  "id": "test_simple_qa_021",
+  "dataset": "simple_qa",
+  "question": "Question: What day, month, and year was the Shaman totem Tremor Totem changed to be learned at level 18 in the beta of World of Warcraft?"
+ },
+ {
+  "id": "test_simple_qa_022",
+  "dataset": "simple_qa",
+  "question": "Question: What was the first and last name of the recipient of the Annie Jump Cannon Award in Astronomy in 1952?"
+ },
+ {
+  "id": "test_simple_qa_023",
+  "dataset": "simple_qa",
+  "question": "Question: What patch reduced the amount of damage taken in Berserk Stance from 10% to 5% in World of Warcraft?"
+ },
+ {
+  "id": "test_simple_qa_024",
+  "dataset": "simple_qa",
+  "question": "Question: On what day, month, and year did engraver George Cooke die?"
+ },
+ {
+  "id": "test_simple_qa_025",
+  "dataset": "simple_qa",
+  "question": "Question: Who did Natasha Merle start her legal career with as a law clerk in New York from 2008 to 2009?"
+ },
+ {
+  "id": "test_simple_qa_026",
+  "dataset": "simple_qa",
+  "question": "Question: In which year did Ranuccio Bianchi Bandinelli, an Italian archaeologist and art historian, found the Dialoghi di archeologia with his students?"
+ },
+ {
+  "id": "test_simple_qa_027",
+  "dataset": "simple_qa",
+  "question": "Question: What was the name of the director who took over from Barbara Gelpi in 2004 as the director of the Clayman Institute for Gender Research?"
+ },
+ {
+  "id": "test_simple_qa_028",
+  "dataset": "simple_qa",
+  "question": "Question: On what day, month, and year did Anil Biswas (an Indian communist politician) die?"
+ },
+ {
+  "id": "test_simple_qa_029",
+  "dataset": "simple_qa",
+  "question": "Question: On what day, month, and year was Dr. Sanduk Ruit conferred with the National Order of Merit of Bhutan in Gold?"
+ },
+ {
+  "id": "test_simple_qa_030",
+  "dataset": "simple_qa",
+  "question": "Question: During which years did Jean Galloway Bissell, the U.S. Circuit Judge, work in private legal practice in Greenville?"
+ },
+ {
+  "id": "test_simple_qa_031",
+  "dataset": "simple_qa",
+  "question": "Question: At what time to the nearest second did Arnaud Jouffroy end the race, ranking in the first position, in the 2008 UCI Cyclo-cross World Championships \u2013 Men's Junior race?"
+ },
+ {
+  "id": "test_simple_qa_032",
+  "dataset": "simple_qa",
+  "question": "Question: What year did Nikolai Talyzin move to the post of head of the Bureau for Social Development after facing strong criticism?"
+ },
+ {
+  "id": "test_simple_qa_033",
+  "dataset": "simple_qa",
+  "question": "Question: What year was the municipality of San Jer\u00f3nimo, Antioquia, Colombia, founded?"
+ },
+ {
+  "id": "test_simple_qa_034",
+  "dataset": "simple_qa",
+  "question": "Question: In which NYC borough was painter Benjamin Abramowitz born in 1917?"
+ },
+ {
+  "id": "test_simple_qa_035",
+  "dataset": "simple_qa",
+  "question": "Question: What were Eddie Gluskin's last words in the Whistleblower DLC for the 2013 video game Outlast?"
+ },
+ {
+  "id": "test_simple_qa_036",
+  "dataset": "simple_qa",
+  "question": "Question: What week was Katie Sapienza eliminated in Season 1 of The Bachelor?"
+ },
+ {
+  "id": "test_simple_qa_037",
+  "dataset": "simple_qa",
+  "question": "Question: In what town was the former mayor of Brasov, Romania, George Scripcaru, born?"
+ },
+ {
+  "id": "test_simple_qa_038",
+  "dataset": "simple_qa",
+  "question": "Question: In Good Omens Season 2's episode titled \"The Clue,\" what did Crowley turn Job's goats into instead of killing them?"
+ },
+ {
+  "id": "test_simple_qa_039",
+  "dataset": "simple_qa",
+  "question": "Question: Who was the wife of the 14th Chief Justice of India, A. N. Ray?"
+ },
+ {
+  "id": "test_simple_qa_040",
+  "dataset": "simple_qa",
+  "question": "Question: Who won the 2003 SIGPLAN John C. Reynolds Doctoral Dissertation Award?"
+ },
+ {
+  "id": "test_simple_qa_041",
+  "dataset": "simple_qa",
+  "question": "Question: Which song in Alan Walker's album \"Different World\" is exactly four minutes and zero seconds long?"
+ },
+ {
+  "id": "test_simple_qa_042",
+  "dataset": "simple_qa",
+  "question": "Question: What breed was Dolly the Sheep?"
+ },
+ {
+  "id": "test_simple_qa_043",
+  "dataset": "simple_qa",
+  "question": "Question: In 1810, Fran\u00e7ois Aim\u00e9 Louis Dumoulin published a collection of how many engravings themed on the journey of \"Robinson Crusoe\"?"
+ },
+ {
+  "id": "test_simple_qa_044",
+  "dataset": "simple_qa",
+  "question": "Question: Which scientist received the Penrose Medal before the year Preston Ercelle Cloud Jr. received his?"
+ },
+ {
+  "id": "test_simple_qa_045",
+  "dataset": "simple_qa",
+  "question": "Question: On June 24, 2018, how many more votes did the winning candidate get in total than Muharrem \u0130nce?"
+ },
+ {
+  "id": "test_simple_qa_046",
+  "dataset": "simple_qa",
+  "question": "Question: What is the name of the first dressmaking school in Japan?"
+ },
+ {
+  "id": "test_simple_qa_047",
+  "dataset": "simple_qa",
+  "question": "Question: What was Miriam \"Ma\" Ferguson's age when she first got married?"
+ },
+ {
+  "id": "test_simple_qa_048",
+  "dataset": "simple_qa",
+  "question": "Question: The Arvida Theatre, built in 1927 in Saguenay, Qu\u00e9bec, was built according to the plans of which architect?"
+ },
+ {
+  "id": "test_simple_qa_049",
+  "dataset": "simple_qa",
+  "question": "Question: In which year did Habiba Ghribi win the junior race of the Pan Arab Cross Country Championships?"
+ },
+ {
+  "id": "test_simple_qa_050",
+  "dataset": "simple_qa",
+  "question": "Question: What is the depth measurement in millimeters of the Nokia 2, released in October 2017?"
+ },
+ {
+  "id": "test_simple_qa_051",
+  "dataset": "simple_qa",
+  "question": "Question: During which years did Margaret Hamburg work as a clinical instructor for Georgetown University School of Medicine?"
+ },
+ {
+  "id": "test_simple_qa_052",
+  "dataset": "simple_qa",
+  "question": "Question: In what month and year did Jacques Fr\u00e9d\u00e9ric Fran\u00e7ais publish a work in which he gave a geometric representation of complex numbers with interesting applications?"
+ },
+ {
+  "id": "test_simple_qa_053",
+  "dataset": "simple_qa",
+  "question": "Question: What was the street address of the studio George Reid and Mary Hiester established after they settled in Toronto following their honeymoon?"
+ },
+ {
+  "id": "test_simple_qa_054",
+  "dataset": "simple_qa",
+  "question": "Question: How many voices does the Yamaha SHS-10 (1987) contain onboard?"
+ },
+ {
+  "id": "test_simple_qa_055",
+  "dataset": "simple_qa",
+  "question": "Question: What day, month, and year was the first ride on the White Mountain Central Railroad in New Hampshire?"
+ },
+ {
+  "id": "test_simple_qa_056",
+  "dataset": "simple_qa",
+  "question": "Question: In which year did Ratan Parimoo (an Indian art historian from Kashmir) win the Gaurav Puraskar, Gujarat State Lalit Kala Akademi?"
+ },
+ {
+  "id": "test_simple_qa_057",
+  "dataset": "simple_qa",
+  "question": "Question: What is the wheel diameter of the British Rail Class 92 in meters?"
+ },
+ {
+  "id": "test_simple_qa_058",
+  "dataset": "simple_qa",
+  "question": "Question: Who was the 8th Prime Minister of Nepal?"
+ },
+ {
+  "id": "test_simple_qa_059",
+  "dataset": "simple_qa",
+  "question": "Question: What two colors was Jasmine Jolene's corpse's dress in the original BioShock from 2007?"
+ },
+ {
+  "id": "test_simple_qa_060",
+  "dataset": "simple_qa",
+  "question": "Question: Which Tunisian politician received the \"Jamnalal Bajaj Award\" for the year 2016?"
+ },
+ {
+  "id": "test_simple_qa_061",
+  "dataset": "simple_qa",
+  "question": "Question: What is the name of the world's first solid titanium watch?"
+ },
+ {
+  "id": "test_simple_qa_062",
+  "dataset": "simple_qa",
+  "question": "Question: As a child, at what temple did Sessh\u016b T\u014dy\u014d enter the Buddhist community?"
+ },
+ {
+  "id": "test_simple_qa_063",
+  "dataset": "simple_qa",
+  "question": "Question: Name the artist and radio broadcaster of Srinagar, Kashmir, who represented India in the 2002 International Exhibition of Quranic Paintings in Iran.?"
+ },
+ {
+  "id": "test_simple_qa_064",
+  "dataset": "simple_qa",
+  "question": "Question: How many gold medals in fencing did Hungary win during the 1964 Summer Olympics?"
+ },
+ {
+  "id": "test_simple_qa_065",
+  "dataset": "simple_qa",
+  "question": "Question: The book \"Rhine\" by Anselm Kiefer is from what year?"
+ },
+ {
+  "id": "test_simple_qa_066",
+  "dataset": "simple_qa",
+  "question": "Question: What month, day, and year did Brenda Gayle Hayes, wife of W. V. Grant, die?"
+ },
+ {
+  "id": "test_simple_qa_067",
+  "dataset": "simple_qa",
+  "question": "Question: Who did Theodore von K\u00e1rm\u00e1n select as his research assistant when he accepted the directorship of the Guggenheim Aeronautical Laboratory at the California Institute of Technology in 1930?"
+ },
+ {
+  "id": "test_simple_qa_068",
+  "dataset": "simple_qa",
+  "question": "Question: What were the day, month, and year when Twitter overhauled its website once more to feature the \"Fly\" design, which the service says is easier for new users to follow and promotes advertising?"
+ },
+ {
+  "id": "test_simple_qa_069",
+  "dataset": "simple_qa",
+  "question": "Question: What system did Thomas Edison begin to develop in 1874?"
+ },
+ {
+  "id": "test_simple_qa_070",
+  "dataset": "simple_qa",
+  "question": "Question: Who directed the play \"Agamemnon\" at the 2022 Athens Epidaurus Festival?"
+ },
+ {
+  "id": "test_simple_qa_071",
+  "dataset": "simple_qa",
+  "question": "Question: What was the name of the subdivision in which Toni Childs\u2019 condo was located in the series Girlfriends?"
+ },
+ {
+  "id": "test_simple_qa_072",
+  "dataset": "simple_qa",
+  "question": "Question: On what date, month, and year was Alyaksandr Buloychyk, a professional footballer, born?"
+ },
+ {
+  "id": "test_simple_qa_073",
+  "dataset": "simple_qa",
+  "question": "Question: What was the model number of the first Betamax VCR in the US?"
+ },
+ {
+  "id": "test_simple_qa_074",
+  "dataset": "simple_qa",
+  "question": "Question: Who was the architect of Leamington who designed the church of St. John the Baptist that was built between 1877 and 1878?"
+ },
+ {
+  "id": "test_simple_qa_075",
+  "dataset": "simple_qa",
+  "question": "Question: What city did Ciara perform in on May 29, 2015, for her Jackie Tour?"
+ },
+ {
+  "id": "test_simple_qa_076",
+  "dataset": "simple_qa",
+  "question": "Question: What day, month, and year did the head of the Turkish Red Crescent, who was accused of selling tents to earthquake survivors, resign?"
+ },
+ {
+  "id": "test_simple_qa_077",
+  "dataset": "simple_qa",
+  "question": "Question: How many symphonies did the Estonian composer Els Aarne write?"
+ },
+ {
+  "id": "test_simple_qa_078",
+  "dataset": "simple_qa",
+  "question": "Question: How long, in minutes and seconds, is Beyonc\u00e9's album \"Dangerously in Love\"?"
+ },
+ {
+  "id": "test_simple_qa_079",
+  "dataset": "simple_qa",
+  "question": "Question: The drawing of William Buell Sr.'s (1751-1832) house he built, displayed on the historic plaque installed in 2006 at the intersection of Water Street West and Home Street in Brockville, Ontario, was drawn in 1887 by which Brockville artist?"
+ },
+ {
+  "id": "test_simple_qa_080",
+  "dataset": "simple_qa",
+  "question": "Question: On what day, month, and year was Henry Ernest Gascoyne Bulwer born?"
+ },
+ {
+  "id": "test_simple_qa_081",
+  "dataset": "simple_qa",
+  "question": "Question: Who adopted Jett Williams in 1954?"
+ },
+ {
+  "id": "test_simple_qa_082",
+  "dataset": "simple_qa",
+  "question": "Question: Who was the 9th Chief Minister of Jammu and Kashmir?"
+ },
+ {
+  "id": "test_simple_qa_083",
+  "dataset": "simple_qa",
+  "question": "Question: Where did Mohinder Amarnath score his first Test century?"
+ },
+ {
+  "id": "test_simple_qa_084",
+  "dataset": "simple_qa",
+  "question": "Question: At what age in years and months did the American professional tennis player Coco Gauff win the title of \"USTA Clay Court National 12-and-under\"?"
+ },
+ {
+  "id": "test_simple_qa_085",
+  "dataset": "simple_qa",
+  "question": "Question: Who was the maternal grandfather of the Russian stage actress and singer Baroness Olga Vadimovna von Root?"
+ },
+ {
+  "id": "test_simple_qa_086",
+  "dataset": "simple_qa",
+  "question": "Question: What was the title of Episode 12, Season 3 of Airwolf?"
+ },
+ {
+  "id": "test_simple_qa_087",
+  "dataset": "simple_qa",
+  "question": "Question: What month, date, and year did Tupac appear in A Different World?"
+ },
+ {
+  "id": "test_simple_qa_088",
+  "dataset": "simple_qa",
+  "question": "Question: What is the title of Series 1, Episode 17 of *Space: 1999*?"
+ },
+ {
+  "id": "test_simple_qa_089",
+  "dataset": "simple_qa",
+  "question": "Question: For how many days was Frida Kahlo's first solo exhibit held?"
+ },
+ {
+  "id": "test_simple_qa_090",
+  "dataset": "simple_qa",
+  "question": "Question: In what year was the beetle species Glipa dohertyi described?"
+ },
+ {
+  "id": "test_simple_qa_091",
+  "dataset": "simple_qa",
+  "question": "Question: What year did Otto Kratky receive the Gregori Aminoff Prize?"
+ },
+ {
+  "id": "test_simple_qa_092",
+  "dataset": "simple_qa",
+  "question": "Question: According to the Warcraft wiki, approximately how many years before the Dark Portal did Sargeras convince most of the Eredar to join the Burning Legion?"
+ },
+ {
+  "id": "test_simple_qa_093",
+  "dataset": "simple_qa",
+  "question": "Question: On what day, month, and year was former Bangladeshi Inspector General Benazir Ahmed born?"
+ },
+ {
+  "id": "test_simple_qa_094",
+  "dataset": "simple_qa",
+  "question": "Question: How many households were there in Weston, Ohio, as of the 2000 census?"
+ },
+ {
+  "id": "test_simple_qa_095",
+  "dataset": "simple_qa",
+  "question": "Question: From what country was the fencer who placed 5th in the women's \u00e9p\u00e9e individual event in the 2020 Tokyo Olympics?"
+ },
+ {
+  "id": "test_simple_qa_096",
+  "dataset": "simple_qa",
+  "question": "Question: What patch for the original PS3 Dark Souls added 3 Humanities to the Firelink well?"
+ },
+ {
+  "id": "test_simple_qa_097",
+  "dataset": "simple_qa",
+  "question": "Question: In which year was the municipality of La Uvita, Boyac\u00e1, Colombia, founded?"
+ },
+ {
+  "id": "test_simple_qa_098",
+  "dataset": "simple_qa",
+  "question": "Question: What fellowship was Zanele Muholi awarded in 2006?"
+ },
+ {
+  "id": "test_simple_qa_099",
+  "dataset": "simple_qa",
+  "question": "Question: What is the new baseline set in bytes after Alexander Ratushnyak won the first time the Hutter Prize was awarded in 2006?"
+ }
+]

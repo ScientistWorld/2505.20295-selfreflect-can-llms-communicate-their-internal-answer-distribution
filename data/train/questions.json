@@ -1,0 +1,752 @@
+[
+ {
+  "id": "train_nq_open_000",
+  "dataset": "nq_open",
+  "question": "Question: when was the cleveland browns last winning game?"
+ },
+ {
+  "id": "train_nq_open_001",
+  "dataset": "nq_open",
+  "question": "Question: baseball teams who have not won a world series?"
+ },
+ {
+  "id": "train_nq_open_002",
+  "dataset": "nq_open",
+  "question": "Question: who was the first baseball player to be featured on a postage stamp?"
+ },
+ {
+  "id": "train_nq_open_003",
+  "dataset": "nq_open",
+  "question": "Question: who played the colorado kid in rio bravo?"
+ },
+ {
+  "id": "train_nq_open_004",
+  "dataset": "nq_open",
+  "question": "Question: who won the most gold metals in olympics?"
+ },
+ {
+  "id": "train_nq_open_005",
+  "dataset": "nq_open",
+  "question": "Question: when did the smoking ban in public places start?"
+ },
+ {
+  "id": "train_nq_open_006",
+  "dataset": "nq_open",
+  "question": "Question: who has the world's largest standing army?"
+ },
+ {
+  "id": "train_nq_open_007",
+  "dataset": "nq_open",
+  "question": "Question: what was the original purpose of the kremlin?"
+ },
+ {
+  "id": "train_nq_open_008",
+  "dataset": "nq_open",
+  "question": "Question: what year is it for the jewish calendar?"
+ },
+ {
+  "id": "train_nq_open_009",
+  "dataset": "nq_open",
+  "question": "Question: when was looking for a sunset bird in winter written?"
+ },
+ {
+  "id": "train_nq_open_010",
+  "dataset": "nq_open",
+  "question": "Question: when was the last time america hosted the summer olympics?"
+ },
+ {
+  "id": "train_nq_open_011",
+  "dataset": "nq_open",
+  "question": "Question: who are considered to be the founding fathers?"
+ },
+ {
+  "id": "train_nq_open_012",
+  "dataset": "nq_open",
+  "question": "Question: how many series of diary of a wimpy kid are there?"
+ },
+ {
+  "id": "train_nq_open_013",
+  "dataset": "nq_open",
+  "question": "Question: how many steps does the cn tower have?"
+ },
+ {
+  "id": "train_nq_open_014",
+  "dataset": "nq_open",
+  "question": "Question: when does the new gotham season come out?"
+ },
+ {
+  "id": "train_nq_open_015",
+  "dataset": "nq_open",
+  "question": "Question: when did i'm like a bird come out?"
+ },
+ {
+  "id": "train_nq_open_016",
+  "dataset": "nq_open",
+  "question": "Question: when did the twenty one pilots hiatus start?"
+ },
+ {
+  "id": "train_nq_open_017",
+  "dataset": "nq_open",
+  "question": "Question: what does a bull shark tooth look like?"
+ },
+ {
+  "id": "train_nq_open_018",
+  "dataset": "nq_open",
+  "question": "Question: number of films in lord of the rings?"
+ },
+ {
+  "id": "train_nq_open_019",
+  "dataset": "nq_open",
+  "question": "Question: when did the astros change from the national league to the american league?"
+ },
+ {
+  "id": "train_nq_open_020",
+  "dataset": "nq_open",
+  "question": "Question: when did world war 2 officially start and end?"
+ },
+ {
+  "id": "train_nq_open_021",
+  "dataset": "nq_open",
+  "question": "Question: where was the first nhl hockey game played?"
+ },
+ {
+  "id": "train_nq_open_022",
+  "dataset": "nq_open",
+  "question": "Question: who was in charge of the revolutionary war?"
+ },
+ {
+  "id": "train_nq_open_023",
+  "dataset": "nq_open",
+  "question": "Question: who plays poppy in the beat goes on?"
+ },
+ {
+  "id": "train_nq_open_024",
+  "dataset": "nq_open",
+  "question": "Question: who played stumpy in the movie rio bravo?"
+ },
+ {
+  "id": "train_nq_open_025",
+  "dataset": "nq_open",
+  "question": "Question: who played mary in christmas with the kranks?"
+ },
+ {
+  "id": "train_nq_open_026",
+  "dataset": "nq_open",
+  "question": "Question: what category was hurricane charley when it hit florida?"
+ },
+ {
+  "id": "train_nq_open_027",
+  "dataset": "nq_open",
+  "question": "Question: who won season 2 of great british baking show?"
+ },
+ {
+  "id": "train_nq_open_028",
+  "dataset": "nq_open",
+  "question": "Question: who is ishani in lies of the heart?"
+ },
+ {
+  "id": "train_nq_open_029",
+  "dataset": "nq_open",
+  "question": "Question: who played little ricky on i love lucy show?"
+ },
+ {
+  "id": "train_nq_open_030",
+  "dataset": "nq_open",
+  "question": "Question: when did the song things that make you go hmmm come out?"
+ },
+ {
+  "id": "train_nq_open_031",
+  "dataset": "nq_open",
+  "question": "Question: how many gold medals did australia win in the 2000 olympics?"
+ },
+ {
+  "id": "train_nq_open_032",
+  "dataset": "nq_open",
+  "question": "Question: batman the enemy with episode 5 release date?"
+ },
+ {
+  "id": "train_nq_open_033",
+  "dataset": "nq_open",
+  "question": "Question: who played the daughters in last man standing?"
+ },
+ {
+  "id": "train_nq_open_034",
+  "dataset": "nq_open",
+  "question": "Question: what is the salary of us secretary of state?"
+ },
+ {
+  "id": "train_nq_open_035",
+  "dataset": "nq_open",
+  "question": "Question: branch of science that deals with the structure of human body parts?"
+ },
+ {
+  "id": "train_nq_open_036",
+  "dataset": "nq_open",
+  "question": "Question: which government had more power under the articles of confederation?"
+ },
+ {
+  "id": "train_nq_open_037",
+  "dataset": "nq_open",
+  "question": "Question: a political leader during the roman empire was called?"
+ },
+ {
+  "id": "train_nq_open_038",
+  "dataset": "nq_open",
+  "question": "Question: who's flag is red white and green?"
+ },
+ {
+  "id": "train_nq_open_039",
+  "dataset": "nq_open",
+  "question": "Question: where was harry potter and the deathly hallows part 1 filmed?"
+ },
+ {
+  "id": "train_nq_open_040",
+  "dataset": "nq_open",
+  "question": "Question: what is the hot coffee mod in san andreas?"
+ },
+ {
+  "id": "train_nq_open_041",
+  "dataset": "nq_open",
+  "question": "Question: last world series that didn't go 7 games?"
+ },
+ {
+  "id": "train_nq_open_042",
+  "dataset": "nq_open",
+  "question": "Question: who present the central budget in lok sabha?"
+ },
+ {
+  "id": "train_nq_open_043",
+  "dataset": "nq_open",
+  "question": "Question: when does the sword art online movie take place?"
+ },
+ {
+  "id": "train_nq_open_044",
+  "dataset": "nq_open",
+  "question": "Question: when is the last time wisconsin missed the ncaa tournament?"
+ },
+ {
+  "id": "train_nq_open_045",
+  "dataset": "nq_open",
+  "question": "Question: what does it mean when your baby comes out feet first?"
+ },
+ {
+  "id": "train_nq_open_046",
+  "dataset": "nq_open",
+  "question": "Question: the elements in each period have the same number of?"
+ },
+ {
+  "id": "train_nq_open_047",
+  "dataset": "nq_open",
+  "question": "Question: who sang theme song for license to kill?"
+ },
+ {
+  "id": "train_nq_open_048",
+  "dataset": "nq_open",
+  "question": "Question: where in the bible are the 12 disciples?"
+ },
+ {
+  "id": "train_nq_open_049",
+  "dataset": "nq_open",
+  "question": "Question: how many plane surfaces does a cylinder have?"
+ },
+ {
+  "id": "train_trivia_qa_000",
+  "dataset": "trivia_qa",
+  "question": "Question: How many noble gases are there?"
+ },
+ {
+  "id": "train_trivia_qa_001",
+  "dataset": "trivia_qa",
+  "question": "Question: The home row for what keyboard layout is (from left to right) aoeuidhtbs-?"
+ },
+ {
+  "id": "train_trivia_qa_002",
+  "dataset": "trivia_qa",
+  "question": "Question: Whose debut novel was the 1961 book Call of the Dead?"
+ },
+ {
+  "id": "train_trivia_qa_003",
+  "dataset": "trivia_qa",
+  "question": "Question: In the human body, which bone connects the humerus with the calvicle?"
+ },
+ {
+  "id": "train_trivia_qa_004",
+  "dataset": "trivia_qa",
+  "question": "Question: \"Which country is the setting for the 1957 film, \"\"Ill Met By Moonlight\"\", starring Dirk Bogarde?\"?"
+ },
+ {
+  "id": "train_trivia_qa_005",
+  "dataset": "trivia_qa",
+  "question": "Question: Who was the conservative candidate beaten by Ken Livingstone in the first two elections for Mayor of London?"
+ },
+ {
+  "id": "train_trivia_qa_006",
+  "dataset": "trivia_qa",
+  "question": "Question: Blacksmith is a general term for a worker in iron, but what specific name is given to someone who shoes horses?"
+ },
+ {
+  "id": "train_trivia_qa_007",
+  "dataset": "trivia_qa",
+  "question": "Question: Which caped crusader operated in Gotham City?"
+ },
+ {
+  "id": "train_trivia_qa_008",
+  "dataset": "trivia_qa",
+  "question": "Question: When is Labour Day in the USA, Bermuda and Canada?"
+ },
+ {
+  "id": "train_trivia_qa_009",
+  "dataset": "trivia_qa",
+  "question": "Question: 'Professor Cuthbert Calculus' is an associate of which character?"
+ },
+ {
+  "id": "train_trivia_qa_010",
+  "dataset": "trivia_qa",
+  "question": "Question: Where was the first penal colony in Australia situated?"
+ },
+ {
+  "id": "train_trivia_qa_011",
+  "dataset": "trivia_qa",
+  "question": "Question: In German mythology, what was the name of the siren sent to lure boatmen to their deaths on the Rhine?"
+ },
+ {
+  "id": "train_trivia_qa_012",
+  "dataset": "trivia_qa",
+  "question": "Question: The Four Horsemen of the Apocalypse are described in which book of the New Testament?"
+ },
+ {
+  "id": "train_trivia_qa_013",
+  "dataset": "trivia_qa",
+  "question": "Question: What type of exhibit can be seen in the military museum at Bovington in Dorset?"
+ },
+ {
+  "id": "train_trivia_qa_014",
+  "dataset": "trivia_qa",
+  "question": "Question: \"Which composer, born in Grenoble in 1803 wrote \"\"Benvenuto Cellini\"\", the first of his three operas?\"?"
+ },
+ {
+  "id": "train_trivia_qa_015",
+  "dataset": "trivia_qa",
+  "question": "Question: Andy Coulson resigned as editor of which British newspaper in 2007?"
+ },
+ {
+  "id": "train_trivia_qa_016",
+  "dataset": "trivia_qa",
+  "question": "Question: Deficiency in which vitamin causes Beri-Beri?"
+ },
+ {
+  "id": "train_trivia_qa_017",
+  "dataset": "trivia_qa",
+  "question": "Question: What name is given to the curve seen at the surface of a liquid, particularly in a narrow tube?"
+ },
+ {
+  "id": "train_trivia_qa_018",
+  "dataset": "trivia_qa",
+  "question": "Question: Who is currently fifth in line to the Throne?"
+ },
+ {
+  "id": "train_trivia_qa_019",
+  "dataset": "trivia_qa",
+  "question": "Question: Who was the third President of the USA, following on from George Washington and John Adams was also famed for his numerous inventions?"
+ },
+ {
+  "id": "train_trivia_qa_020",
+  "dataset": "trivia_qa",
+  "question": "Question: Chi is the Chinese year of what?"
+ },
+ {
+  "id": "train_trivia_qa_021",
+  "dataset": "trivia_qa",
+  "question": "Question: What is a measure of the disorder of a system?"
+ },
+ {
+  "id": "train_trivia_qa_022",
+  "dataset": "trivia_qa",
+  "question": "Question: \"Which famous children's novel begins with the words \"\"The mole had been working very hard all morning, spring cleaning his little home\"\"\"?"
+ },
+ {
+  "id": "train_trivia_qa_023",
+  "dataset": "trivia_qa",
+  "question": "Question: Which Scottish league team play their home game at Victoria Park and have the nickname The Staggies'?"
+ },
+ {
+  "id": "train_trivia_qa_024",
+  "dataset": "trivia_qa",
+  "question": "Question: Which Frenchman was the founder of the modern games?"
+ },
+ {
+  "id": "train_trivia_qa_025",
+  "dataset": "trivia_qa",
+  "question": "Question: Hajduk Split FC play in which country?"
+ },
+ {
+  "id": "train_trivia_qa_026",
+  "dataset": "trivia_qa",
+  "question": "Question: The character Sally Bowles appears in which film?"
+ },
+ {
+  "id": "train_trivia_qa_027",
+  "dataset": "trivia_qa",
+  "question": "Question: Who created the Barry McKenzie cartoon strip in the 1960s?"
+ },
+ {
+  "id": "train_trivia_qa_028",
+  "dataset": "trivia_qa",
+  "question": "Question: Who is the current occupant of Dorneywood in Buckinghamshire?"
+ },
+ {
+  "id": "train_trivia_qa_029",
+  "dataset": "trivia_qa",
+  "question": "Question: \"Which 20th century English playwright wrote \"\"The Winslow Boy\"\" and \"\"Separate Tables\"\"?\"?"
+ },
+ {
+  "id": "train_trivia_qa_030",
+  "dataset": "trivia_qa",
+  "question": "Question: In the US television show \u2018The Sopranos\u2019, which country permanently banned Janice Soprano from entering after putting her on an Unwanted Persons list?"
+ },
+ {
+  "id": "train_trivia_qa_031",
+  "dataset": "trivia_qa",
+  "question": "Question: Who is the next in this series: John L. Sullivan, James J. Corbett, Bob Fitzsimmons, James J. Jeffries, Marvin Hart, ... ?"
+ },
+ {
+  "id": "train_trivia_qa_032",
+  "dataset": "trivia_qa",
+  "question": "Question: During Margaret Thatcher's years as Prime Minister, there were three Chancellors of the Exchequer. Geoffrey Howe and Nigel Lawson were two, but who was the other one?"
+ },
+ {
+  "id": "train_trivia_qa_033",
+  "dataset": "trivia_qa",
+  "question": "Question: What is the name of the sidekick of cartoon superhero DangerMouse?"
+ },
+ {
+  "id": "train_trivia_qa_034",
+  "dataset": "trivia_qa",
+  "question": "Question: Who was said to have presented the baby Jesus with Frankincense?"
+ },
+ {
+  "id": "train_trivia_qa_035",
+  "dataset": "trivia_qa",
+  "question": "Question: Who was born in a cross-fire hurricane and raised by a toothless bearded hag?"
+ },
+ {
+  "id": "train_trivia_qa_036",
+  "dataset": "trivia_qa",
+  "question": "Question: River Phoenix died during the making of which movie?"
+ },
+ {
+  "id": "train_trivia_qa_037",
+  "dataset": "trivia_qa",
+  "question": "Question: 'The Birth Of Venus' is probably the most famous work of which Renaissance painter?"
+ },
+ {
+  "id": "train_trivia_qa_038",
+  "dataset": "trivia_qa",
+  "question": "Question: What is the currency of the middle eastern country of Qatar?"
+ },
+ {
+  "id": "train_trivia_qa_039",
+  "dataset": "trivia_qa",
+  "question": "Question: Which product is advertised on TV with the slogan 'It does exactly what it says on the tin'?"
+ },
+ {
+  "id": "train_trivia_qa_040",
+  "dataset": "trivia_qa",
+  "question": "Question: Which is the only English football team, in the top four divisions, to have a Latin word in its name?"
+ },
+ {
+  "id": "train_trivia_qa_041",
+  "dataset": "trivia_qa",
+  "question": "Question: What was US gangster Al Capone\u2019s nickname?"
+ },
+ {
+  "id": "train_trivia_qa_042",
+  "dataset": "trivia_qa",
+  "question": "Question: Which clothing chain was founded by brothers Clemens and August Brenninkmeijer in 1841?"
+ },
+ {
+  "id": "train_trivia_qa_043",
+  "dataset": "trivia_qa",
+  "question": "Question: \"Which German social economist of Jewish descent, expelled from Germany and France, co-wrote in London \"\"The Communist Manifesto\"\" and \"\"Das Kapital\"\"?\"?"
+ },
+ {
+  "id": "train_trivia_qa_044",
+  "dataset": "trivia_qa",
+  "question": "Question: On which record label did Elvis Presley launch his career?"
+ },
+ {
+  "id": "train_trivia_qa_045",
+  "dataset": "trivia_qa",
+  "question": "Question: What is the name of the Maltese physician and psychologist who coined the term \u201cLateral Thinking\u201d in the 1960s?"
+ },
+ {
+  "id": "train_trivia_qa_046",
+  "dataset": "trivia_qa",
+  "question": "Question: Prince Charles founded what organisation in 1976 to help young employed people?"
+ },
+ {
+  "id": "train_trivia_qa_047",
+  "dataset": "trivia_qa",
+  "question": "Question: \u2026 Wordsworth questioning whether it was a bird at all, \u201cor but a wandering voice\u201d?"
+ },
+ {
+  "id": "train_trivia_qa_048",
+  "dataset": "trivia_qa",
+  "question": "Question: The Earth's Equator is approximately how many millions of metres in length?"
+ },
+ {
+  "id": "train_trivia_qa_049",
+  "dataset": "trivia_qa",
+  "question": "Question: What is the name of the scientific discipline that deals with the measurement and representation of the Earth, including its gravitational field, in a three-dimensional time-varying space?"
+ },
+ {
+  "id": "train_simple_qa_000",
+  "dataset": "simple_qa",
+  "question": "Question: What are the season number, episode number, and title of the \"Vikings\" episode in which Floki says, \"I build boats, Ragnar. You're the navigator\"?"
+ },
+ {
+  "id": "train_simple_qa_001",
+  "dataset": "simple_qa",
+  "question": "Question: What cabinet position did Sir Hector-Louis Langevin hold in 1870?"
+ },
+ {
+  "id": "train_simple_qa_002",
+  "dataset": "simple_qa",
+  "question": "Question: Which scientist received the American Chemical Society Award in Pure Chemistry in 1938?"
+ },
+ {
+  "id": "train_simple_qa_003",
+  "dataset": "simple_qa",
+  "question": "Question: On what day, month, and year was Ian Charleson Hedge, a Scottish botanist at the Royal Botanic Gardens in Edinburgh who spent seven months collecting specimens in Turkey in 1957 with Peter Davis, born?"
+ },
+ {
+  "id": "train_simple_qa_004",
+  "dataset": "simple_qa",
+  "question": "Question: From which college did research scientist Gloria Hollister earn her Bachelor of Science degree?"
+ },
+ {
+  "id": "train_simple_qa_005",
+  "dataset": "simple_qa",
+  "question": "Question: On what day, month, and year was asteroid 3137 Horky discovered?"
+ },
+ {
+  "id": "train_simple_qa_006",
+  "dataset": "simple_qa",
+  "question": "Question: What is the name of the type of cancer that Fatima Sydow, a renowned Cape Malay culinary artist, was battling before she passed away?"
+ },
+ {
+  "id": "train_simple_qa_007",
+  "dataset": "simple_qa",
+  "question": "Question: What was the name of the observatory in which 259 Aletheia was discovered in 1886?"
+ },
+ {
+  "id": "train_simple_qa_008",
+  "dataset": "simple_qa",
+  "question": "Question: What population did the town of Alnham in Northumberland, England have in the 2011 census?"
+ },
+ {
+  "id": "train_simple_qa_009",
+  "dataset": "simple_qa",
+  "question": "Question: In what year was Scottish mathematician Walter Douglas Munn appointed Thomas Muir Professor of Mathematics?"
+ },
+ {
+  "id": "train_simple_qa_010",
+  "dataset": "simple_qa",
+  "question": "Question: What is the name of the recipient of the Lapworth Medal in 2004?"
+ },
+ {
+  "id": "train_simple_qa_011",
+  "dataset": "simple_qa",
+  "question": "Question: In Game 7 of the '04 ALCS, who did Pedro Martinez give up a leadoff double to?"
+ },
+ {
+  "id": "train_simple_qa_012",
+  "dataset": "simple_qa",
+  "question": "Question: How many times did Joe Powell (stunt performer) get married? What are the names of his wives?"
+ },
+ {
+  "id": "train_simple_qa_013",
+  "dataset": "simple_qa",
+  "question": "Question: What is the maximum length of Krishansar Lake in kilometers?"
+ },
+ {
+  "id": "train_simple_qa_014",
+  "dataset": "simple_qa",
+  "question": "Question: How many amendments to the Pakistani Constitution were not passed as of 2022?"
+ },
+ {
+  "id": "train_simple_qa_015",
+  "dataset": "simple_qa",
+  "question": "Question: In what city was the 5th ASEM Education Ministers' Meeting held?"
+ },
+ {
+  "id": "train_simple_qa_016",
+  "dataset": "simple_qa",
+  "question": "Question: In Moesha, who played Theresa in Season 5?"
+ },
+ {
+  "id": "train_simple_qa_017",
+  "dataset": "simple_qa",
+  "question": "Question: Which sculpture is the earliest known work by Gian Lorenzo Bernini?"
+ },
+ {
+  "id": "train_simple_qa_018",
+  "dataset": "simple_qa",
+  "question": "Question: On what day, month, and year was Ahmed Samir Farag, an Egyptian footballer, born?"
+ },
+ {
+  "id": "train_simple_qa_019",
+  "dataset": "simple_qa",
+  "question": "Question: What is the second name of Gulmarg in Kashmir?"
+ },
+ {
+  "id": "train_simple_qa_020",
+  "dataset": "simple_qa",
+  "question": "Question: How many singles did Chip Fields-Hurd record for Buddah Records?"
+ },
+ {
+  "id": "train_simple_qa_021",
+  "dataset": "simple_qa",
+  "question": "Question: In what year was the Logic Theorist computer program written?"
+ },
+ {
+  "id": "train_simple_qa_022",
+  "dataset": "simple_qa",
+  "question": "Question: What is the name of the 10-meter sculpture that William Kentridge created in 2009?"
+ },
+ {
+  "id": "train_simple_qa_023",
+  "dataset": "simple_qa",
+  "question": "Question: Who won the Margaret Oakley Dayhoff Award in 2003?"
+ },
+ {
+  "id": "train_simple_qa_024",
+  "dataset": "simple_qa",
+  "question": "Question: What is the name of the city and state where V\u00e1clav Hlavat\u00fd, a Czech-American mathematician, died?"
+ },
+ {
+  "id": "train_simple_qa_025",
+  "dataset": "simple_qa",
+  "question": "Question: In what year was Philippe Flajolet awarded the Grand Prix Scientifique by the Union des Assurances de Paris?"
+ },
+ {
+  "id": "train_simple_qa_026",
+  "dataset": "simple_qa",
+  "question": "Question: Who played Khalib in Season 6 of Moesha?"
+ },
+ {
+  "id": "train_simple_qa_027",
+  "dataset": "simple_qa",
+  "question": "Question: What album did Kinoko Teikoku release in 2014?"
+ },
+ {
+  "id": "train_simple_qa_028",
+  "dataset": "simple_qa",
+  "question": "Question: Until which day, month, and year was Jules Ferry in office as the Prime Minister of France for the second time?"
+ },
+ {
+  "id": "train_simple_qa_029",
+  "dataset": "simple_qa",
+  "question": "Question: What was the name of the father of two-time Vice Chancellor of the University of Kashmir, Talat Ahmad?"
+ },
+ {
+  "id": "train_simple_qa_030",
+  "dataset": "simple_qa",
+  "question": "Question: What day, month, and year did the exhibition of Horiyoshi's silk scroll paintings, \"The Art of Horiyoshi III\", end its display at Somerset House in London?"
+ },
+ {
+  "id": "train_simple_qa_031",
+  "dataset": "simple_qa",
+  "question": "Question: What was the first band Robbie Robertson joined that formed in '56?"
+ },
+ {
+  "id": "train_simple_qa_032",
+  "dataset": "simple_qa",
+  "question": "Question: Which award and in which category did the animated series \"Avatar: The Last Airbender\" win in 2006?"
+ },
+ {
+  "id": "train_simple_qa_033",
+  "dataset": "simple_qa",
+  "question": "Question: Who was Horacio Coppola's second wife?"
+ },
+ {
+  "id": "train_simple_qa_034",
+  "dataset": "simple_qa",
+  "question": "Question: How many bottles and glasses are depicted in \"The Day After,\" Munch's painting in number of each?"
+ },
+ {
+  "id": "train_simple_qa_035",
+  "dataset": "simple_qa",
+  "question": "Question: How many years after his diagnosis did John Harry Dunning pass away?"
+ },
+ {
+  "id": "train_simple_qa_036",
+  "dataset": "simple_qa",
+  "question": "Question: What was the name that movie theater owner Harry E. Huffman gave to his two-story Denver mansion?"
+ },
+ {
+  "id": "train_simple_qa_037",
+  "dataset": "simple_qa",
+  "question": "Question: What is the molar heat capacity of selenium at STP in joules per kelvin per mole?"
+ },
+ {
+  "id": "train_simple_qa_038",
+  "dataset": "simple_qa",
+  "question": "Question: In which general elections (year) was Makhdum Khusro Bakhtyar (Pakistani politician) re-elected to the National Assembly as an independent candidate from Constituency NA-194 (Rahim Yar Khan-III)?"
+ },
+ {
+  "id": "train_simple_qa_039",
+  "dataset": "simple_qa",
+  "question": "Question: Who was the director responsible for the core web search algorithms from 2002 to 2005 at Google Inc.?"
+ },
+ {
+  "id": "train_simple_qa_040",
+  "dataset": "simple_qa",
+  "question": "Question: Who won the International Photography Awards' \"Discovery of the Year\" award in 2017?"
+ },
+ {
+  "id": "train_simple_qa_041",
+  "dataset": "simple_qa",
+  "question": "Question: What was the first award that Penny Dreadful won?"
+ },
+ {
+  "id": "train_simple_qa_042",
+  "dataset": "simple_qa",
+  "question": "Question: What is the full name and surname of the father of the 37th Mayor of San Francisco in California, who was assassinated?"
+ },
+ {
+  "id": "train_simple_qa_043",
+  "dataset": "simple_qa",
+  "question": "Question: In what year did Knud Nellemose create the marble church statue of S\u00f8ren Kierkegaard?"
+ },
+ {
+  "id": "train_simple_qa_044",
+  "dataset": "simple_qa",
+  "question": "Question: In what year did Patty Berg become the first woman to hit a hole-in-one during a USGA competition at the U.S. Women's Open?"
+ },
+ {
+  "id": "train_simple_qa_045",
+  "dataset": "simple_qa",
+  "question": "Question: What were the month and year when WhatsApp had about 200 million active users and 50 staff members?"
+ },
+ {
+  "id": "train_simple_qa_046",
+  "dataset": "simple_qa",
+  "question": "Question: On August 2, 2017, the Supreme Court of India sentenced Neera Yadav, a former officer of the Indian Administrative Service (IAS), to how many years of imprisonment in the Noida land allotment scam?"
+ },
+ {
+  "id": "train_simple_qa_047",
+  "dataset": "simple_qa",
+  "question": "Question: In which year did Matvey Blanter begin his long-lasting collaboration with the poet Mikhail Isakovsky?"
+ },
+ {
+  "id": "train_simple_qa_048",
+  "dataset": "simple_qa",
+  "question": "Question: In which year did Amrita Sher-Gil's (a Hungarian-Indian painter) family move to Summer Hill, Shimla, India?"
+ },
+ {
+  "id": "train_simple_qa_049",
+  "dataset": "simple_qa",
+  "question": "Question: On which day, month, and year was Susumu Tonegawa, the Nobel Prize winner in Physiology or Medicine (1987), born?"
+ }
+]
