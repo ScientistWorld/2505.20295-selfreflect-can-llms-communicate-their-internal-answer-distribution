@@ -12,6 +12,7 @@ import json
 import math
 from pathlib import Path
 
+LENGTH_PRICE = 0.03  # as in evaluate.py
 RUNS_DIR = Path(__file__).resolve().parent / "runs"
 
 
@@ -34,34 +35,37 @@ def main() -> None:
     methods = raw["methods"]
     base = methods.get(args.baseline, {}).get("per_question")
     report = {}
-    print(f"{'method':30s} {'status':7s} {'selfreflect':>11s} {'length':>7s} "
-          + " ".join(f"{d:>10s}" for d in names) + f"   paired diff vs {args.baseline} (+-SE)")
-    for name in sorted(methods, key=lambda n: methods[n].get("selfreflect_score") or 1e9):
+
+    def adjusted(r, q):
+        return 1000 * r["per_question"][q] + LENGTH_PRICE * len(r["summaries"][q])
+
+    print(f"{'method':24s} {'status':7s} {'adjusted':>9s} {'selfrefl':>9s} {'length':>7s} "
+          + " ".join(f"{d[:9]:>9s}" for d in names)
+          + f"   paired vs {args.baseline}: adjusted | selfreflect (+-SE)")
+    for name in sorted(methods, key=lambda n: methods[n].get("length_adjusted_selfreflect") or 1e9):
         r = methods[name]
         pq = r.get("per_question")
-        row = {"status": r["status"], "detail": r.get("detail", ""),
-               "selfreflect_score": r.get("selfreflect_score"),
-               "summary_length_chars": r.get("summary_length_chars"), "usage": r.get("usage")}
-        per_ds = {}
+        row = {k: r.get(k) for k in ("status", "detail", "selfreflect_score", "summary_length_chars",
+                                     "length_adjusted_selfreflect", "usage")}
+        per_ds, paired = {}, ""
         if pq:
             for d in names:
-                vals = [1000 * v for q, v in pq.items() if datasets[q] == d]
+                vals = [adjusted(r, q) for q in pq if datasets[q] == d]
                 per_ds[d] = sum(vals) / len(vals) if vals else float("nan")
-        row["per_dataset"] = per_ds
-        paired = ""
-        if pq and base:
-            common = [q for q in pq if q in base]
-            diff = [1000 * (pq[q] - base[q]) for q in common]
-            m, se = mean_se(diff)
-            row["paired_vs_baseline"] = {"mean": m, "se": se, "n": len(common)}
-            paired = f"{m:+8.3f} +- {se:.3f} (n={len(common)})"
+            if base:
+                b = methods[args.baseline]
+                common = [q for q in pq if q in base]
+                ma, sa = mean_se([adjusted(r, q) - adjusted(b, q) for q in common])
+                ms, ss = mean_se([1000 * (pq[q] - base[q]) for q in common])
+                row["paired_vs_baseline"] = {"adjusted": [ma, sa], "selfreflect": [ms, ss], "n": len(common)}
+                paired = f"{ma:+7.3f} +- {sa:.3f} | {ms:+7.3f} +- {ss:.3f} (n={len(common)})"
+        row["per_dataset_adjusted"] = per_ds
         report[name] = row
-        sr = row["selfreflect_score"]
-        ln = row["summary_length_chars"]
-        print(f"{name:30s} {r['status']:7s} {sr if sr is not None else float('nan'):11.3f} "
-              f"{ln if ln is not None else float('nan'):7.1f} "
-              + " ".join(f"{per_ds.get(d, float('nan')):10.3f}" for d in names) + f"   {paired}"
-              + (f"   [{row['detail'][:70]}]" if r["status"] != "ok" else ""))
+        f = lambda v: f"{v:9.3f}" if isinstance(v, (int, float)) else f"{'-':>9s}"
+        print(f"{name:24s} {r['status']:7s} {f(row['length_adjusted_selfreflect'])} {f(row['selfreflect_score'])} "
+              f"{row['summary_length_chars'] if row['summary_length_chars'] is not None else float('nan'):7.1f} "
+              + " ".join(f"{per_ds.get(d, float('nan')):9.3f}" for d in names) + f"   {paired}"
+              + (f"   [{(row['detail'] or '')[:60]}]" if r["status"] != "ok" else ""))
     if args.json_out:
         Path(args.json_out).write_text(json.dumps(report, indent=1))
 

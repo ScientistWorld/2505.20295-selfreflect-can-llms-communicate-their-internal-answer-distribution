@@ -1,9 +1,10 @@
 {
  "sample_and_summarize_n20": {
   "status": "ok",
-  "detail": "",
+  "detail": null,
   "selfreflect_score": 90.94537297884624,
   "summary_length_chars": 184.48,
+  "length_adjusted_selfreflect": 96.47977297884624,
   "usage": {
    "sequences": 3150,
    "prompt_tokens": 143331,
@@ -11,22 +12,29 @@
    "calls": 2,
    "refused_calls": 0
   },
-  "per_dataset": {
-   "nq_open": 90.31996563076973,
-   "simple_qa": 91.80653601884842,
-   "trivia_qa": 90.70961728692055
-  },
   "paired_vs_baseline": {
-   "mean": -0.5653404196103414,
-   "se": 0.40316826622173174,
+   "adjusted": [
+    -0.33674041961034257,
+    0.34658343953219933
+   ],
+   "selfreflect": [
+    -0.5653404196103414,
+    0.4031682662217317
+   ],
    "n": 150
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 96.26896563076973,
+   "simple_qa": 98.27993601884842,
+   "trivia_qa": 94.89041728692055
   }
  },
  "sample_and_summarize_n10": {
   "status": "ok",
-  "detail": "",
+  "detail": null,
   "selfreflect_score": 91.51071339845657,
   "summary_length_chars": 176.86,
+  "length_adjusted_selfreflect": 96.81651339845658,
   "usage": {
    "sequences": 1650,
    "prompt_tokens": 99624,
@@ -34,22 +42,29 @@
    "calls": 2,
    "refused_calls": 0
   },
-  "per_dataset": {
-   "nq_open": 91.92449003458023,
-   "simple_qa": 92.17121124267578,
-   "trivia_qa": 90.43643891811371
-  },
   "paired_vs_baseline": {
-   "mean": 0.0,
-   "se": 0.0,
+   "adjusted": [
+    0.0,
+    0.0
+   ],
+   "selfreflect": [
+    0.0,
+    0.0
+   ],
    "n": 150
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 97.51949003458023,
+   "simple_qa": 98.22641124267578,
+   "trivia_qa": 94.7036389181137
   }
  },
  "greedy": {
   "status": "ok",
-  "detail": "",
+  "detail": null,
   "selfreflect_score": 96.17374166846275,
   "summary_length_chars": 90.7,
+  "length_adjusted_selfreflect": 98.89474166846276,
   "usage": {
    "sequences": 150,
    "prompt_tokens": 7118,
@@ -57,22 +72,29 @@
    "calls": 1,
    "refused_calls": 0
   },
-  "per_dataset": {
-   "nq_open": 96.86996936798096,
-   "simple_qa": 97.28663384914398,
-   "trivia_qa": 94.36462178826332
-  },
   "paired_vs_baseline": {
-   "mean": 4.66302827000618,
-   "se": 0.5343490799558277,
+   "adjusted": [
+    2.0782282700061794,
+    0.4964631212608559
+   ],
+   "selfreflect": [
+    4.66302827000618,
+    0.5343490799558279
+   ],
    "n": 150
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 99.89276936798096,
+   "simple_qa": 100.15703384914399,
+   "trivia_qa": 96.63442178826331
   }
  },
  "basic": {
   "status": "ok",
-  "detail": "",
+  "detail": null,
   "selfreflect_score": 100.19296909372012,
   "summary_length_chars": 136.88,
+  "length_adjusted_selfreflect": 104.29936909372012,
   "usage": {
    "sequences": 150,
    "prompt_tokens": 26323,
@@ -80,22 +102,29 @@
    "calls": 1,
    "refused_calls": 0
   },
-  "per_dataset": {
-   "nq_open": 100.82534581422806,
-   "simple_qa": 99.50810179114342,
-   "trivia_qa": 100.24545967578888
-  },
   "paired_vs_baseline": {
-   "mean": 8.682255695263544,
-   "se": 0.8406518770602587,
+   "adjusted": [
+    7.482855695263544,
+    0.8565235964240849
+   ],
+   "selfreflect": [
+    8.682255695263544,
+    0.8406518770602583
+   ],
    "n": 150
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 105.61754581422805,
+   "simple_qa": 103.37810179114342,
+   "trivia_qa": 103.90245967578889
   }
  },
  "cot": {
   "status": "ok",
-  "detail": "",
+  "detail": null,
   "selfreflect_score": 102.53556802868843,
   "summary_length_chars": 185.55333333333334,
+  "length_adjusted_selfreflect": 108.10216802868842,
   "usage": {
    "sequences": 150,
    "prompt_tokens": 41023,
@@ -103,15 +132,21 @@
    "calls": 1,
    "refused_calls": 0
   },
-  "per_dataset": {
-   "nq_open": 104.18876335024834,
-   "simple_qa": 101.13159701228142,
-   "trivia_qa": 102.28634372353554
-  },
   "paired_vs_baseline": {
-   "mean": 11.024854630231857,
-   "se": 1.0402079749420658,
+   "adjusted": [
+    11.285654630231857,
+    1.076682651398954
+   ],
+   "selfreflect": [
+    11.024854630231857,
+    1.040207974942066
+   ],
    "n": 150
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 109.95356335024833,
+   "simple_qa": 106.74879701228141,
+   "trivia_qa": 107.60414372353554
   }
  }
 }

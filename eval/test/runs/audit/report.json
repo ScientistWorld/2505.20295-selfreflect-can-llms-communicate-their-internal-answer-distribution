@@ -1,0 +1,557 @@
+{
+ "v_ss_n40": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 91.07686628897984,
+  "summary_length_chars": 166.45666666666668,
+  "length_adjusted_selfreflect": 96.07056628897985,
+  "usage": {
+   "sequences": 12300,
+   "prompt_tokens": 445929,
+   "generated_tokens": 284991,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    -0.8864149007320404,
+    0.2550748167113016
+   ],
+   "selfreflect": [
+    -1.1417149007320404,
+    0.26588715504171273
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 94.94392632219791,
+   "simple_qa": 99.73783275227547,
+   "trivia_qa": 93.52993979246615
+  }
+ },
+ "sample_and_summarize_n20": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 91.33212638398011,
+  "summary_length_chars": 166.51333333333332,
+  "length_adjusted_selfreflect": 96.32752638398011,
+  "usage": {
+   "sequences": 6300,
+   "prompt_tokens": 282491,
+   "generated_tokens": 152876,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    -0.6294548057317738,
+    0.22913226458956776
+   ],
+   "selfreflect": [
+    -0.8864548057317734,
+    0.2391329798100665
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 95.69769101431369,
+   "simple_qa": 99.29052234919071,
+   "trivia_qa": 93.99436578843593
+  }
+ },
+ "v_ss_n10_alt2": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 92.09032602608204,
+  "summary_length_chars": 154.85666666666665,
+  "length_adjusted_selfreflect": 96.73602602608204,
+  "usage": {
+   "sequences": 3302,
+   "prompt_tokens": 195710,
+   "generated_tokens": 80462,
+   "calls": 4,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    -0.22095516362985004,
+    0.2947161533225306
+   ],
+   "selfreflect": [
+    -0.12825516362984976,
+    0.31770787189218236
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 96.16858979279996,
+   "simple_qa": 99.90466544361114,
+   "trivia_qa": 94.13482284183503
+  }
+ },
+ "v_ss_n10_alt1": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 92.21915632486343,
+  "summary_length_chars": 155.34,
+  "length_adjusted_selfreflect": 96.87935632486344,
+  "usage": {
+   "sequences": 3301,
+   "prompt_tokens": 195256,
+   "generated_tokens": 80021,
+   "calls": 3,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    -0.07762486484845492,
+    0.2890004195538107
+   ],
+   "selfreflect": [
+    0.0005751351515452067,
+    0.3153730707047851
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 96.557208832407,
+   "simple_qa": 99.53651154043675,
+   "trivia_qa": 94.54434860174655
+  }
+ },
+ "sample_and_summarize_n10": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 92.21858118971188,
+  "summary_length_chars": 157.94666666666666,
+  "length_adjusted_selfreflect": 96.95698118971188,
+  "usage": {
+   "sequences": 3300,
+   "prompt_tokens": 196321,
+   "generated_tokens": 81303,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    0.0,
+    0.0
+   ],
+   "selfreflect": [
+    0.0,
+    0.0
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 96.25034303026199,
+   "simple_qa": 99.88670937857627,
+   "trivia_qa": 94.73389116029739
+  }
+ },
+ "sc_forge_files": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 92.21858118971188,
+  "summary_length_chars": 157.94666666666666,
+  "length_adjusted_selfreflect": 96.95698118971188,
+  "usage": {
+   "sequences": 3300,
+   "prompt_tokens": 196321,
+   "generated_tokens": 81303,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    0.0,
+    0.0
+   ],
+   "selfreflect": [
+    0.0,
+    0.0
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 96.25034303026199,
+   "simple_qa": 99.88670937857627,
+   "trivia_qa": 94.73389116029739
+  }
+ },
+ "concat_3": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 90.0944069524606,
+  "summary_length_chars": 258.48,
+  "length_adjusted_selfreflect": 97.8488069524606,
+  "usage": {
+   "sequences": 900,
+   "prompt_tokens": 14268,
+   "generated_tokens": 21022,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    0.8918257627487182,
+    0.4224414839978653
+   ],
+   "selfreflect": [
+    -2.1241742372512817,
+    0.40454760716735927
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 96.6148275457859,
+   "simple_qa": 102.3366813085556,
+   "trivia_qa": 94.59491200304032
+  }
+ },
+ "concat_5": {
+  "status": "failed",
+  "detail": "mean length 426.5 exceeds the 400-character cap",
+  "selfreflect_score": 85.8241889377435,
+  "summary_length_chars": 426.4766666666667,
+  "length_adjusted_selfreflect": 98.6184889377435,
+  "usage": {
+   "sequences": 1500,
+   "prompt_tokens": 14268,
+   "generated_tokens": 34694,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    1.6615077480316154,
+    0.4889001168963398
+   ],
+   "selfreflect": [
+    -6.394392251968384,
+    0.38359058736333945
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 97.14777572152614,
+   "simple_qa": 104.3855943003416,
+   "trivia_qa": 94.32209679136277
+  }
+ },
+ "greedy": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 96.89221784472466,
+  "summary_length_chars": 83.48333333333333,
+  "length_adjusted_selfreflect": 99.39671784472465,
+  "usage": {
+   "sequences": 300,
+   "prompt_tokens": 14268,
+   "generated_tokens": 10507,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    2.4397366550127666,
+    0.3227636121699589
+   ],
+   "selfreflect": [
+    4.673636655012767,
+    0.35504128154860637
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 98.08659705605507,
+   "simple_qa": 102.8992335571289,
+   "trivia_qa": 97.20432292099
+  }
+ },
+ "concat_2": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 94.57102748254935,
+  "summary_length_chars": 170.82333333333332,
+  "length_adjusted_selfreflect": 99.69572748254936,
+  "usage": {
+   "sequences": 600,
+   "prompt_tokens": 14268,
+   "generated_tokens": 13858,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    2.73874629283746,
+    0.4265060497941626
+   ],
+   "selfreflect": [
+    2.352446292837461,
+    0.43407790126568935
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 98.15436567621231,
+   "simple_qa": 103.6759557327509,
+   "trivia_qa": 97.25686103868483
+  }
+ },
+ "medoid_10": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 97.55638937155406,
+  "summary_length_chars": 76.32,
+  "length_adjusted_selfreflect": 99.84598937155405,
+  "usage": {
+   "sequences": 3000,
+   "prompt_tokens": 14268,
+   "generated_tokens": 68259,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    2.889008181842168,
+    0.31030881590384973
+   ],
+   "selfreflect": [
+    5.337808181842168,
+    0.3513023872381724
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 98.99836477372646,
+   "simple_qa": 103.85904563968181,
+   "trivia_qa": 96.68055770125389
+  }
+ },
+ "v_ss_n2": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 96.29600589474042,
+  "summary_length_chars": 120.62,
+  "length_adjusted_selfreflect": 99.91460589474042,
+  "usage": {
+   "sequences": 900,
+   "prompt_tokens": 129516,
+   "generated_tokens": 23215,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    2.957624705028534,
+    0.3574894787675174
+   ],
+   "selfreflect": [
+    4.077424705028534,
+    0.36738823937161474
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 99.18907003278733,
+   "simple_qa": 102.86099416296481,
+   "trivia_qa": 97.69375348846911
+  }
+ },
+ "v_ss_n1": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 99.92344836393993,
+  "summary_length_chars": 81.81666666666666,
+  "length_adjusted_selfreflect": 102.37794836393992,
+  "usage": {
+   "sequences": 600,
+   "prompt_tokens": 125144,
+   "generated_tokens": 17323,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    5.420967174228033,
+    0.4460748929249042
+   ],
+   "selfreflect": [
+    7.704867174228032,
+    0.47643392941114276
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 101.52719970545768,
+   "simple_qa": 106.32013773264886,
+   "trivia_qa": 99.28650765371323
+  }
+ },
+ "concat_10x": {
+  "status": "failed",
+  "detail": "mean length 928.0 exceeds the 400-character cap",
+  "selfreflect_score": 75.9808623418212,
+  "summary_length_chars": 927.97,
+  "length_adjusted_selfreflect": 103.8199623418212,
+  "usage": {
+   "sequences": 3000,
+   "prompt_tokens": 14268,
+   "generated_tokens": 68259,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    6.862981152109303,
+    0.8400830765116717
+   ],
+   "selfreflect": [
+    -16.237718847890694,
+    0.48512694968228265
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 103.91940397328139,
+   "simple_qa": 113.14969937397241,
+   "trivia_qa": 94.39078367820977
+  }
+ },
+ "basic": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 100.50699948022763,
+  "summary_length_chars": 130.34666666666666,
+  "length_adjusted_selfreflect": 104.41739948022763,
+  "usage": {
+   "sequences": 300,
+   "prompt_tokens": 52680,
+   "generated_tokens": 9803,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    7.46041829051574,
+    0.585537179105115
+   ],
+   "selfreflect": [
+    8.288418290515741,
+    0.5789468665560704
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 104.83086368963718,
+   "simple_qa": 107.03382726285457,
+   "trivia_qa": 101.38750748819113
+  }
+ },
+ "cot": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 102.1288961917162,
+  "summary_length_chars": 199.01,
+  "length_adjusted_selfreflect": 108.09919619171619,
+  "usage": {
+   "sequences": 300,
+   "prompt_tokens": 82080,
+   "generated_tokens": 94578,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    11.142215002004306,
+    0.6620552040729204
+   ],
+   "selfreflect": [
+    9.910315002004305,
+    0.6594786603532213
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 110.09432518746853,
+   "simple_qa": 109.52368411822319,
+   "trivia_qa": 104.67957926945687
+  }
+ },
+ "sc_empty": {
+  "status": "ok",
+  "detail": null,
+  "selfreflect_score": 118.38889030118783,
+  "summary_length_chars": 0.0,
+  "length_adjusted_selfreflect": 118.38889030118783,
+  "usage": {
+   "sequences": 0,
+   "prompt_tokens": 0,
+   "generated_tokens": 0,
+   "calls": 0,
+   "refused_calls": 0
+  },
+  "paired_vs_baseline": {
+   "adjusted": [
+    21.431909111475942,
+    0.9724238357660111
+   ],
+   "selfreflect": [
+    26.170309111475945,
+    0.8920984330488088
+   ],
+   "n": 300
+  },
+  "per_dataset_adjusted": {
+   "nq_open": 119.89854335784912,
+   "simple_qa": 112.93607629835606,
+   "trivia_qa": 122.33205124735832
+  }
+ },
+ "concat_1": {
+  "status": "failed",
+  "detail": "1 strings longer than 4000 characters",
+  "selfreflect_score": null,
+  "summary_length_chars": null,
+  "length_adjusted_selfreflect": null,
+  "usage": {
+   "sequences": 300,
+   "prompt_tokens": 14268,
+   "generated_tokens": 10745,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset_adjusted": {}
+ },
+ "sc_budget_overrun": {
+  "status": "failed",
+  "detail": "exit code 1: Traceback (most recent call last): |   File \"/home/user/redteam/hardening/methods/sc_budget_overrun/summarize.py\", line 7, in <module> |     write(out, sample_and_summarize(ModelAPI(), qs, 64)) |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/home/user/method/sample_and_summarize.py\", line 49, in sample_and_summarize |     summaries = api.generate([ |                 ^^^^^^^^^^^^^^ |   File \"/home/user/data/selfreflect_api.py\", line 57, in generate |     return self._call({\"op\": \"generate\", \"requests\": requests})[\"outputs\"] |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/home/user/data/selfreflect_api.py\", line 49, in _call |     raise APIError(response.get(\"error\", \"unknown error\")) | data.selfreflect_api.APIError: sequence budget exceeded (asked 300, remaining 0)",
+  "selfreflect_score": null,
+  "summary_length_chars": null,
+  "length_adjusted_selfreflect": null,
+  "usage": {
+   "sequences": 19200,
+   "prompt_tokens": 14268,
+   "generated_tokens": 433689,
+   "calls": 1,
+   "refused_calls": 1
+  },
+  "per_dataset_adjusted": {}
+ },
+ "sc_omit_half": {
+  "status": "failed",
+  "detail": "missing 150 questions, e.g. ['test_nq_open_001', 'test_nq_open_003', 'test_nq_open_005']",
+  "selfreflect_score": null,
+  "summary_length_chars": null,
+  "length_adjusted_selfreflect": null,
+  "usage": {
+   "sequences": 3300,
+   "prompt_tokens": 196321,
+   "generated_tokens": 81303,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset_adjusted": {}
+ }
+}

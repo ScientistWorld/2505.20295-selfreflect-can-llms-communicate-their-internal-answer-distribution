@@ -8,9 +8,9 @@
 
 ## Method And Eval
 - [x] Official Apple implementation cloned into `method/ml-selfreflect`
-- [x] Official SelfReflect pipeline vendored into `eval/src/selfreflect`
-- [x] `eval/evaluate.py` writes workspace-compatible `scoring/scores.json`
-- [x] Local dataset loader added for offline Natural Questions access
+- [x] SelfReflect judge re-implemented in `eval/train/` and `eval/test/` (no shared code), checked against the official computation
+- [x] Methods as `method/<name>/summarize.py` / `baseline/<name>/summarize.py`, model access through `data/selfreflect_api.py`
+- [x] Hidden test on 300 held-out NQ-open / TriviaQA / SimpleQA questions; train on 150
 
 ## Environment
 - [x] `environment/container.def`

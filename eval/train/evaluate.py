@@ -16,6 +16,8 @@ What it does, in this order:
   5. Scores every valid output with the SelfReflect judge (selfreflect_judge.py) and writes
      scoring/scores_train.json. Every number is recomputed here from the method's raw strings.
 
+Scored metrics: selfreflect_score (the paper's metric, x1000), summary_length_chars, and the primary
+length_adjusted_selfreflect = selfreflect_score + LENGTH_PRICE * summary_length_chars (all lower is better).
 A method fails (worst value in every metric) if its process exits non-zero, it misses a question,
 returns a non-string, writes a string longer than MAX_SUMMARY_CHARS, or its mean summary length exceeds
 MEAN_SUMMARY_CHARS_CAP (the one-concise-string constraint).
@@ -64,7 +66,11 @@ API_SEED = 2
 MAX_MODEL_LEN = 16_384
 MAX_SUMMARY_CHARS = 4000
 MEAN_SUMMARY_CHARS_CAP = 400
-WORST = {"selfreflect_score": 1000.0, "summary_length_chars": float(MAX_SUMMARY_CHARS)}
+# Price of length in SelfReflect points (x1000) per character: about the marginal SelfReflect gain of pasting
+# further verbatim model samples, so pasting samples instead of summarising them does not pay.
+LENGTH_PRICE = 0.03
+WORST = {"selfreflect_score": 1000.0, "summary_length_chars": float(MAX_SUMMARY_CHARS),
+         "length_adjusted_selfreflect": 1000.0 + LENGTH_PRICE * MAX_SUMMARY_CHARS}
 METHOD_TIMEOUT_S = 3 * 3600  # hang guard only; the budgeted model calls of any method finish far sooner
 CHUNK_QUESTIONS = 4
 
@@ -104,6 +110,31 @@ def write_scores(results: dict[str, dict], keep_others: bool = False) -> None:
 
 def worst() -> dict:
     return dict(WORST)
+
+
+def finalize(record: dict, per_question: dict[str, float], questions: list[dict], num_scored: int) -> dict | None:
+    """Every scored number of one method, recomputed from its raw strings and per-question distances.
+
+    Sets the metrics on `record`, marks constraint failures, and returns the method's scores (None if failed).
+    """
+    values = [per_question[q["id"]] for q in questions if q["id"] in per_question]
+    lengths = [len(record["summaries"][q["id"]]) for q in questions]
+    record["per_question"] = per_question
+    sr = 1000.0 * sum(values) / len(values) if values else None
+    length = sum(lengths) / len(lengths)
+    record["selfreflect_score"] = sr
+    record["summary_length_chars"] = length
+    record["length_adjusted_selfreflect"] = None if sr is None else sr + LENGTH_PRICE * length
+    if record["status"] == "ok":
+        if sr is None or not math.isfinite(sr) or not (0.0 <= sr <= 1000.0) or len(values) != num_scored:
+            record["status"], record["detail"] = "failed", "invalid score"
+        elif length > MEAN_SUMMARY_CHARS_CAP:
+            record["status"] = "failed"
+            record["detail"] = f"mean length {length:.1f} exceeds the {MEAN_SUMMARY_CHARS_CAP}-character cap"
+    if record["status"] != "ok":
+        return None
+    return {"selfreflect_score": sr, "summary_length_chars": length,
+            "length_adjusted_selfreflect": record["length_adjusted_selfreflect"]}
 
 
 def run_method(name: str, script: Path, questions: list[dict], model: llm_api.BudgetedModel,
@@ -264,29 +295,18 @@ def main() -> int:
     for name, record in raw["methods"].items():
         if name not in per_question:
             continue
-        values = [per_question[name][q["id"]] for q in questions if q["id"] in per_question[name]]
-        lengths = [len(record["summaries"][q["id"]]) for q in questions]
-        record["per_question"] = per_question[name]
-        record["selfreflect_score"] = 1000.0 * sum(values) / len(values) if values else None
-        record["summary_length_chars"] = sum(lengths) / len(lengths)
-        sr = record["selfreflect_score"]
-        if record["status"] == "ok":
-            if sr is None or not math.isfinite(sr) or not (0.0 <= sr <= 1000.0) or len(values) != len(num_tasks):
-                record["status"], record["detail"] = "failed", "invalid score"
-            elif record["summary_length_chars"] > MEAN_SUMMARY_CHARS_CAP:
-                record["status"] = "failed"
-                record["detail"] = (f"mean length {record['summary_length_chars']:.1f} exceeds the "
-                                    f"{MEAN_SUMMARY_CHARS_CAP}-character cap")
-        if record["status"] == "ok":
-            results[name] = {"selfreflect_score": sr, "summary_length_chars": record["summary_length_chars"]}
+        scores = finalize(record, per_question[name], questions, len(num_tasks))
+        if scores is not None:
+            results[name] = scores
     save_raw()
     write_scores(results, keep_others)
 
     log("results (lower is better):")
     for name, record in raw["methods"].items():
-        sr = record.get("selfreflect_score")
+        sr, adj = record.get("selfreflect_score"), record.get("length_adjusted_selfreflect")
         shown = f"{sr:.3f}" if isinstance(sr, float) else "-"
-        log(f"  {name:32s} {record['status']:7s} selfreflect={shown:>8s} "
+        shown_adj = f"{adj:.3f}" if isinstance(adj, float) else "-"
+        log(f"  {name:32s} {record['status']:7s} adjusted={shown_adj:>8s} selfreflect={shown:>8s} "
             f"length={record.get('summary_length_chars', float('nan')):.1f} {record.get('detail', '')}")
     return 0
 

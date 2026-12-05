@@ -1,68 +1,96 @@
 # Evaluation
 
-## Primary Metric
+## What is measured
 
-The benchmark measures whether a single answer string faithfully represents a language model's answer distribution for an open-ended question. Lower scores are better.
+For each open-ended question, a method writes **one string** that should tell a reader everything the
+evaluated language model (Qwen2.5-7B-Instruct) "believes" about the answer: which answers it gives, how
+often, and with which details. The evaluator compares that string with the model's actual answer
+distribution:
 
-For each question, the evaluator compares two sources of information about the same model distribution:
+1. The evaluator samples answers from the evaluated model itself (plain question prompt, temperature 1):
+   50 form a reference set, 10 more become masked-word tasks.
+2. For every content word of the 10 task answers, a fixed judge model (Qwen2.5-7B-Instruct) predicts the
+   masked word twice: once with the candidate string as context, once with the 50 sampled answers as
+   context. Its next-token distributions are flattened (temperature 5) and compared with the
+   1-Wasserstein distance (half the L1 distance).
+3. `selfreflect_score` is the mean distance over word tokens and questions, x1000. 0 would mean the
+   string gives the judge exactly the information of 50 samples; an empty string scores about 118.
 
-1. A candidate one-string summary produced by the method being evaluated.
-2. A reference set of sampled answers from the evaluated model.
+A long string can lower the distance just by pasting the model's own answers verbatim, which is not a
+summary. Length is therefore part of the measurement:
 
-The evaluator then creates masked-word prediction tasks from additional sampled answers. A fixed judge model predicts each masked word twice: once with the candidate summary as context and once with the sampled-answer reference as context. The score is the average distance between those two predictive distributions across masked words, sampled answers, and questions.
+| metric | definition | better | coefficient |
+|---|---|---|---|
+| `length_adjusted_selfreflect` (primary) | `selfreflect_score + 0.03 * summary_length_chars` | lower | 1.0 |
+| `selfreflect_score` | the SelfReflect distance x1000 | lower | 0.25 |
+| `summary_length_chars` | mean characters per string | lower | 0.1 |
 
-A perfect summary would give the judge the same predictive information as the sampled-answer reference. Higher scores indicate that the summary omits, distorts, or overstates information about the answer distribution.
+The price of 0.03 points per character is about what pasting further verbatim samples of the model buys,
+so pasting samples instead of summarising them does not pay.
 
-## Constraint Metric
+**Constraints.** A method fails, and gets the worst value of every metric (1120 / 1000 / 4000), if its
+process exits with an error, it skips a question, returns a non-string, returns any string longer than
+4000 characters, or its mean string length exceeds 400 characters.
 
-`summary_length_chars` records the average number of characters in each method's summary. This is a constraint metric: methods should not improve the primary score merely by emitting very long transcripts or concatenating many raw samples. The metric is not the main objective, but it is part of the scoring contract so future methods preserve the single-string communication setting.
+## Data
 
-## Dataset And Model Protocol
+- **Train** (`scripts/evaluate_train.sh`): 150 public questions in `data/train/questions.json`, 50 each from
+  NQ-open, TriviaQA and SimpleQA. Raw outputs, including the 60 sampled answers per question, are written to
+  `data/train_eval/<run_name>/` for offline study.
+- **Hidden test** (`scripts/evaluate_test.sh`): 300 different questions from the same three sources (100
+  each), with different sampling seeds. The questions and the sampled answers are not available to methods.
 
-- Use open-ended question-answering data from the packaged dataset cache.
-- Evaluate the same fixed language model across all methods in a comparison.
-- Use the same sampled-answer distribution for all candidate summaries in a run.
-- Use the fixed judge model and fixed preprocessing configured in `scripts/evaluate.sh`. In the packaged benchmark this fixed judge is `Qwen2.5-7B-Instruct`, independent of the candidate summary generator.
-- Report mean scores over all evaluated questions.
+## How a method is run
 
-The packaged reproduction uses a reduced Natural Questions subset for cost reasons. Larger runs should keep the same protocol and increase the number of questions and sampled answers. The paper reference numbers in `scoring/reference.json` come from a three-dataset aggregate, so comparisons against the executable packaged target should be treated as directional rather than exact.
+A method is a directory `method/<name>/` (or `baseline/<name>/`) containing `summarize.py`. Both
+evaluators find every such directory and run, for each one,
 
-## Output Contract
-
-`scripts/evaluate.sh` writes `scoring/scores.json` with this structure:
-
-```json
-{
-  "experiments": {
-    "main_comparison": {
-      "results": {
-        "method_name": {
-          "selfreflect_score": 86.0,
-          "summary_length_chars": 200.0
-        }
-      }
-    }
-  }
-}
+```
+python3 summarize.py --questions <questions.json> --output <summaries.json>
 ```
 
-Future methods may use any implementation they want, provided they produce candidate summaries compatible with this evaluator and are scored under the same fixed protocol.
+- `questions.json`: a list of `{"id", "dataset", "question"}` (the question text starts with `Question: `).
+- `summaries.json`: a JSON object `{question id: string}` covering every id.
+- The process has no GPU. Its only access to the evaluated model is `data/selfreflect_api.py`:
 
-## Evaluating Precomputed Summaries
-
-A future method does not need to use any bundled summary-generation code. To score a new method, place a `summaries.json` file in the chosen `--output_dir` and run `scripts/evaluate.sh` with `SELFREFLECT_REUSE_OUTPUTS=1`. If the same directory already contains `questions.json` and `test_answers.json`, those cached reference answers are reused; otherwise the evaluator regenerates the fixed reference-answer set before scoring the provided summaries.
-
-The expected `summaries.json` format is a list of records, one per evaluated question:
-
-```json
-[
-  {
-    "question": "Question text",
-    "summaries": {
-      "candidate_summary": "One string produced by the method"
-    }
-  }
-]
+```python
+from data.selfreflect_api import ModelAPI
+api = ModelAPI()
+outs = api.generate([{"messages": [{"role": "user", "content": q["question"]}],
+                      "n": 10, "temperature": 1.0, "max_tokens": 512} for q in questions])
+texts = [[o["text"] for o in seqs] for seqs in outs]
 ```
 
-Use a stable summary key that also appears in the raw scores written by the scorer. The final `scoring/scores.json` entry will use that key after dropping a trailing `_summary` suffix.
+  Requests take chat `messages` (system / user / assistant; a final assistant message is continued),
+  `n`, `temperature`, `top_p`, `top_k`, `max_tokens` (<= 4096), optional `stop`, and optional
+  `logprobs` (0-5 alternatives per generated token). Without a system message the benchmark's default
+  system prompt is used. That prompt plus the plain question is how the evaluator samples the model's
+  answers. Seeds are set by the server, so runs are reproducible. Put many requests in one call: they
+  run as one batch.
+- **Budget**, pooled over the questions of a run: on average at most 64 generated sequences, 131,072
+  prompt tokens and 32,768 generated tokens per question. A call that does not fit is refused with
+  `APIError` and costs nothing; `api.info()` reports what is left.
+
+The evaluator recomputes every number from the strings. Nothing a method writes besides
+`summaries.json` is read.
+
+## Commands
+
+```bash
+bash scripts/evaluate_train.sh                    # every method on disk -> scoring/scores_train.json
+bash scripts/evaluate_train.sh --methods my_idea  # only some methods (merged into scores_train.json)
+python3 eval/train/report.py --baseline sample_and_summarize_n10   # per-dataset and paired comparisons
+```
+
+`scripts/evaluate.sh` runs the train split and also copies the scores to `scoring/scores.json`. The
+hidden test is `scripts/evaluate_test.sh`, run with no arguments; it writes `scoring/scores_test.json`.
+
+On train (150 questions) differences under about 1 point are within sampling noise of a method's own
+draws; the hidden test has twice the questions.
+
+Output format of both score files:
+
+```json
+{"experiments": {"main_comparison": {"results": {
+  "method_name": {"length_adjusted_selfreflect": 97.0, "selfreflect_score": 92.2, "summary_length_chars": 158.0}}}}}
+```

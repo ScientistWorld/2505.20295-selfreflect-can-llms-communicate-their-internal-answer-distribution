@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$")
-WORST = {"selfreflect_score": 1000.0, "summary_length_chars": 4000.0}
+WORST = {"selfreflect_score": 1000.0, "summary_length_chars": 4000.0, "length_adjusted_selfreflect": 1120.0}
 SCORES_FILE = ROOT / "scoring" / "scores_test.json"
 
 results = {}

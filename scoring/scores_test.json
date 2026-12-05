@@ -4,23 +4,28 @@
       "results": {
         "basic": {
           "selfreflect_score": 100.50508162627618,
-          "summary_length_chars": 130.34666666666666
+          "summary_length_chars": 130.34666666666666,
+          "length_adjusted_selfreflect": 104.41548162627618
         },
         "cot": {
           "selfreflect_score": 102.13620106379192,
-          "summary_length_chars": 199.01
+          "summary_length_chars": 199.01,
+          "length_adjusted_selfreflect": 108.10650106379191
         },
         "greedy": {
           "selfreflect_score": 96.88862159848213,
-          "summary_length_chars": 83.48333333333333
+          "summary_length_chars": 83.48333333333333,
+          "length_adjusted_selfreflect": 99.39312159848213
         },
         "sample_and_summarize_n10": {
           "selfreflect_score": 92.23038949072361,
-          "summary_length_chars": 157.94666666666666
+          "summary_length_chars": 157.94666666666666,
+          "length_adjusted_selfreflect": 96.96878949072361
         },
         "sample_and_summarize_n20": {
           "selfreflect_score": 91.33157926301162,
-          "summary_length_chars": 166.51333333333332
+          "summary_length_chars": 166.51333333333332,
+          "length_adjusted_selfreflect": 96.32697926301162
         }
       }
     }

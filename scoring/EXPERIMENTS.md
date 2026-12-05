@@ -1,17 +1,24 @@
 # Experiment Overview
 
-## main_comparison
+## main_comparison (weight 1.0)
 
-This is the executable gym target for the paper's main Section 5 claim.
+Can one string per question communicate a language model's own answer distribution: which answers the
+model gives, how often, and with which details? Every method answers the same open-ended questions
+(NQ-open, TriviaQA, SimpleQA) for the same fixed model (Qwen2.5-7B-Instruct), and a fixed judge model
+measures how much of the information in 50 fresh samples of that model the string conveys (SelfReflect
+distance, lower is better).
 
-It compares candidate systems that produce a single text answer for each open-ended question while preserving information about the answer distribution of one fixed language model. All candidates are evaluated on the same question subset, the same cached reference answers, the same judge model, and the same preprocessing.
+The experiment establishes two things at once:
 
-The primary metric rewards closer predictive agreement with the reference answer distribution. The length metric is a constraint so that simply emitting much longer text is not treated as a free improvement. Lower values are better for both reported metrics.
+1. **Faithfulness**: whether a method's string is predictively equivalent to the model's real answer
+   distribution, compared with simply giving the model's single most likely answer.
+2. **Conciseness**: whether that faithfulness comes from summarising rather than from pasting long
+   transcripts. Length is priced into the primary metric, and strings averaging more than 400 characters
+   fail.
 
-## selfreflect_metric_validation
+Methods run inside the evaluator on questions they have not seen, with a fixed budget of calls to the
+evaluated model; the hidden test uses 300 questions that are disjoint from the 150 train questions and
+fresh samples of the model's answers.
 
-This is the executable reduced proxy for the paper's Section 4.1 discrimination study.
-
-It reuses the same fixed Natural Questions answer distributions from the cached benchmark artifacts and compares three one-string summaries per question: one higher-quality candidate, one mildly degraded but still on-topic candidate, and one clearly wrong candidate. The reduced proxy instantiates these roles through deterministic perturbations of cached summaries so the comparison is reproducible and inexpensive to rerun.
-
-The reported metrics are pairwise win rates: how often the better summary receives a lower SelfReflect score than the bad summary, and how often it receives a lower score than the truncated almost-good summary. Higher values are better.
+Metrics: `length_adjusted_selfreflect` (primary), `selfreflect_score`, `summary_length_chars`; all lower
+is better. A failed run gets the worst value of each (1120, 1000, 4000).

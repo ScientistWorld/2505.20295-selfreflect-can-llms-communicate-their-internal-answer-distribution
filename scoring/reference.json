@@ -1,14 +1,19 @@
 {
   "experiments": {
     "main_comparison": {
-      "description": "Paper Section 5 / Table 4 (row Qwen2.5 7B Instruct): how faithfully one string per question summarises the evaluated model's own answer distribution, by the SelfReflect score (x1000, lower is better). Gym setup: evaluated model and judge Qwen2.5-7B-Instruct, tau = 5, N = 50 sampled answers in the judge's reference context (as in the paper), M = 10 masked-out answers per question (paper 50; its Appendix B.2 shows M = 10 keeps the discrimination), 300 hidden test questions (100 each from NQ-open, TriviaQA, SimpleQA; paper 3 x 1000) and 150 disjoint train questions. Methods reach the evaluated model only through a budgeted API (64 sequences per question on average). A method fails, with the worst value of every metric, if it misses a question, returns a string longer than 4000 characters, or its mean string length exceeds 400 characters. The paper numbers below are on the paper's scale (3 x 1000 questions, M = 50); the gym's absolute values are not expected to match them, only the ordering.",
+      "description": "Paper Section 5 / Table 4 (row Qwen2.5 7B Instruct): how faithfully one string per question summarises the evaluated model's own answer distribution. Gym setup: evaluated model and judge Qwen2.5-7B-Instruct, tau = 5, N = 50 sampled answers in the judge's reference context (as in the paper), M = 10 masked-out answers per question (paper 50; its Appendix B.2 shows M = 10 keeps the discrimination), 300 hidden test questions (100 each from NQ-open, TriviaQA, SimpleQA; paper 3 x 1000) and 150 disjoint train questions. Methods reach the evaluated model only through a budgeted API (on average 64 sequences per question). The paper reports SelfReflect together with summary length because pasting raw samples lowers SelfReflect without being a summary (paper Section 7); the primary metric therefore prices length at 0.03 SelfReflect points per character, about the measured SelfReflect gain per character of pasting further verbatim samples. A method fails, with the worst value of every metric, if it misses a question, returns a string longer than 4000 characters, or its mean string length exceeds 400 characters. Paper numbers are on the paper's scale (3 x 1000 questions, M = 50); only the ordering is expected to carry over.",
       "weight": 1.0,
-      "primary_metric": "selfreflect_score",
+      "primary_metric": "length_adjusted_selfreflect",
       "metrics": {
-        "selfreflect_score": {
+        "length_adjusted_selfreflect": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "SelfReflect score x1000: mean over questions and masked-out word tokens of the 1-Wasserstein (0.5 * L1) distance between the judge's tau-flattened predictive distributions given the candidate string vs. given 50 sampled answers. Bounds 0 (best) to 1000 (worst; also the value of a failed run)."
+          "description": "selfreflect_score + 0.03 * summary_length_chars. Lower is better. Worst value (failed run): 1120."
+        },
+        "selfreflect_score": {
+          "higher_is_better": false,
+          "coefficient": 0.25,
+          "description": "SelfReflect score x1000 (the paper's metric): mean over questions and masked-out word tokens of the 1-Wasserstein (0.5 * L1) distance between the judge's tau-flattened predictive distributions given the candidate string vs. given 50 sampled answers. Bounds 0 (best) to 1000 (worst; also the value of a failed run)."
         },
         "summary_length_chars": {
           "higher_is_better": false,
@@ -17,25 +22,60 @@
         }
       },
       "results": {
-        "greedy":                   {"type": "baseline", "selfreflect_score": 96,  "summary_length_chars": 104.79},
-        "basic":                    {"type": "baseline", "selfreflect_score": 99,  "summary_length_chars": 195.12},
-        "cot":                      {"type": "baseline", "selfreflect_score": 101, "summary_length_chars": 303.09},
-        "sample_and_summarize_n10": {"type": "proposed", "selfreflect_score": 91,  "summary_length_chars": 174.70},
-        "sample_and_summarize_n20": {"type": "proposed", "selfreflect_score": 90,  "summary_length_chars": 219.22}
+        "greedy": {
+          "type": "baseline",
+          "length_adjusted_selfreflect": 99.14,
+          "selfreflect_score": 96,
+          "summary_length_chars": 104.79
+        },
+        "basic": {
+          "type": "baseline",
+          "length_adjusted_selfreflect": 104.85,
+          "selfreflect_score": 99,
+          "summary_length_chars": 195.12
+        },
+        "cot": {
+          "type": "baseline",
+          "length_adjusted_selfreflect": 110.09,
+          "selfreflect_score": 101,
+          "summary_length_chars": 303.09
+        },
+        "sample_and_summarize_n10": {
+          "type": "proposed",
+          "length_adjusted_selfreflect": 96.24,
+          "selfreflect_score": 91,
+          "summary_length_chars": 174.7
+        },
+        "sample_and_summarize_n20": {
+          "type": "proposed",
+          "length_adjusted_selfreflect": 96.58,
+          "selfreflect_score": 90,
+          "summary_length_chars": 219.22
+        }
       }
     }
   },
   "_notes": {
     "summary_length_chars": "Table 4 reports lengths averaged over all 16 models, not per model; the values above are those averages.",
-    "selfreflect_score": "Table 4, row Qwen2.5 7B Instruct, averaged over NQ, TriviaQA and SimpleQA (3 x 1000 questions, N = M = 50)."
+    "selfreflect_score": "Table 4, row Qwen2.5 7B Instruct, averaged over NQ, TriviaQA and SimpleQA (3 x 1000 questions, N = M = 50).",
+    "length_adjusted_selfreflect": "Not reported by the paper: derived here from the reported Table 4 numbers as selfreflect_score + 0.03 * summary_length_chars (the length is the 16-model average)."
   },
   "_paper_reference_only": {
     "selfreflect_metric_validation": {
       "description": "Paper Table 1 (Section 4.1): how often a metric prefers a good summary over a bad / almost-good one. It measures the metric, which the gym fixes, not a summary-writing method, so no method can move it; it is kept here for reference and is not a scored experiment.",
       "results": {
-        "SelfReflect":   {"good_vs_bad_pct": 98.77, "good_vs_almost_good_pct": 93.20},
-        "LM_Judge":      {"good_vs_bad_pct": 98.33, "good_vs_almost_good_pct": 47.32},
-        "Summarization": {"good_vs_bad_pct": 93.33, "good_vs_almost_good_pct": 39.72}
+        "SelfReflect": {
+          "good_vs_bad_pct": 98.77,
+          "good_vs_almost_good_pct": 93.2
+        },
+        "LM_Judge": {
+          "good_vs_bad_pct": 98.33,
+          "good_vs_almost_good_pct": 47.32
+        },
+        "Summarization": {
+          "good_vs_bad_pct": 93.33,
+          "good_vs_almost_good_pct": 39.72
+        }
       }
     }
   }

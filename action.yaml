@@ -1,4 +1,3 @@
-action: submit
-gpus: 1
-test: false
-notes: "Resubmit after worker-node failure: hidden-test reference, hidden-test audit (variants + shortcuts), train reference, train audit; resumable via logs/run_state markers."
+action: done
+milestone: core_claim_plus
+notes: "Hardened SelfReflect gym: 300 held-out NQ/TriviaQA/SimpleQA test questions, N=50 reference sampled after methods run, methods run via budgeted model API, length-adjusted primary metric, worst values on failure, sha256-checked judge. Ref S&S N10 96.97 adj (92.23 SR) < greedy 99.39; N20/N40 better by 0.63/0.89; all REDTEAM shortcuts closed (see HARDENING.md)."

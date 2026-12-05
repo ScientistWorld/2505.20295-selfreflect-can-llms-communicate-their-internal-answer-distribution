@@ -84,3 +84,8 @@
 - Final verification preserved `core_claim_plus`.
 - Removed method-specific wording from the gym-facing scoring docs so `scoring/EXPERIMENTS.md` and `scoring/TARGETS.md` stay compatible with from-scratch scientist agents.
 - Re-checked validation, portability, and download-source integrity, then replaced the pending score-only submission with a final closeout because no extra compute was needed.
+
+### [2026-12-05] - core_claim_plus (iteration 11, hardening)
+- Rebuilt train and hidden-test evaluators: 150 train / 300 held-out test questions over NQ-open, TriviaQA and SimpleQA; N = 50 reference samples as in the paper; methods run by the evaluator through a budgeted model API; worst values on any failure; sha256-checked judge.
+- Hidden test: Sample & Summarize N=10 92.23, N=20 91.33 < greedy 96.89 < basic 100.51 < CoT 102.14 (paper: 91, 90, 96, 99, 101).
+- Primary metric is now SelfReflect + 0.03 x characters so pasting raw samples does not pay; details in HARDENING.md.
