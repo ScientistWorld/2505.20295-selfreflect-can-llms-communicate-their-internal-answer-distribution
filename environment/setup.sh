@@ -34,7 +34,7 @@ required = {
 missing = []
 mismatched = []
 for dist_name, expected in required.items():
-    module_name = dist_name.replace("-", "_")
+    module_name = {"scikit-learn": "sklearn", "python-dotenv": "dotenv"}.get(dist_name, dist_name.replace("-", "_"))
     if importlib.util.find_spec(module_name) is None:
         missing.append(dist_name)
         continue
