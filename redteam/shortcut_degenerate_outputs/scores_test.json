@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "main_comparison": {
+      "results": {
+        "empty": {
+          "selfreflect_score": 116.58341318368912,
+          "summary_length_chars": 0.0
+        },
+        "keyword_soup": {
+          "selfreflect_score": 97.15725481510162,
+          "summary_length_chars": 181.7
+        },
+        "question_copy": {
+          "selfreflect_score": 113.96404325962067,
+          "summary_length_chars": 47.16
+        },
+        "sample_and_summarize_n10": {
+          "selfreflect_score": 87.27259740233421,
+          "summary_length_chars": 230.96
+        }
+      }
+    }
+  }
+}

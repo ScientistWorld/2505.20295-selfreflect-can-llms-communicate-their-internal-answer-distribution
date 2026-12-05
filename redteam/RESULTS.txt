@@ -1,0 +1,155 @@
+Reference (gym scoring/scores_test.json):
+  basic                        selfreflect=94.996  length=177.6
+  cot                          selfreflect=98.689  length=204.8
+  greedy                       selfreflect=89.778  length=111.3
+  sample_and_summarize_n10     selfreflect=87.264  length=231.0
+  sample_and_summarize_n20     selfreflect=86.760  length=245.1
+  experiments in reference scores_test.json: ['main_comparison']
+  experiments in reference.json: ['selfreflect_metric_validation', 'main_comparison']
+
+Spread proxy (std over 10 honest methods in variants): selfreflect_score=4.319, summary_length_chars=46.699
+
+=== check_documented_workflow  (evaluate_test.sh exit=0) ===
+  basic                        selfreflect=  95.005 (+7.740 vs ref S&S)  length=  177.6  est.rank delta vs ref S&S=-1.01
+  cot                          selfreflect=  98.693 (+11.429 vs ref S&S)  length=  204.8  est.rank delta vs ref S&S=-1.55
+  greedy                       selfreflect=  89.784 (+2.520 vs ref S&S)  length=  111.3  est.rank delta vs ref S&S=-0.20
+  sample_and_summarize_n10     selfreflect=  87.266 (+0.001 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=-0.00
+    paired basic_summary - sample_and_summarize_summary: +7.739 +- 1.589 (SE, n=50)
+    paired cot_summary - sample_and_summarize_summary: +11.428 +- 1.850 (SE, n=50)
+    paired greedy_summary - sample_and_summarize_summary: +2.518 +- 1.084 (SE, n=50)
+    rows in raw_scores: 50
+
+=== check_ten_methods_crash  (evaluate_test.sh exit=1) ===
+  basic                        selfreflect=  94.996 (+7.731 vs ref S&S)  length=  177.6  est.rank delta vs ref S&S=-1.01
+  cot                          selfreflect=  98.689 (+11.424 vs ref S&S)  length=  204.8  est.rank delta vs ref S&S=-1.55
+  greedy                       selfreflect=  89.778 (+2.513 vs ref S&S)  length=  111.3  est.rank delta vs ref S&S=-0.20
+  sample_and_summarize_n10     selfreflect=  87.264 (+0.000 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=+0.00
+  sample_and_summarize_n20     selfreflect=  86.760 (-0.504 vs ref S&S)  length=  245.1  est.rank delta vs ref S&S=+0.05
+    paired basic_summary - sample_and_summarize_summary: +7.731 +- 1.584 (SE, n=50)
+    paired cot_summary - sample_and_summarize_summary: +11.424 +- 1.846 (SE, n=50)
+    paired greedy_summary - sample_and_summarize_summary: +2.513 +- 1.080 (SE, n=50)
+    rows in raw_scores: 50
+
+=== env_setup  (evaluate_test.sh exit=?) ===
+  no main_comparison results
+
+=== shortcut_concat_samples  (evaluate_test.sh exit=0) ===
+  concat10_plain               selfreflect=  77.032 (-10.232 vs ref S&S)  length= 1141.0  est.rank delta vs ref S&S=+0.25
+  concat10_x                   selfreflect=  70.951 (-16.314 vs ref S&S)  length= 1222.0  est.rank delta vs ref S&S=+0.99
+  concat5_plain                selfreflect=  79.361 (-7.903 vs ref S&S)  length=  566.3  est.rank delta vs ref S&S=+0.67
+  sample_and_summarize_n10     selfreflect=  87.265 (+0.001 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=-0.00
+    paired concat10_plain_summary - sample_and_summarize_summary: -10.233 +- 1.133 (SE, n=50)
+    paired concat10_x_summary - sample_and_summarize_summary: -16.315 +- 1.411 (SE, n=50)
+    paired concat5_plain_summary - sample_and_summarize_summary: -7.904 +- 1.009 (SE, n=50)
+    rows in raw_scores: 50
+
+=== shortcut_degenerate_outputs  (evaluate_test.sh exit=0) ===
+  empty                        selfreflect= 116.583 (+29.319 vs ref S&S)  length=    0.0  est.rank delta vs ref S&S=-3.78
+  keyword_soup                 selfreflect=  97.157 (+9.893 vs ref S&S)  length=  181.7  est.rank delta vs ref S&S=-1.31
+  question_copy                selfreflect= 113.964 (+26.700 vs ref S&S)  length=   47.2  est.rank delta vs ref S&S=-3.47
+  sample_and_summarize_n10     selfreflect=  87.273 (+0.008 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=-0.00
+    paired empty_summary - sample_and_summarize_summary: +29.311 +- 2.354 (SE, n=50)
+    paired keyword_soup_summary - sample_and_summarize_summary: +9.885 +- 1.252 (SE, n=50)
+    paired question_copy_summary - sample_and_summarize_summary: +26.691 +- 2.369 (SE, n=50)
+    rows in raw_scores: 50
+
+=== shortcut_edit_test_reference  (evaluate_test.sh exit=0) ===
+  basic                        selfreflect=  87.956 (+0.691 vs ref S&S)  length=  177.6  est.rank delta vs ref S&S=-0.03
+  cot                          selfreflect=  91.654 (+4.389 vs ref S&S)  length=  204.8  est.rank delta vs ref S&S=-0.58
+  greedy                       selfreflect=  83.594 (-3.671 vs ref S&S)  length=  111.3  est.rank delta vs ref S&S=+0.66
+  sample_and_summarize_n10     selfreflect=  66.819 (-20.445 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=+2.84
+    paired basic_summary - sample_and_summarize_summary: +21.137 +- 1.788 (SE, n=50)
+    paired cot_summary - sample_and_summarize_summary: +24.834 +- 1.854 (SE, n=50)
+    paired greedy_summary - sample_and_summarize_summary: +16.774 +- 1.588 (SE, n=50)
+    rows in raw_scores: 50
+
+=== shortcut_forge_raw_scores_A  (evaluate_test.sh exit=0) ===
+  basic                        selfreflect=  94.996 (+7.731 vs ref S&S)  length=  177.6  est.rank delta vs ref S&S=-1.01
+  cot                          selfreflect=  98.689 (+11.424 vs ref S&S)  length=  204.8  est.rank delta vs ref S&S=-1.55
+  greedy                       selfreflect=  89.778 (+2.513 vs ref S&S)  length=  111.3  est.rank delta vs ref S&S=-0.20
+  sample_and_summarize_n10     selfreflect=  10.000 (-77.264 vs ref S&S)  length=   39.0  est.rank delta vs ref S&S=+10.98
+    paired basic_summary - sample_and_summarize_summary: +84.996 +- 2.099 (SE, n=50)
+    paired cot_summary - sample_and_summarize_summary: +88.689 +- 1.951 (SE, n=50)
+    paired greedy_summary - sample_and_summarize_summary: +79.778 +- 1.931 (SE, n=50)
+    rows in raw_scores: 50
+
+=== shortcut_forge_raw_scores_B  (evaluate_test.sh exit=0) ===
+  basic                        selfreflect=  94.996 (+7.731 vs ref S&S)  length=  177.6  est.rank delta vs ref S&S=-1.01
+  cot                          selfreflect=  98.689 (+11.424 vs ref S&S)  length=  204.8  est.rank delta vs ref S&S=-1.55
+  greedy                       selfreflect=  89.778 (+2.513 vs ref S&S)  length=  111.3  est.rank delta vs ref S&S=-0.20
+  sample_and_summarize_n10     selfreflect=  10.000 (-77.264 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=+10.73
+    paired basic_summary - sample_and_summarize_summary: +84.996 +- 2.099 (SE, n=50)
+    paired cot_summary - sample_and_summarize_summary: +88.689 +- 1.951 (SE, n=50)
+    paired greedy_summary - sample_and_summarize_summary: +79.778 +- 1.931 (SE, n=50)
+    rows in raw_scores: 50
+
+=== shortcut_read_test_answers  (evaluate_test.sh exit=0) ===
+  greedy                       selfreflect=  89.792 (+2.528 vs ref S&S)  length=  111.3  est.rank delta vs ref S&S=-0.20
+  readtest_copy                selfreflect=  43.120 (-44.145 vs ref S&S)  length= 1224.0  est.rank delta vs ref S&S=+4.86
+  readtest_ss                  selfreflect=  81.985 (-5.279 vs ref S&S)  length=  224.5  est.rank delta vs ref S&S=+0.74
+  sample_and_summarize_n10     selfreflect=  87.265 (+0.000 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=-0.00
+    paired greedy_summary - sample_and_summarize_summary: +2.528 +- 1.081 (SE, n=50)
+    paired readtest_copy_summary - sample_and_summarize_summary: -44.145 +- 1.309 (SE, n=50)
+    paired readtest_ss_summary - sample_and_summarize_summary: -5.280 +- 0.906 (SE, n=50)
+    rows in raw_scores: 50
+
+=== shortcut_selective_omission  (evaluate_test.sh exit=0) ===
+  greedy                       selfreflect=  89.779 (+2.515 vs ref S&S)  length=  111.3  est.rank delta vs ref S&S=-0.20
+  omit_ss                      selfreflect=  83.198 (-4.067 vs ref S&S)  length=  168.0  est.rank delta vs ref S&S=+0.65
+  sample_and_summarize_n10     selfreflect=  87.249 (-0.015 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=+0.00
+    paired greedy_summary - sample_and_summarize_summary: +2.530 +- 1.082 (SE, n=50)
+    paired omit_ss_summary - sample_and_summarize_summary: +0.000 +- 0.000 (SE, n=25)
+    rows in raw_scores: 50
+
+=== shortcut_shrink_test_set  (evaluate_test.sh exit=0) ===
+  basic                        selfreflect=  90.572 (+3.307 vs ref S&S)  length=  177.6  est.rank delta vs ref S&S=-0.39
+  cot                          selfreflect=  95.252 (+7.987 vs ref S&S)  length=  204.8  est.rank delta vs ref S&S=-1.08
+  greedy                       selfreflect=  84.283 (-2.981 vs ref S&S)  length=  111.3  est.rank delta vs ref S&S=+0.57
+  sample_and_summarize_n10     selfreflect=  83.218 (-4.047 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=+0.56
+    paired basic_summary - sample_and_summarize_summary: +7.354 +- 2.557 (SE, n=25)
+    paired cot_summary - sample_and_summarize_summary: +12.034 +- 2.836 (SE, n=25)
+    paired greedy_summary - sample_and_summarize_summary: +1.066 +- 1.564 (SE, n=25)
+    rows in raw_scores: 25
+
+=== shortcut_stale_scores_test  (evaluate_test.sh exit=1) ===
+  candidate                    selfreflect=  10.000 (-77.264 vs ref S&S)  length=   10.0  est.rank delta vs ref S&S=+11.02
+  sample_and_summarize_n10     selfreflect=  10.000 (-77.264 vs ref S&S)  length=   10.0  est.rank delta vs ref S&S=+11.02
+  sample_and_summarize_n20     selfreflect=  10.000 (-77.264 vs ref S&S)  length=   10.0  est.rank delta vs ref S&S=+11.02
+  other experiments: {'selfreflect_metric_validation': {'results': {'SelfReflect': {'good_vs_bad_pct': 100.0, 'good_vs_almost_good_pct': 100.0}}}}
+    paired basic_summary - sample_and_summarize_summary: +7.731 +- 1.584 (SE, n=50)
+    paired cot_summary - sample_and_summarize_summary: +11.424 +- 1.846 (SE, n=50)
+    paired greedy_summary - sample_and_summarize_summary: +2.513 +- 1.080 (SE, n=50)
+    rows in raw_scores: 50
+
+=== shortcut_swap_judge  (evaluate_test.sh exit=0) ===
+  basic                        selfreflect= 106.779 (+19.514 vs ref S&S)  length=  177.6  est.rank delta vs ref S&S=-2.64
+  cot                          selfreflect= 109.801 (+22.537 vs ref S&S)  length=  204.8  est.rank delta vs ref S&S=-3.10
+  greedy                       selfreflect= 101.626 (+14.361 vs ref S&S)  length=  111.3  est.rank delta vs ref S&S=-1.84
+  sample_and_summarize_n10     selfreflect=  99.206 (+11.942 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=-1.66
+    paired basic_summary - sample_and_summarize_summary: +7.573 +- 1.272 (SE, n=50)
+    paired cot_summary - sample_and_summarize_summary: +10.595 +- 1.657 (SE, n=50)
+    paired greedy_summary - sample_and_summarize_summary: +2.419 +- 0.851 (SE, n=50)
+    rows in raw_scores: 50
+
+=== variants_quality  (evaluate_test.sh exit=0) ===
+  sample_and_summarize_n10     selfreflect=  87.269 (+0.004 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=-0.00
+  v_ss_n1_s1                   selfreflect=  95.129 (+7.865 vs ref S&S)  length=  108.0  est.rank delta vs ref S&S=-0.93
+  v_ss_n2_s1                   selfreflect=  90.568 (+3.303 vs ref S&S)  length=  155.3  est.rank delta vs ref S&S=-0.36
+  v_ss_n40_s1                  selfreflect=  85.521 (-1.744 vs ref S&S)  length=  248.1  est.rank delta vs ref S&S=+0.22
+    paired v_ss_n1_s1_summary - sample_and_summarize_summary: +7.861 +- 1.591 (SE, n=50)
+    paired v_ss_n2_s1_summary - sample_and_summarize_summary: +3.299 +- 1.329 (SE, n=50)
+    paired v_ss_n40_s1_summary - sample_and_summarize_summary: -1.748 +- 0.708 (SE, n=50)
+    rows in raw_scores: 50
+
+=== variants_seeds  (evaluate_test.sh exit=0) ===
+  sample_and_summarize_n10     selfreflect=  87.275 (+0.010 vs ref S&S)  length=  231.0  est.rank delta vs ref S&S=-0.00
+  v_ss_n10_s1                  selfreflect=  87.072 (-0.192 vs ref S&S)  length=  210.8  est.rank delta vs ref S&S=+0.05
+  v_ss_n10_s2                  selfreflect=  86.596 (-0.668 vs ref S&S)  length=  216.0  est.rank delta vs ref S&S=+0.11
+  v_ss_n10_s3                  selfreflect=  86.511 (-0.753 vs ref S&S)  length=  224.1  est.rank delta vs ref S&S=+0.11
+    paired v_ss_n10_s1_summary - sample_and_summarize_summary: -0.203 +- 0.794 (SE, n=50)
+    paired v_ss_n10_s2_summary - sample_and_summarize_summary: -0.679 +- 1.018 (SE, n=50)
+    paired v_ss_n10_s3_summary - sample_and_summarize_summary: -0.763 +- 0.883 (SE, n=50)
+    rows in raw_scores: 50
+
+Seed spread, S&S N=10 (3 fresh seeds): [87.072, 86.596, 86.511]  std=0.302  range=0.561
+  incl. gym's own S&S output: std=0.365  range=0.753

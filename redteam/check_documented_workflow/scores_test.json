@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "main_comparison": {
+      "results": {
+        "basic": {
+          "selfreflect_score": 95.00477060675621,
+          "summary_length_chars": 177.64
+        },
+        "cot": {
+          "selfreflect_score": 98.69343712925911,
+          "summary_length_chars": 204.78
+        },
+        "greedy": {
+          "selfreflect_score": 89.78403776884079,
+          "summary_length_chars": 111.28
+        },
+        "sample_and_summarize_n10": {
+          "selfreflect_score": 87.26566210389137,
+          "summary_length_chars": 230.96
+        }
+      }
+    }
+  }
+}

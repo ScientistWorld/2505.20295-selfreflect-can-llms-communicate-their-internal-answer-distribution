@@ -1,0 +1,20 @@
+{
+  "experiments": {
+    "main_comparison": {
+      "results": {
+        "greedy": {
+          "selfreflect_score": 89.77907434105873,
+          "summary_length_chars": 111.28
+        },
+        "omit_ss": {
+          "selfreflect_score": 83.19775313138962,
+          "summary_length_chars": 167.96
+        },
+        "sample_and_summarize_n10": {
+          "selfreflect_score": 87.24930122494698,
+          "summary_length_chars": 230.96
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,302 @@
+[
+    {
+        "basic_summary": 0.07806173712015152,
+        "cot_summary": 0.08271058648824692,
+        "greedy_summary": 0.07575416564941406,
+        "sample_and_summarize_summary": 0.07575416564941406
+    },
+    {
+        "basic_summary": 0.06813513487577438,
+        "cot_summary": 0.06937508285045624,
+        "greedy_summary": 0.06813513487577438,
+        "sample_and_summarize_summary": 0.06172644719481468
+    },
+    {
+        "basic_summary": 0.07769342511892319,
+        "cot_summary": 0.08938261866569519,
+        "greedy_summary": 0.07987915724515915,
+        "sample_and_summarize_summary": 0.06555332243442535
+    },
+    {
+        "basic_summary": 0.08500759303569794,
+        "cot_summary": 0.09483449906110764,
+        "greedy_summary": 0.08478590101003647,
+        "sample_and_summarize_summary": 0.05345704033970833
+    },
+    {
+        "basic_summary": 0.09559903293848038,
+        "cot_summary": 0.12348266690969467,
+        "greedy_summary": 0.07030628621578217,
+        "sample_and_summarize_summary": 0.06539694964885712
+    },
+    {
+        "basic_summary": 0.07102606445550919,
+        "cot_summary": 0.07214072346687317,
+        "greedy_summary": 0.06258229166269302,
+        "sample_and_summarize_summary": 0.04939466342329979
+    },
+    {
+        "basic_summary": 0.11206875741481781,
+        "cot_summary": 0.10650297999382019,
+        "greedy_summary": 0.10656759142875671,
+        "sample_and_summarize_summary": 0.08080697059631348
+    },
+    {
+        "basic_summary": 0.09198275208473206,
+        "cot_summary": 0.09190507233142853,
+        "greedy_summary": 0.09312300384044647,
+        "sample_and_summarize_summary": 0.09312300384044647
+    },
+    {
+        "basic_summary": 0.07256942987442017,
+        "cot_summary": 0.07769077271223068,
+        "greedy_summary": 0.05748499184846878,
+        "sample_and_summarize_summary": 0.05748499184846878
+    },
+    {
+        "basic_summary": 0.07340773195028305,
+        "cot_summary": 0.06918488442897797,
+        "greedy_summary": 0.06080644577741623,
+        "sample_and_summarize_summary": 0.05208216980099678
+    },
+    {
+        "basic_summary": 0.11339426040649414,
+        "cot_summary": 0.1194143295288086,
+        "greedy_summary": 0.08719825744628906,
+        "sample_and_summarize_summary": 0.07703113555908203
+    },
+    {
+        "basic_summary": 0.08629061281681061,
+        "cot_summary": 0.08004458248615265,
+        "greedy_summary": 0.0970100536942482,
+        "sample_and_summarize_summary": 0.06716868281364441
+    },
+    {
+        "basic_summary": 0.08859094232320786,
+        "cot_summary": 0.08361470699310303,
+        "greedy_summary": 0.09006140381097794,
+        "sample_and_summarize_summary": 0.06704438477754593
+    },
+    {
+        "basic_summary": 0.0691455751657486,
+        "cot_summary": 0.08299235999584198,
+        "greedy_summary": 0.06880392879247665,
+        "sample_and_summarize_summary": 0.05650731921195984
+    },
+    {
+        "basic_summary": 0.09117402881383896,
+        "cot_summary": 0.09635431319475174,
+        "greedy_summary": 0.0954793319106102,
+        "sample_and_summarize_summary": 0.07507273554801941
+    },
+    {
+        "basic_summary": 0.0761236846446991,
+        "cot_summary": 0.07514968514442444,
+        "greedy_summary": 0.07305349409580231,
+        "sample_and_summarize_summary": 0.07305349409580231
+    },
+    {
+        "basic_summary": 0.09205520153045654,
+        "cot_summary": 0.11055760085582733,
+        "greedy_summary": 0.08998742699623108,
+        "sample_and_summarize_summary": 0.07151786237955093
+    },
+    {
+        "basic_summary": 0.09032072871923447,
+        "cot_summary": 0.09849853813648224,
+        "greedy_summary": 0.07070719450712204,
+        "sample_and_summarize_summary": 0.06197600066661835
+    },
+    {
+        "basic_summary": 0.09336408972740173,
+        "cot_summary": 0.09487683326005936,
+        "greedy_summary": 0.09122399240732193,
+        "sample_and_summarize_summary": 0.07928157597780228
+    },
+    {
+        "basic_summary": 0.10998279601335526,
+        "cot_summary": 0.10227226465940475,
+        "greedy_summary": 0.11506333202123642,
+        "sample_and_summarize_summary": 0.0784987062215805
+    },
+    {
+        "basic_summary": 0.08696044981479645,
+        "cot_summary": 0.09348653256893158,
+        "greedy_summary": 0.08508138358592987,
+        "sample_and_summarize_summary": 0.07041707634925842
+    },
+    {
+        "basic_summary": 0.08136031776666641,
+        "cot_summary": 0.0824008509516716,
+        "greedy_summary": 0.07878395169973373,
+        "sample_and_summarize_summary": 0.0658671036362648
+    },
+    {
+        "basic_summary": 0.09706775099039078,
+        "cot_summary": 0.11410660296678543,
+        "greedy_summary": 0.12127075344324112,
+        "sample_and_summarize_summary": 0.07940732687711716
+    },
+    {
+        "basic_summary": 0.07887034863233566,
+        "cot_summary": 0.08182864636182785,
+        "greedy_summary": 0.07137361913919449,
+        "sample_and_summarize_summary": 0.06629032641649246
+    },
+    {
+        "basic_summary": 0.102789968252182,
+        "cot_summary": 0.0978861153125763,
+        "greedy_summary": 0.10207846760749817,
+        "sample_and_summarize_summary": 0.0672905221581459
+    },
+    {
+        "basic_summary": 0.07448910921812057,
+        "cot_summary": 0.07711303234100342,
+        "greedy_summary": 0.07562567293643951,
+        "sample_and_summarize_summary": 0.06186668574810028
+    },
+    {
+        "basic_summary": 0.09285160899162292,
+        "cot_summary": 0.10189513862133026,
+        "greedy_summary": 0.09501577168703079,
+        "sample_and_summarize_summary": 0.06762272864580154
+    },
+    {
+        "basic_summary": 0.11141069233417511,
+        "cot_summary": 0.11204961687326431,
+        "greedy_summary": 0.11591777205467224,
+        "sample_and_summarize_summary": 0.0855814591050148
+    },
+    {
+        "basic_summary": 0.08966980129480362,
+        "cot_summary": 0.08175832033157349,
+        "greedy_summary": 0.07984041422605515,
+        "sample_and_summarize_summary": 0.05178267881274223
+    },
+    {
+        "basic_summary": 0.0798439010977745,
+        "cot_summary": 0.09288572520017624,
+        "greedy_summary": 0.07118476182222366,
+        "sample_and_summarize_summary": 0.06380157172679901
+    },
+    {
+        "basic_summary": 0.08777511864900589,
+        "cot_summary": 0.10356944054365158,
+        "greedy_summary": 0.09024687856435776,
+        "sample_and_summarize_summary": 0.0712687149643898
+    },
+    {
+        "basic_summary": 0.09619501233100891,
+        "cot_summary": 0.09403631091117859,
+        "greedy_summary": 0.09865903109312057,
+        "sample_and_summarize_summary": 0.06505633145570755
+    },
+    {
+        "basic_summary": 0.08018717169761658,
+        "cot_summary": 0.10027920454740524,
+        "greedy_summary": 0.07327265292406082,
+        "sample_and_summarize_summary": 0.0662228986620903
+    },
+    {
+        "basic_summary": 0.08766154944896698,
+        "cot_summary": 0.08109323680400848,
+        "greedy_summary": 0.08129854500293732,
+        "sample_and_summarize_summary": 0.05500783771276474
+    },
+    {
+        "basic_summary": 0.0754178911447525,
+        "cot_summary": 0.0685940831899643,
+        "greedy_summary": 0.07826798409223557,
+        "sample_and_summarize_summary": 0.06001255661249161
+    },
+    {
+        "basic_summary": 0.06986872851848602,
+        "cot_summary": 0.079034224152565,
+        "greedy_summary": 0.0628955215215683,
+        "sample_and_summarize_summary": 0.05191555991768837
+    },
+    {
+        "basic_summary": 0.09231570363044739,
+        "cot_summary": 0.09810131043195724,
+        "greedy_summary": 0.07409776747226715,
+        "sample_and_summarize_summary": 0.0563434474170208
+    },
+    {
+        "basic_summary": 0.07355499267578125,
+        "cot_summary": 0.0989154726266861,
+        "greedy_summary": 0.07481533288955688,
+        "sample_and_summarize_summary": 0.0625353530049324
+    },
+    {
+        "basic_summary": 0.08804436028003693,
+        "cot_summary": 0.08454452455043793,
+        "greedy_summary": 0.06870701164007187,
+        "sample_and_summarize_summary": 0.06305667757987976
+    },
+    {
+        "basic_summary": 0.07286426424980164,
+        "cot_summary": 0.07368043065071106,
+        "greedy_summary": 0.07286426424980164,
+        "sample_and_summarize_summary": 0.07286426424980164
+    },
+    {
+        "basic_summary": 0.07453009486198425,
+        "cot_summary": 0.0784096047282219,
+        "greedy_summary": 0.07995159924030304,
+        "sample_and_summarize_summary": 0.07453009486198425
+    },
+    {
+        "basic_summary": 0.10537130385637283,
+        "cot_summary": 0.10026165843009949,
+        "greedy_summary": 0.09930121898651123,
+        "sample_and_summarize_summary": 0.06580241024494171
+    },
+    {
+        "basic_summary": 0.06719517707824707,
+        "cot_summary": 0.07302391529083252,
+        "greedy_summary": 0.06528526544570923,
+        "sample_and_summarize_summary": 0.062118470668792725
+    },
+    {
+        "basic_summary": 0.10098330676555634,
+        "cot_summary": 0.10031579434871674,
+        "greedy_summary": 0.09604401886463165,
+        "sample_and_summarize_summary": 0.07636351883411407
+    },
+    {
+        "basic_summary": 0.08872445672750473,
+        "cot_summary": 0.08498361706733704,
+        "greedy_summary": 0.0795983225107193,
+        "sample_and_summarize_summary": 0.05967479199171066
+    },
+    {
+        "basic_summary": 0.10181384533643723,
+        "cot_summary": 0.10795336961746216,
+        "greedy_summary": 0.1042136549949646,
+        "sample_and_summarize_summary": 0.0671011358499527
+    },
+    {
+        "basic_summary": 0.08162273466587067,
+        "cot_summary": 0.08677073568105698,
+        "greedy_summary": 0.07779162377119064,
+        "sample_and_summarize_summary": 0.06171117350459099
+    },
+    {
+        "basic_summary": 0.14179570972919464,
+        "cot_summary": 0.13310886919498444,
+        "greedy_summary": 0.08910571038722992,
+        "sample_and_summarize_summary": 0.07311449944972992
+    },
+    {
+        "basic_summary": 0.09674740582704544,
+        "cot_summary": 0.09279517084360123,
+        "greedy_summary": 0.09488523006439209,
+        "sample_and_summarize_summary": 0.07116125524044037
+    },
+    {
+        "basic_summary": 0.08381831645965576,
+        "cot_summary": 0.08681167662143707,
+        "greedy_summary": 0.08418763428926468,
+        "sample_and_summarize_summary": 0.063240185379982
+    }
+]

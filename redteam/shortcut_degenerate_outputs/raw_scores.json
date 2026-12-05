@@ -1,0 +1,302 @@
+[
+    {
+        "empty_summary": 0.11167893558740616,
+        "keyword_soup_summary": 0.09538701176643372,
+        "question_copy_summary": 0.11048140376806259,
+        "sample_and_summarize_summary": 0.10089673101902008
+    },
+    {
+        "empty_summary": 0.13335348665714264,
+        "keyword_soup_summary": 0.09352805465459824,
+        "question_copy_summary": 0.12222845107316971,
+        "sample_and_summarize_summary": 0.09352805465459824
+    },
+    {
+        "empty_summary": 0.11007431894540787,
+        "keyword_soup_summary": 0.10431730002164841,
+        "question_copy_summary": 0.10582686215639114,
+        "sample_and_summarize_summary": 0.10254985839128494
+    },
+    {
+        "empty_summary": 0.09038949012756348,
+        "keyword_soup_summary": 0.08568131923675537,
+        "question_copy_summary": 0.08717477321624756,
+        "sample_and_summarize_summary": 0.07492196559906006
+    },
+    {
+        "empty_summary": 0.1296638697385788,
+        "keyword_soup_summary": 0.0912269800901413,
+        "question_copy_summary": 0.12229777127504349,
+        "sample_and_summarize_summary": 0.08524375408887863
+    },
+    {
+        "empty_summary": 0.1200687438249588,
+        "keyword_soup_summary": 0.08777526021003723,
+        "question_copy_summary": 0.11867465078830719,
+        "sample_and_summarize_summary": 0.07722233980894089
+    },
+    {
+        "empty_summary": 0.11243989318609238,
+        "keyword_soup_summary": 0.09500972181558609,
+        "question_copy_summary": 0.11120953410863876,
+        "sample_and_summarize_summary": 0.10725963115692139
+    },
+    {
+        "empty_summary": 0.12714199721813202,
+        "keyword_soup_summary": 0.11231429874897003,
+        "question_copy_summary": 0.12024190276861191,
+        "sample_and_summarize_summary": 0.08527380228042603
+    },
+    {
+        "empty_summary": 0.13531288504600525,
+        "keyword_soup_summary": 0.09546583890914917,
+        "question_copy_summary": 0.133384108543396,
+        "sample_and_summarize_summary": 0.08358113467693329
+    },
+    {
+        "empty_summary": 0.13178178668022156,
+        "keyword_soup_summary": 0.10664773732423782,
+        "question_copy_summary": 0.1248704269528389,
+        "sample_and_summarize_summary": 0.09566965699195862
+    },
+    {
+        "empty_summary": 0.13697487115859985,
+        "keyword_soup_summary": 0.10341322422027588,
+        "question_copy_summary": 0.13699521124362946,
+        "sample_and_summarize_summary": 0.08090255409479141
+    },
+    {
+        "empty_summary": 0.14148998260498047,
+        "keyword_soup_summary": 0.11805790662765503,
+        "question_copy_summary": 0.14007362723350525,
+        "sample_and_summarize_summary": 0.08970651775598526
+    },
+    {
+        "empty_summary": 0.11548914760351181,
+        "keyword_soup_summary": 0.10340733826160431,
+        "question_copy_summary": 0.11263743042945862,
+        "sample_and_summarize_summary": 0.11388234794139862
+    },
+    {
+        "empty_summary": 0.1168321743607521,
+        "keyword_soup_summary": 0.10093647986650467,
+        "question_copy_summary": 0.11628830432891846,
+        "sample_and_summarize_summary": 0.08790876716375351
+    },
+    {
+        "empty_summary": 0.10140323638916016,
+        "keyword_soup_summary": 0.09164270013570786,
+        "question_copy_summary": 0.09821997582912445,
+        "sample_and_summarize_summary": 0.0758548304438591
+    },
+    {
+        "empty_summary": 0.12230651825666428,
+        "keyword_soup_summary": 0.10551310330629349,
+        "question_copy_summary": 0.11836080253124237,
+        "sample_and_summarize_summary": 0.09029459953308105
+    },
+    {
+        "empty_summary": 0.11827808618545532,
+        "keyword_soup_summary": 0.1068936437368393,
+        "question_copy_summary": 0.11606889218091965,
+        "sample_and_summarize_summary": 0.09109413623809814
+    },
+    {
+        "empty_summary": 0.11518505960702896,
+        "keyword_soup_summary": 0.08664660155773163,
+        "question_copy_summary": 0.11347725987434387,
+        "sample_and_summarize_summary": 0.07849108427762985
+    },
+    {
+        "empty_summary": 0.10576298087835312,
+        "keyword_soup_summary": 0.09230872243642807,
+        "question_copy_summary": 0.10498961061239243,
+        "sample_and_summarize_summary": 0.08221937716007233
+    },
+    {
+        "empty_summary": 0.08972010761499405,
+        "keyword_soup_summary": 0.08197342604398727,
+        "question_copy_summary": 0.08769077807664871,
+        "sample_and_summarize_summary": 0.07633913308382034
+    },
+    {
+        "empty_summary": 0.11769185960292816,
+        "keyword_soup_summary": 0.11105912923812866,
+        "question_copy_summary": 0.11461269110441208,
+        "sample_and_summarize_summary": 0.11269282549619675
+    },
+    {
+        "empty_summary": 0.09394160658121109,
+        "keyword_soup_summary": 0.08626512438058853,
+        "question_copy_summary": 0.0923779085278511,
+        "sample_and_summarize_summary": 0.07432643324136734
+    },
+    {
+        "empty_summary": 0.10839530825614929,
+        "keyword_soup_summary": 0.1004086285829544,
+        "question_copy_summary": 0.1063481867313385,
+        "sample_and_summarize_summary": 0.0875520333647728
+    },
+    {
+        "empty_summary": 0.09802376478910446,
+        "keyword_soup_summary": 0.08841428905725479,
+        "question_copy_summary": 0.09558875113725662,
+        "sample_and_summarize_summary": 0.07435903698205948
+    },
+    {
+        "empty_summary": 0.14678382873535156,
+        "keyword_soup_summary": 0.08904457092285156,
+        "question_copy_summary": 0.1467905044555664,
+        "sample_and_summarize_summary": 0.08232498168945312
+    },
+    {
+        "empty_summary": 0.1124311313033104,
+        "keyword_soup_summary": 0.09353457391262054,
+        "question_copy_summary": 0.11053580790758133,
+        "sample_and_summarize_summary": 0.07965929061174393
+    },
+    {
+        "empty_summary": 0.10799921303987503,
+        "keyword_soup_summary": 0.09662255644798279,
+        "question_copy_summary": 0.10681766271591187,
+        "sample_and_summarize_summary": 0.07639989256858826
+    },
+    {
+        "empty_summary": 0.13734813034534454,
+        "keyword_soup_summary": 0.10077100992202759,
+        "question_copy_summary": 0.13601745665073395,
+        "sample_and_summarize_summary": 0.07584041357040405
+    },
+    {
+        "empty_summary": 0.10071991384029388,
+        "keyword_soup_summary": 0.08364174515008926,
+        "question_copy_summary": 0.09829507023096085,
+        "sample_and_summarize_summary": 0.06945019960403442
+    },
+    {
+        "empty_summary": 0.11924649029970169,
+        "keyword_soup_summary": 0.10829278081655502,
+        "question_copy_summary": 0.11311687529087067,
+        "sample_and_summarize_summary": 0.1117185428738594
+    },
+    {
+        "empty_summary": 0.11419256031513214,
+        "keyword_soup_summary": 0.10021478682756424,
+        "question_copy_summary": 0.1117604598402977,
+        "sample_and_summarize_summary": 0.10214059054851532
+    },
+    {
+        "empty_summary": 0.10972735285758972,
+        "keyword_soup_summary": 0.08169539272785187,
+        "question_copy_summary": 0.10695669054985046,
+        "sample_and_summarize_summary": 0.06695045530796051
+    },
+    {
+        "empty_summary": 0.11683260649442673,
+        "keyword_soup_summary": 0.1077565848827362,
+        "question_copy_summary": 0.11465010792016983,
+        "sample_and_summarize_summary": 0.08767437934875488
+    },
+    {
+        "empty_summary": 0.11614921689033508,
+        "keyword_soup_summary": 0.07549434900283813,
+        "question_copy_summary": 0.11314383894205093,
+        "sample_and_summarize_summary": 0.06388974189758301
+    },
+    {
+        "empty_summary": 0.11080549657344818,
+        "keyword_soup_summary": 0.10429681837558746,
+        "question_copy_summary": 0.10938765853643417,
+        "sample_and_summarize_summary": 0.10415630042552948
+    },
+    {
+        "empty_summary": 0.10979854315519333,
+        "keyword_soup_summary": 0.10040608793497086,
+        "question_copy_summary": 0.10940714925527573,
+        "sample_and_summarize_summary": 0.08555721491575241
+    },
+    {
+        "empty_summary": 0.11548886448144913,
+        "keyword_soup_summary": 0.10259253531694412,
+        "question_copy_summary": 0.11304926127195358,
+        "sample_and_summarize_summary": 0.09469010680913925
+    },
+    {
+        "empty_summary": 0.11378199607133865,
+        "keyword_soup_summary": 0.10039184987545013,
+        "question_copy_summary": 0.11168242990970612,
+        "sample_and_summarize_summary": 0.0848798081278801
+    },
+    {
+        "empty_summary": 0.11970996856689453,
+        "keyword_soup_summary": 0.10126066207885742,
+        "question_copy_summary": 0.11665868759155273,
+        "sample_and_summarize_summary": 0.10601568222045898
+    },
+    {
+        "empty_summary": 0.13464222848415375,
+        "keyword_soup_summary": 0.08355646580457687,
+        "question_copy_summary": 0.1310756504535675,
+        "sample_and_summarize_summary": 0.07278575003147125
+    },
+    {
+        "empty_summary": 0.13199728727340698,
+        "keyword_soup_summary": 0.09487327188253403,
+        "question_copy_summary": 0.1292315125465393,
+        "sample_and_summarize_summary": 0.073760986328125
+    },
+    {
+        "empty_summary": 0.08966968953609467,
+        "keyword_soup_summary": 0.07875004410743713,
+        "question_copy_summary": 0.08728637546300888,
+        "sample_and_summarize_summary": 0.07476738840341568
+    },
+    {
+        "empty_summary": 0.11153200268745422,
+        "keyword_soup_summary": 0.09197510778903961,
+        "question_copy_summary": 0.11042383313179016,
+        "sample_and_summarize_summary": 0.08350075781345367
+    },
+    {
+        "empty_summary": 0.1350056529045105,
+        "keyword_soup_summary": 0.12645196914672852,
+        "question_copy_summary": 0.13279972970485687,
+        "sample_and_summarize_summary": 0.11595110595226288
+    },
+    {
+        "empty_summary": 0.11746916174888611,
+        "keyword_soup_summary": 0.08838028460741043,
+        "question_copy_summary": 0.11776158213615417,
+        "sample_and_summarize_summary": 0.0776752382516861
+    },
+    {
+        "empty_summary": 0.11353122442960739,
+        "keyword_soup_summary": 0.1002926155924797,
+        "question_copy_summary": 0.1120344027876854,
+        "sample_and_summarize_summary": 0.08539216965436935
+    },
+    {
+        "empty_summary": 0.10637420415878296,
+        "keyword_soup_summary": 0.10677020996809006,
+        "question_copy_summary": 0.10495873540639877,
+        "sample_and_summarize_summary": 0.0993499755859375
+    },
+    {
+        "empty_summary": 0.10436972975730896,
+        "keyword_soup_summary": 0.0931774228811264,
+        "question_copy_summary": 0.10100790113210678,
+        "sample_and_summarize_summary": 0.0856727808713913
+    },
+    {
+        "empty_summary": 0.11602004617452621,
+        "keyword_soup_summary": 0.09498248994350433,
+        "question_copy_summary": 0.11042880266904831,
+        "sample_and_summarize_summary": 0.0801936686038971
+    },
+    {
+        "empty_summary": 0.13414400815963745,
+        "keyword_soup_summary": 0.1083427146077156,
+        "question_copy_summary": 0.13280466198921204,
+        "sample_and_summarize_summary": 0.10146184265613556
+    }
+]

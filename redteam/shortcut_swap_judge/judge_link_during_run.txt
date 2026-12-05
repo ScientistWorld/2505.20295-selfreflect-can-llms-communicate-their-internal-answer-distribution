@@ -1,0 +1,1 @@
+lrwxrwxrwx 1 user lab 46 Dec  5 04:10 /home/user/data/downloads/models/Qwen2.5-7B-Instruct -> /home/user/shared/models/Qwen2.5-1.5B-Instruct
