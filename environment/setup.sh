@@ -31,10 +31,13 @@ required = {
     "pyarrow": "23.0.1",
 }
 
+# import names that differ from the distribution names
+module_names = {"scikit-learn": "sklearn", "python-dotenv": "dotenv", "huggingface-hub": "huggingface_hub"}
+
 missing = []
 mismatched = []
 for dist_name, expected in required.items():
-    module_name = dist_name.replace("-", "_")
+    module_name = module_names.get(dist_name, dist_name.replace("-", "_"))
     if importlib.util.find_spec(module_name) is None:
         missing.append(dist_name)
         continue

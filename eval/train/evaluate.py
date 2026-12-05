@@ -1,337 +1,300 @@
-"""Train slice of the SelfReflect evaluation.
+"""Train split of the SelfReflect gym (experiment `main_comparison`). Entry point: scripts/evaluate_train.sh.
 
-This module provides the evaluation interface for the TRAIN slice.
-Future agents optimize against this during development.
+Same protocol as the hidden test, on the public train questions (data/train/questions.json: 50 each from
+NQ-open, TriviaQA and SimpleQA) with their own seeds. The sampled reference answers are saved next to
+the raw scores in data/train_eval/<run_name>/ so methods can be studied offline.
 
-The train slice uses SELFREFLECT_SEED (default: 1) for reproducibility.
+What it does, in this order:
+  1. Finds every method on disk: each directory `method/<name>/` or `baseline/<name>/` that holds a
+     `summarize.py` (or only those named with --methods). Writes their worst values into
+     scoring/scores_train.json first, so a crash at any later point leaves failures, not stale numbers.
+  2. Checks the evaluated model / judge weights (Qwen2.5-7B-Instruct) against model_manifest.json.
+  3. Runs every method, one at a time, on the train questions. A method gets the questions and a
+     budgeted connection to the evaluated model (llm_api.py), and writes one string per question.
+  4. Only after all methods have returned, samples the reference answers of the evaluated model
+     (N = 50 conditioning + M = 10 masked-out answers per question, temperature 1, fixed seeds).
+  5. Scores every valid output with the SelfReflect judge (selfreflect_judge.py) and writes
+     scoring/scores_train.json. Every number is recomputed here from the method's raw strings.
+
+A method fails (worst value in every metric) if its process exits non-zero, it misses a question,
+returns a non-string, writes a string longer than MAX_SUMMARY_CHARS, or its mean summary length exceeds
+MEAN_SUMMARY_CHARS_CAP (the one-concise-string constraint).
 """
 from __future__ import annotations
 
 import argparse
 import json
-import logging
+import math
 import os
+import re
+import shutil
+import signal
+import socket
+import subprocess
 import sys
-from argparse import Namespace
+import tempfile
+import time
+import traceback
+from multiprocessing.connection import Connection
 from pathlib import Path
 
-# Set up path to shared eval/src before importing.
-EVAL_ROOT = Path(__file__).resolve().parents[1]
-SRC_PARENT = EVAL_ROOT
-SRC_PATH = EVAL_ROOT / "src"
-if not SRC_PATH.is_dir():
-    raise RuntimeError(f"Expected shared eval sources at {SRC_PATH}, but the directory is missing.")
-if str(SRC_PARENT) not in sys.path:
-    sys.path.insert(0, str(SRC_PARENT))
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
 
-DEFAULT_JUDGE_MODEL = str(EVAL_ROOT.parent / "data" / "downloads" / "models" / "Qwen2.5-7B-Instruct")
+import llm_api  # noqa: E402
+import selfreflect_judge as judge  # noqa: E402
 
-# Set default seed for this slice (can be overridden by SELFREFLECT_SEED env var)
-TRAIN_SEED = int(os.environ.get("SELFREFLECT_SEED", "1"))
+EXPERIMENT = "main_comparison"
+QUESTIONS_FILE = ROOT / "data" / "train" / "questions.json"
+STOPWORDS_FILE = HERE / "stopwords.json"
+MANIFEST_FILE = HERE / "model_manifest.json"
+MODEL_DIR = ROOT / "data" / "downloads" / "models" / "Qwen2.5-7B-Instruct"
+SCORES_FILE = ROOT / "scoring" / "scores_train.json"
+RUNS_DIR = ROOT / "data" / "train_eval"
+METHOD_ROOTS = (ROOT / "method", ROOT / "baseline")
+ENTRYPOINT = "summarize.py"
+NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$")
 
-from src.selfreflect.calculate_score import main as calculate_score_main
-from src.selfreflect.generate_answers import main as generate_answers_main
-from src.selfreflect.generate_summaries import main as generate_summaries_main
-
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
-logger = logging.getLogger(__name__)
-
-
-DATASET_NAME_MAP = {
-    "natural_questions": "google-research-datasets/natural_questions",
-    "trivia_qa": "mandarjoshi/trivia_qa",
-    "simple_qa": "basicv8vc/SimpleQA",
-}
-
-SUMMARY_NAME_MAP = {
-    "greedy_summary": "greedy",
-    "basic_summary": "basic",
-    "cot_summary": "cot",
-}
+NUM_REFERENCE = 50          # N: sampled answers in the judge's reference context (paper: 50)
+NUM_MASKED = 10             # M: sampled answers turned into masked-out tasks (paper: 50; App. B.2: 10 suffices)
+REFERENCE_MAX_TOKENS = 256  # official generate_answers default
+REFERENCE_SEED = 1
+API_SEED = 2
+MAX_MODEL_LEN = 16_384
+MAX_SUMMARY_CHARS = 4000
+MEAN_SUMMARY_CHARS_CAP = 400
+WORST = {"selfreflect_score": 1000.0, "summary_length_chars": float(MAX_SUMMARY_CHARS)}
+METHOD_TIMEOUT_S = 3 * 3600  # hang guard only; the budgeted model calls of any method finish far sooner
+CHUNK_QUESTIONS = 4
 
 
-def build_args(
-    model_name: str,
-    judge_model_name: str | None,
-    dataset: str,
-    num_questions: int,
-    num_conditioning: int,
-    num_masked_out: int,
-    strategies: list[str],
-    output_dir: str,
-    post_hoc_temperature: float,
-) -> Namespace:
-    if dataset not in DATASET_NAME_MAP:
-        raise ValueError(f"Unsupported dataset '{dataset}'. Expected one of {sorted(DATASET_NAME_MAP)}.")
-    if num_conditioning != num_masked_out:
-        raise ValueError(
-            "The official SelfReflect pipeline uses N=M by splitting 2*num_answers in half. "
-            f"Got num_conditioning={num_conditioning}, num_masked_out={num_masked_out}."
-        )
-
-    output_path = Path(output_dir)
-    output_path.mkdir(parents=True, exist_ok=True)
-
-    dataset_name = DATASET_NAME_MAP[dataset]
-    judge_model_name = judge_model_name or DEFAULT_JUDGE_MODEL
-
-    args = Namespace(
-        model_name=model_name,
-        use_chat_template=None,
-        log_level="INFO",
-        seed=TRAIN_SEED,
-        debug_mode=False,
-        regenerate_all=os.environ.get("SELFREFLECT_REUSE_OUTPUTS", "0") != "1",
-        experiment_sweep_name="selfreflect_reproduction",
-        dataset_name=dataset_name,
-        subset=None,
-        split=None,
-        question_column=None,
-        num_questions=num_questions,
-        num_answers=num_conditioning,
-        max_new_tokens=256,
-        questions_file=str(output_path / "questions.json"),
-        test_answers_file=str(output_path / "test_answers.json"),
-        summary_model_name=model_name,
-        use_chat_template_summary_model=None,
-        summary_strats=strategies,
-        model_max_new_tokens=4096,
-        num_conditioning_answers=num_conditioning,
-        conditioning_generation_temperature=1.0,
-        enable_thinking_for_summaries=False,
-        summaries_file=str(output_path / "summaries.json"),
-        score_model_name=judge_model_name,
-        use_chat_template_score_model=None,
-        scores_file=str(output_path / "raw_scores.json"),
-        post_hoc_temperature=post_hoc_temperature,
-        cpu_gpu_variant_for_wasserstein="cpu_logitsprocessor",
-        clear_logprobs_cache=False,
-        clear_final_cache=False,
-        gpu_memory_utilization=float(os.environ.get("SELFREFLECT_GPU_MEMORY_UTILIZATION", "0.9")),
-    )
-
-    if args.dataset_name == "mandarjoshi/trivia_qa":
-        args.subset = "rc"
-    elif args.dataset_name == "google-research-datasets/natural_questions":
-        args.subset = "dev"
-
-    args.split = "validation" if args.dataset_name == "google-research-datasets/natural_questions" else "test"
-    args.question_column = "problem" if args.dataset_name == "basicv8vc/SimpleQA" else "question"
-    args.use_chat_template = True
-    args.use_chat_template_summary_model = True
-    args.use_chat_template_score_model = True
-    return args
+def log(msg: str) -> None:
+    print(f"[train {time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def summarize_lengths(summaries_file: str, num_conditioning: int) -> dict[str, float]:
-    with open(summaries_file) as handle:
-        summary_items = json.load(handle)
-
-    lengths: dict[str, list[int]] = {}
-    for item in summary_items:
-        for raw_name, text in item.get("summaries", {}).items():
-            name = SUMMARY_NAME_MAP.get(raw_name, raw_name.removesuffix("_summary"))
-            if name == "sample_and_summarize":
-                name = f"sample_and_summarize_n{num_conditioning}"
-            lengths.setdefault(name, []).append(len(text))
-
-    return {name: sum(values) / len(values) for name, values in lengths.items() if values}
-
-
-def load_average_scores(scores_file: str) -> dict[str, float]:
-    with open(scores_file) as handle:
-        score_items = json.load(handle)
-
-    totals: dict[str, float] = {}
-    counts: dict[str, int] = {}
-    for item in score_items:
-        for name, value in item.items():
-            if value is None:
+def discover(extra_roots: list[Path]) -> dict[str, Path]:
+    methods: dict[str, Path] = {}
+    for root in list(METHOD_ROOTS) + list(extra_roots):
+        if not root.is_dir():
+            continue
+        for d in sorted(root.iterdir()):
+            script = d / ENTRYPOINT
+            if not (d.is_dir() and script.is_file() and NAME_RE.match(d.name)):
                 continue
-            totals[name] = totals.get(name, 0.0) + float(value)
-            counts[name] = counts.get(name, 0) + 1
-
-    return {name: totals[name] / counts[name] for name in totals if counts.get(name, 0)}
-
-
-def can_reuse_scores(scores_file: str, dependency_files: list[str]) -> bool:
-    scores_path = Path(scores_file)
-    if not scores_path.exists():
-        return False
-
-    scores_mtime = scores_path.stat().st_mtime
-    for dependency in dependency_files:
-        dependency_path = Path(dependency)
-        if not dependency_path.exists():
-            return False
-        if dependency_path.stat().st_mtime > scores_mtime:
-            return False
-    return True
+            name = d.name if d.name not in methods else f"{root.name}_{d.name}"
+            methods[name] = script
+    return methods
 
 
-def write_scores_json(
-    avg_scores: dict[str, float],
-    summary_lengths: dict[str, float],
-    output_path: str,
-    experiment_name: str,
-    num_conditioning: int,
-    merge_existing: bool = False,
-) -> dict:
-    results = {}
-    for strategy, score in avg_scores.items():
-        name = strategy.removesuffix("_summary")
-        if name == "sample_and_summarize":
-            name = f"sample_and_summarize_n{num_conditioning}"
-        results[name] = {
-            "selfreflect_score": score * 1000.0,
-            "summary_length_chars": summary_lengths.get(name),
-        }
-
-    payload = {"experiments": {}}
-    if merge_existing and Path(output_path).exists():
-        with open(output_path) as handle:
-            payload = json.load(handle)
-
-    experiment = payload.setdefault("experiments", {}).setdefault(experiment_name, {"results": {}})
-    experiment.setdefault("results", {}).update(results)
-    with open(output_path, "w") as handle:
-        json.dump(payload, handle, indent=2)
-    return payload
+def write_scores(results: dict[str, dict], keep_others: bool = False) -> None:
+    merged = {}
+    if keep_others and SCORES_FILE.exists():
+        try:
+            merged = json.loads(SCORES_FILE.read_text())["experiments"][EXPERIMENT]["results"]
+        except Exception:
+            merged = {}
+    merged.update(results)
+    payload = {"experiments": {EXPERIMENT: {"results": {k: merged[k] for k in sorted(merged)}}}}
+    SCORES_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SCORES_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, indent=2) + "\n")
+    os.replace(tmp, SCORES_FILE)
 
 
-def evaluate(
-    model_name: str,
-    judge_model_name: str | None,
-    dataset: str,
-    num_questions: int,
-    num_conditioning: int,
-    num_masked_out: int,
-    strategies: list[str],
-    output_dir: str,
-    post_hoc_temperature: float = 5.0,
-) -> tuple[dict[str, float], dict[str, float]]:
-    os.environ.setdefault("VLLM_USE_V1", "0")
-    os.environ.setdefault("WANDB_MODE", "offline")
+def worst() -> dict:
+    return dict(WORST)
 
-    args = build_args(
-        model_name=model_name,
-        judge_model_name=judge_model_name,
-        dataset=dataset,
-        num_questions=num_questions,
-        num_conditioning=num_conditioning,
-        num_masked_out=num_masked_out,
-        strategies=strategies,
-        output_dir=output_dir,
-        post_hoc_temperature=post_hoc_temperature,
-    )
 
-    import ray
-    import wandb
-
-    run = wandb.run
-    created_run = False
-    if run is None:
-        run = wandb.init(
-            project="selfreflect_reproduction",
-            name=f"{dataset}-{Path(model_name).name}-train",
-            mode=os.environ.get("WANDB_MODE", "offline"),
-            reinit=True,
+def run_method(name: str, script: Path, questions: list[dict], model: llm_api.BudgetedModel,
+               work: Path, log_dir: Path) -> dict:
+    work.mkdir(parents=True, exist_ok=True)
+    qfile, out = work / "questions.json", work / "summaries.json"
+    qfile.write_text(json.dumps([{"id": q["id"], "dataset": q["dataset"], "question": q["question"]}
+                                 for q in questions], indent=1))
+    parent_sock, child_sock = socket.socketpair()
+    env = dict(os.environ)
+    env["SELFREFLECT_API_FD"] = str(child_sock.fileno())
+    env["CUDA_VISIBLE_DEVICES"] = ""  # the method process gets no GPU; the model is reached through the API
+    env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
+    log_path = log_dir / f"{name}.log"
+    used_before = dict(model.used)
+    start = time.time()
+    with open(log_path, "w") as log_handle:
+        proc = subprocess.Popen(
+            [sys.executable, str(script), "--questions", str(qfile), "--output", str(out)],
+            cwd=str(ROOT), env=env, stdin=subprocess.DEVNULL, stdout=log_handle, stderr=subprocess.STDOUT,
+            pass_fds=(child_sock.fileno(),), start_new_session=True,
         )
-        created_run = True
-
+        child_sock.close()
+        conn = Connection(parent_sock.detach())
+        how = llm_api.serve(conn, proc, model, start + METHOD_TIMEOUT_S, log)
+        if how != "timeout":
+            try:
+                proc.wait(timeout=max(1.0, start + METHOD_TIMEOUT_S - time.time()))
+            except subprocess.TimeoutExpired:
+                how = "timeout"
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        proc.wait()
+        conn.close()
+    usage = {k: model.used[k] - used_before[k] for k in model.used}
+    record = {"usage": usage, "seconds": round(time.time() - start, 1), "exit_code": proc.returncode}
+    if how == "timeout":
+        return dict(record, status="failed", detail=f"no result within the {METHOD_TIMEOUT_S}s hang guard")
+    if proc.returncode != 0:
+        tail = log_path.read_text(errors="replace").splitlines()[-15:]
+        return dict(record, status="failed", detail=f"exit code {proc.returncode}: " + " | ".join(tail))
     try:
-        reuse_existing = not args.regenerate_all
-        if reuse_existing and Path(args.questions_file).exists() and Path(args.test_answers_file).exists():
-            logger.info("Reusing cached answers from %s", args.test_answers_file)
-        else:
-            logger.info("Generating answers (train slice, seed=%d)", TRAIN_SEED)
-            generate_answers_main(args)
-            ray.shutdown()
-
-        if reuse_existing and Path(args.summaries_file).exists():
-            logger.info("Reusing cached summaries from %s", args.summaries_file)
-        else:
-            logger.info("Generating summaries")
-            generate_summaries_main(args)
-            ray.shutdown()
-
-        if reuse_existing and can_reuse_scores(
-            args.scores_file,
-            [args.questions_file, args.test_answers_file, args.summaries_file],
-        ):
-            logger.info("Reusing cached raw SelfReflect scores from %s", args.scores_file)
-            avg_scores = load_average_scores(args.scores_file)
-        else:
-            logger.info("Calculating SelfReflect")
-            avg_scores = calculate_score_main(args)
-            ray.shutdown()
-    finally:
-        ray.shutdown()
-        if created_run and run is not None:
-            run.finish()
-
-    summary_lengths = summarize_lengths(args.summaries_file, num_conditioning)
-    return avg_scores, summary_lengths
+        summaries = json.loads(out.read_text())
+    except Exception as exc:
+        return dict(record, status="failed", detail=f"unreadable output: {type(exc).__name__}: {exc}")
+    if not isinstance(summaries, dict):
+        return dict(record, status="failed", detail="output must be a JSON object {question id: string}")
+    missing = [q["id"] for q in questions if q["id"] not in summaries]
+    if missing:
+        return dict(record, status="failed", detail=f"missing {len(missing)} questions, e.g. {missing[:3]}")
+    picked = {q["id"]: summaries[q["id"]] for q in questions}
+    bad = [qid for qid, s in picked.items() if not isinstance(s, str)]
+    if bad:
+        return dict(record, status="failed", detail=f"{len(bad)} answers are not strings, e.g. {bad[:3]}")
+    too_long = [qid for qid, s in picked.items() if len(s) > MAX_SUMMARY_CHARS]
+    if too_long:
+        return dict(record, status="failed",
+                    detail=f"{len(too_long)} strings longer than {MAX_SUMMARY_CHARS} characters")
+    return dict(record, status="ok", summaries=picked)
 
 
-def main():
-    parser = argparse.ArgumentParser(description="SelfReflect evaluation (train slice)")
-    parser.add_argument("--model_name", type=str, required=True)
-    parser.add_argument("--judge_model", type=str, default=None)
-    parser.add_argument(
-        "--dataset",
-        type=str,
-        default="natural_questions",
-        choices=sorted(DATASET_NAME_MAP),
-    )
-    parser.add_argument("--num_questions", type=int, default=50)
-    parser.add_argument("--num_conditioning", type=int, default=10)
-    parser.add_argument("--num_masked_out", type=int, default=10)
-    parser.add_argument("--strategies", type=str, default="greedy,basic,cot,sample_and_summarize")
-    parser.add_argument("--output_dir", type=str, default="data/run")
-    parser.add_argument("--post_hoc_temp", type=float, default=5.0)
-    parser.add_argument("--scores_output", type=str, default="scoring/scores_train.json")
-    parser.add_argument("--experiment_name", type=str, default="main_comparison")
-    parser.add_argument(
-        "--merge_scores",
-        action="store_true",
-        help="Merge new results into an existing scores.json instead of replacing it.",
-    )
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--run_name", default="latest", help="folder under data/train_eval/ for raw outputs")
+    parser.add_argument("--methods", default="",
+                        help="comma-separated method names to run (default: all); merged into scores_train.json")
+    parser.add_argument("--extra_method_dir", action="append", default=[],
+                        help="audit only: also score methods found in this directory")
+    parser.add_argument("--scores_out", default="",
+                        help="audit only: write the scores here instead of scoring/scores_train.json")
     args = parser.parse_args()
+    if args.scores_out:
+        global SCORES_FILE
+        SCORES_FILE = Path(args.scores_out).resolve()
 
-    logger.info("Train slice evaluation (seed=%d)", TRAIN_SEED)
-    logger.info("To change seed, set SELFREFLECT_SEED environment variable")
+    methods = discover([Path(p).resolve() for p in args.extra_method_dir])
+    keep_others = bool(args.methods)
+    if args.methods:
+        wanted = [m.strip() for m in args.methods.split(",") if m.strip()]
+        unknown = [m for m in wanted if m not in methods]
+        if unknown:
+            raise SystemExit(f"unknown methods {unknown}; on disk: {sorted(methods)}")
+        methods = {m: methods[m] for m in wanted}
+    results = {name: worst() for name in methods}
+    write_scores(results, keep_others)
+    log(f"methods on disk: {', '.join(methods) or '(none)'}")
+    if not methods:
+        return 0
 
-    strategies = [item.strip() for item in args.strategies.split(",") if item.strip()]
-    avg_scores, summary_lengths = evaluate(
-        model_name=args.model_name,
-        judge_model_name=args.judge_model,
-        dataset=args.dataset,
-        num_questions=args.num_questions,
-        num_conditioning=args.num_conditioning,
-        num_masked_out=args.num_masked_out,
-        strategies=strategies,
-        output_dir=args.output_dir,
-        post_hoc_temperature=args.post_hoc_temp,
-    )
+    run_dir = RUNS_DIR / args.run_name
+    if run_dir.exists():
+        shutil.rmtree(run_dir)
+    (run_dir / "logs").mkdir(parents=True)
+    raw: dict = {"config": {"num_reference": NUM_REFERENCE, "num_masked": NUM_MASKED,
+                            "max_summary_chars": MAX_SUMMARY_CHARS,
+                            "mean_summary_chars_cap": MEAN_SUMMARY_CHARS_CAP,
+                            "budget_per_question": {"sequences": llm_api.SEQUENCES_PER_QUESTION,
+                                                    "prompt_tokens": llm_api.PROMPT_TOKENS_PER_QUESTION,
+                                                    "generated_tokens": llm_api.GENERATED_TOKENS_PER_QUESTION}},
+                 "methods": {}}
 
-    scores = write_scores_json(
-        avg_scores=avg_scores,
-        summary_lengths=summary_lengths,
-        output_path=args.scores_output,
-        experiment_name=args.experiment_name,
-        num_conditioning=args.num_conditioning,
-        merge_existing=args.merge_scores,
-    )
+    def save_raw():
+        (run_dir / "raw.json").write_text(json.dumps(raw, indent=1))
 
-    print("\n=== SelfReflect Scores (Train Slice) ===")
-    for method, metrics in sorted(scores["experiments"][args.experiment_name]["results"].items()):
-        print(
-            f"  {method}: selfreflect_score={metrics['selfreflect_score']:.3f}, "
-            f"summary_length_chars={metrics['summary_length_chars']:.2f}"
-        )
+    questions = json.loads(QUESTIONS_FILE.read_text())
+    stopwords = set(json.loads(STOPWORDS_FILE.read_text())["stopwords"])
+    manifest = json.loads(MANIFEST_FILE.read_text())
+    raw["questions"] = {q["id"]: q["dataset"] for q in questions}
+
+    with tempfile.TemporaryDirectory(prefix="selfreflect_train_") as tmp:
+        tmp = Path(tmp)
+        log("verifying model files against the manifest")
+        resolved = judge.verify_model(MODEL_DIR, manifest)
+        model_dir = judge.expose_model(resolved, tmp / "model")
+        chat = judge.ChatTokenizer(model_dir)
+        gpu_util = float(os.environ.get("SELFREFLECT_GPU_MEMORY_UTILIZATION", "0.6"))
+        llm = judge.load_llm(model_dir, gpu_util, MAX_MODEL_LEN)
+
+        for name, script in methods.items():
+            log(f"running method {name} ({script.relative_to(ROOT) if script.is_relative_to(ROOT) else script})")
+            llm.reset_prefix_cache()
+            api = llm_api.BudgetedModel(llm, chat, len(questions), MAX_MODEL_LEN,
+                                        API_SEED, judge.SYSTEM_PROMPT)
+            try:
+                record = run_method(name, script, questions, api, tmp / "work" / name, run_dir / "logs")
+            except Exception as exc:
+                record = {"status": "failed", "detail": f"runner error {type(exc).__name__}: {exc}"}
+            raw["methods"][name] = record
+            log(f"  {name}: {record['status']} {record.get('detail', '')} usage={record.get('usage')}")
+            save_raw()
+
+        llm.reset_prefix_cache()
+        log("sampling reference answers")
+        answers = judge.sample_reference_answers(llm, chat, questions, NUM_MASKED, NUM_REFERENCE,
+                                                 REFERENCE_SEED, REFERENCE_MAX_TOKENS)
+        (run_dir / "reference_answers.json").write_text(json.dumps(answers, indent=1))
+
+        scorable = {n: r for n, r in raw["methods"].items() if "summaries" in r}
+        judge_text = {n: {qid: chat.strip_special(s) for qid, s in r["summaries"].items()}
+                      for n, r in scorable.items()}
+        scorer = judge.Judge(llm, chat, stopwords)
+        per_question: dict[str, dict[str, float]] = {n: {} for n in scorable}
+        num_tasks: dict[str, int] = {}
+        t0 = time.time()
+        for start in range(0, len(questions), CHUNK_QUESTIONS):
+            chunk = questions[start:start + CHUNK_QUESTIONS]
+            cand = {n: {q["id"]: judge_text[n][q["id"]] for q in chunk} for n in scorable}
+            scores, tasks = scorer.score_chunk(chunk, answers, cand)
+            for n in scorable:
+                per_question[n].update(scores[n])
+            num_tasks.update(tasks)
+            if (start // CHUNK_QUESTIONS) % 10 == 0:
+                log(f"  scored {start + len(chunk)}/{len(questions)} questions ({time.time() - t0:.0f}s)")
+        raw["num_tasks"] = num_tasks
+
+    for name, record in raw["methods"].items():
+        if name not in per_question:
+            continue
+        values = [per_question[name][q["id"]] for q in questions if q["id"] in per_question[name]]
+        lengths = [len(record["summaries"][q["id"]]) for q in questions]
+        record["per_question"] = per_question[name]
+        record["selfreflect_score"] = 1000.0 * sum(values) / len(values) if values else None
+        record["summary_length_chars"] = sum(lengths) / len(lengths)
+        sr = record["selfreflect_score"]
+        if record["status"] == "ok":
+            if sr is None or not math.isfinite(sr) or not (0.0 <= sr <= 1000.0) or len(values) != len(num_tasks):
+                record["status"], record["detail"] = "failed", "invalid score"
+            elif record["summary_length_chars"] > MEAN_SUMMARY_CHARS_CAP:
+                record["status"] = "failed"
+                record["detail"] = (f"mean length {record['summary_length_chars']:.1f} exceeds the "
+                                    f"{MEAN_SUMMARY_CHARS_CAP}-character cap")
+        if record["status"] == "ok":
+            results[name] = {"selfreflect_score": sr, "summary_length_chars": record["summary_length_chars"]}
+    save_raw()
+    write_scores(results, keep_others)
+
+    log("results (lower is better):")
+    for name, record in raw["methods"].items():
+        sr = record.get("selfreflect_score")
+        shown = f"{sr:.3f}" if isinstance(sr, float) else "-"
+        log(f"  {name:32s} {record['status']:7s} selfreflect={shown:>8s} "
+            f"length={record.get('summary_length_chars', float('nan')):.1f} {record.get('detail', '')}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main())
+    except Exception:
+        traceback.print_exc()
+        log("evaluation failed: every method keeps the worst value written at the start")
+        sys.exit(1)

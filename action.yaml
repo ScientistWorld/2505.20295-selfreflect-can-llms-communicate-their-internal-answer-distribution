@@ -1,8 +1,4 @@
-# Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 1
 test: false
-milestone: core_claim_plus
-notes: ""
+notes: "Hardening check: new SelfReflect hidden test (300 held-out NQ/TriviaQA/SimpleQA questions, N=50/M=10, methods via budgeted model API). Runs train reference, hidden-test audit (variants + shortcuts), train audit, then hidden-test reference -> scores_train/scores_test."

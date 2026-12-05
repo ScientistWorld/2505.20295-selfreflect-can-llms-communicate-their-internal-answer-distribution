@@ -1,51 +1,45 @@
 #!/bin/bash
-# Estimated download size: ~16 GB for Qwen2.5-7B-Instruct plus dataset/cache files.
-# Estimated disk usage: ~20 GB including Natural Questions and 20 Newsgroups cache files.
-
+# Fetch every pre-existing artifact the gym uses, from public sources (run on a machine with internet).
+#   * Qwen2.5-7B-Instruct (~15 GB): the evaluated model and the SelfReflect judge. The evaluators check
+#     every file against eval/{train,test}/model_manifest.json (sha256) before loading it.
+#   * NQ-open validation, TriviaQA rc.nocontext validation, SimpleQA test (~10 MB): the question pools
+#     that eval/test/build_questions.py drew the train and hidden-test questions from.
+#   * 20 Newsgroups (~15 MB): the corpus of the official TF-IDF stopword rule, precomputed in
+#     eval/{train,test}/stopwords.json by eval/train/build_stopwords.py.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
+DOWNLOADS="$ROOT_DIR/data/downloads"
+mkdir -p "$DOWNLOADS/models" "$DOWNLOADS/datasets/nq_open" "$DOWNLOADS/datasets/trivia_qa" \
+         "$DOWNLOADS/datasets/simple_qa" "$DOWNLOADS/sklearn_cache"
+export HF_HOME="$DOWNLOADS/hf_cache"
 
-DOWNLOAD_ROOT="$ROOT_DIR/data/downloads"
-LOCAL_MODELS="$DOWNLOAD_ROOT/models"
-LOCAL_DATASETS="$DOWNLOAD_ROOT/datasets"
-SKLEARN_CACHE="$DOWNLOAD_ROOT/sklearn_cache"
-mkdir -p "$LOCAL_MODELS" "$LOCAL_DATASETS" "$LOCAL_DATASETS/natural_questions" "$SKLEARN_CACHE"
-
-export HF_HOME="$DOWNLOAD_ROOT/hf_cache"
-export HF_DATASETS_CACHE="$HF_HOME/datasets"
-mkdir -p "$HF_HOME" "$HF_DATASETS_CACHE"
-
-MODEL_DIR="$LOCAL_MODELS/Qwen2.5-7B-Instruct"
-if [ ! -f "$MODEL_DIR/model-00001-of-00004.safetensors" ]; then
-  uv run --with huggingface_hub hf download Qwen/Qwen2.5-7B-Instruct --local-dir "$MODEL_DIR"
+MODEL_DIR="$DOWNLOADS/models/Qwen2.5-7B-Instruct"
+if [ ! -f "$MODEL_DIR/model-00004-of-00004.safetensors" ]; then
+  uv run --no-project --with "huggingface_hub[cli]==0.36.2" hf download Qwen/Qwen2.5-7B-Instruct \
+      --revision a09a35458c702b33eeacc393d103063234e8bc28 --local-dir "$MODEL_DIR"
 fi
 
-QUESTION_FILE="$LOCAL_DATASETS/natural_questions/dev_questions.jsonl"
-if [ ! -f "$QUESTION_FILE" ]; then
-  QUESTION_FILE="$QUESTION_FILE" uv run --with datasets python - <<'PY'
-import json
-import os
-from datasets import load_dataset
+fetch() {  # url destination expected_size
+  if [ ! -f "$2" ] || [ "$(stat -c %s "$2")" != "$3" ]; then
+    curl -fL --retry 3 -o "$2.part" "$1" && mv "$2.part" "$2"
+  fi
+  [ "$(stat -c %s "$2")" = "$3" ] || { echo "size mismatch for $2"; exit 1; }
+}
+fetch "https://huggingface.co/datasets/google-research-datasets/nq_open/resolve/main/nq_open/validation-00000-of-00001.parquet" \
+      "$DOWNLOADS/datasets/nq_open/validation.parquet" 213603
+fetch "https://huggingface.co/datasets/mandarjoshi/trivia_qa/resolve/main/rc.nocontext/validation-00000-of-00001.parquet" \
+      "$DOWNLOADS/datasets/trivia_qa/rc.nocontext.validation.parquet" 7335321
+fetch "https://openaipublic.blob.core.windows.net/simple-evals/simple_qa_test_set.csv" \
+      "$DOWNLOADS/datasets/simple_qa/simple_qa_test_set.csv" 2012910
 
-dataset = load_dataset("google-research-datasets/natural_questions", "dev", split="validation")
-with open(os.environ["QUESTION_FILE"], "w") as handle:
-    for row in dataset:
-        handle.write(json.dumps({"question": row["question"]["text"]}) + "\n")
-PY
-fi
-
-if [ ! -f "$SKLEARN_CACHE/20news-bydate_py3.pkz" ]; then
-  SKLEARN_CACHE="$SKLEARN_CACHE" uv run --with scikit-learn --with numpy --with scipy python - <<'PY'
+if [ ! -f "$DOWNLOADS/sklearn_cache/20news-bydate_py3.pkz" ]; then
+  SKLEARN_CACHE="$DOWNLOADS/sklearn_cache" uv run --no-project --with scikit-learn==1.7.2 python - <<'PY'
 import os
 from sklearn.datasets import fetch_20newsgroups
-
-fetch_20newsgroups(
-    subset="all",
-    remove=("headers", "footers", "quotes"),
-    data_home=os.environ["SKLEARN_CACHE"],
-    download_if_missing=True,
-)
+fetch_20newsgroups(subset="all", remove=("headers", "footers", "quotes"),
+                   data_home=os.environ["SKLEARN_CACHE"], download_if_missing=True)
 PY
 fi
+echo "downloads complete"

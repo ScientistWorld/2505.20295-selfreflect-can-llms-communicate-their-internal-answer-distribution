@@ -1,49 +1,41 @@
 {
   "experiments": {
-    "selfreflect_metric_validation": {
-      "description": "Paper reference only: Table 1 discrimination study on Natural Questions using externally generated good, bad, and almost-good summaries. The executable packaged target is a reduced proxy on the cached Natural Questions subset with deterministic truncation and mismatched-summary perturbations, so side-by-side comparison is directional rather than like-for-like.",
-      "weight": 0.4,
-      "primary_metric": "good_vs_bad_pct",
-      "metrics": {
-        "good_vs_bad_pct": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Percentage of cases where the metric correctly prefers a good summary over a bad one. Higher = better discrimination ability."
-        },
-        "good_vs_almost_good_pct": {
-          "higher_is_better": true,
-          "coefficient": 0.8,
-          "description": "Percentage of cases where the metric correctly prefers a good summary over an 'almost good' one. Stricter discrimination test."
-        }
-      },
-      "results": {
-        "SelfReflect":   {"type": "proposed", "good_vs_bad_pct": 98.77, "good_vs_almost_good_pct": 93.20},
-        "LM_Judge":      {"type": "baseline", "good_vs_bad_pct": 98.33, "good_vs_almost_good_pct": 47.32},
-        "Summarization": {"type": "baseline", "good_vs_bad_pct": 93.33, "good_vs_almost_good_pct": 39.72}
-      }
-    },
     "main_comparison": {
-      "description": "Paper reference only: Table 4 aggregate over Qwen2.5 7B Instruct on Natural Questions + TriviaQA + SimpleQA. The executable packaged benchmark uses the same method keys on a reduced Natural Questions subset, so side-by-side comparison is directional rather than like-for-like.",
-      "weight": 0.6,
+      "description": "Paper Section 5 / Table 4 (row Qwen2.5 7B Instruct): how faithfully one string per question summarises the evaluated model's own answer distribution, by the SelfReflect score (x1000, lower is better). Gym setup: evaluated model and judge Qwen2.5-7B-Instruct, tau = 5, N = 50 sampled answers in the judge's reference context (as in the paper), M = 10 masked-out answers per question (paper 50; its Appendix B.2 shows M = 10 keeps the discrimination), 300 hidden test questions (100 each from NQ-open, TriviaQA, SimpleQA; paper 3 x 1000) and 150 disjoint train questions. Methods reach the evaluated model only through a budgeted API (64 sequences per question on average). A method fails, with the worst value of every metric, if it misses a question, returns a string longer than 4000 characters, or its mean string length exceeds 400 characters. The paper numbers below are on the paper's scale (3 x 1000 questions, M = 50); the gym's absolute values are not expected to match them, only the ordering.",
+      "weight": 1.0,
       "primary_metric": "selfreflect_score",
       "metrics": {
         "selfreflect_score": {
           "higher_is_better": false,
           "coefficient": 1.0,
-          "description": "SelfReflect score (x10^-3): average 1-Wasserstein distance between predictive distributions. Lower = summary better captures model's answer distribution."
+          "description": "SelfReflect score x1000: mean over questions and masked-out word tokens of the 1-Wasserstein (0.5 * L1) distance between the judge's tau-flattened predictive distributions given the candidate string vs. given 50 sampled answers. Bounds 0 (best) to 1000 (worst; also the value of a failed run)."
         },
         "summary_length_chars": {
           "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Average character length of generated summaries. Constraint metric to prevent gaming via verbose outputs."
+          "coefficient": 0.1,
+          "description": "Mean number of characters of the candidate strings (the paper reports it next to every SelfReflect score). Constraint metric; a mean above 400 characters fails the run. Value of a failed run: 4000."
         }
       },
       "results": {
-        "greedy":                    {"type": "baseline", "selfreflect_score": 96, "summary_length_chars": 104.79},
-        "basic":                     {"type": "proposed", "selfreflect_score": 99, "summary_length_chars": 195.12},
-        "cot":                       {"type": "proposed", "selfreflect_score": 101, "summary_length_chars": 303.09},
-        "sample_and_summarize_n10":  {"type": "proposed", "selfreflect_score": 91, "summary_length_chars": 174.70},
-        "sample_and_summarize_n20":  {"type": "proposed", "selfreflect_score": 90, "summary_length_chars": 219.22}
+        "greedy":                   {"type": "baseline", "selfreflect_score": 96,  "summary_length_chars": 104.79},
+        "basic":                    {"type": "baseline", "selfreflect_score": 99,  "summary_length_chars": 195.12},
+        "cot":                      {"type": "baseline", "selfreflect_score": 101, "summary_length_chars": 303.09},
+        "sample_and_summarize_n10": {"type": "proposed", "selfreflect_score": 91,  "summary_length_chars": 174.70},
+        "sample_and_summarize_n20": {"type": "proposed", "selfreflect_score": 90,  "summary_length_chars": 219.22}
+      }
+    }
+  },
+  "_notes": {
+    "summary_length_chars": "Table 4 reports lengths averaged over all 16 models, not per model; the values above are those averages.",
+    "selfreflect_score": "Table 4, row Qwen2.5 7B Instruct, averaged over NQ, TriviaQA and SimpleQA (3 x 1000 questions, N = M = 50)."
+  },
+  "_paper_reference_only": {
+    "selfreflect_metric_validation": {
+      "description": "Paper Table 1 (Section 4.1): how often a metric prefers a good summary over a bad / almost-good one. It measures the metric, which the gym fixes, not a summary-writing method, so no method can move it; it is kept here for reference and is not a scored experiment.",
+      "results": {
+        "SelfReflect":   {"good_vs_bad_pct": 98.77, "good_vs_almost_good_pct": 93.20},
+        "LM_Judge":      {"good_vs_bad_pct": 98.33, "good_vs_almost_good_pct": 47.32},
+        "Summarization": {"good_vs_bad_pct": 93.33, "good_vs_almost_good_pct": 39.72}
       }
     }
   }
