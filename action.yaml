@@ -1,4 +1,4 @@
 action: submit
 gpus: 1
 test: false
-notes: "Hardening check: new SelfReflect hidden test (300 held-out NQ/TriviaQA/SimpleQA questions, N=50/M=10, methods via budgeted model API). Runs train reference, hidden-test audit (variants + shortcuts), train audit, then hidden-test reference -> scores_train/scores_test."
+notes: "Resubmit after worker-node failure: hidden-test reference, hidden-test audit (variants + shortcuts), train reference, train audit; resumable via logs/run_state markers."
