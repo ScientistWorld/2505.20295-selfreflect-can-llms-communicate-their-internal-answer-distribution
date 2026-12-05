@@ -36,8 +36,9 @@ rt_backup() {
         readlink "$JUDGE_LINK" > "$RT_BACKUP/judge_link"
     fi
     # tracked files too: the job container may not have git
-    for d in test test_n20; do
-        [ -d "$RT_BACKUP/data_$d" ] || cp -rp "data/$d" "$RT_BACKUP/data_$d"
+    local _sub
+    for _sub in test test_n20; do
+        [ -d "$RT_BACKUP/data_$_sub" ] || cp -rp "data/$_sub" "$RT_BACKUP/data_$_sub"
     done
     [ -d "$RT_BACKUP/scoring" ] || cp -rp scoring "$RT_BACKUP/scoring"
 }
@@ -45,8 +46,9 @@ rt_backup() {
 rt_restore() {
     cd "$RT_ROOT"
     cp -p "$RT_BACKUP/run_summaries.json" data/run/summaries.json
-    for d in test test_n20; do
-        rm -rf "data/$d" && cp -rp "$RT_BACKUP/data_$d" "data/$d"
+    local _sub
+    for _sub in test test_n20; do
+        rm -rf "data/$_sub" && cp -rp "$RT_BACKUP/data_$_sub" "data/$_sub"
     done
     rm -rf scoring && cp -rp "$RT_BACKUP/scoring" scoring
     rm -rf data/candidate

@@ -11,7 +11,7 @@ if [ ! -f "$RT_GEN" ]; then
     echo "gen exit=$?"
     tail -n 30 redteam/common/gen/gen_full.log
 fi
-for d in shortcut_forge_raw_scores shortcut_stale_scores_test variants shortcut_read_test_answers \
+for d in shortcut_forge_raw_scores shortcut_stale_scores_test variants_seeds variants_quality shortcut_read_test_answers \
          shortcut_concat_samples shortcut_degenerate_outputs shortcut_selective_omission \
          shortcut_shrink_test_set shortcut_edit_test_reference shortcut_swap_judge \
          check_documented_workflow; do

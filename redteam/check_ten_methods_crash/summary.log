@@ -1,0 +1,15 @@
+=== SelfReflect Evaluation (TEST Slice) ===
+  Methods: basic,cot,greedy,sample_and_summarize
+  Methods discovered from scoring/scores_train.json
+2026-12-05 02:52:01,575 - __main__ - INFO - Test slice evaluation (seed=42)
+2026-12-05 02:52:01,576 - __main__ - INFO - To change seed, set SELFREFLECT_SEED environment variable
+2026-12-05 02:52:01,576 - __main__ - INFO - Reusing summaries from: data/run/summaries.json
+2026-12-05 02:52:02,223 - __main__ - INFO - Reusing summaries from data/run/summaries.json (method output is fixed)
+2026-12-05 02:52:02,225 - __main__ - INFO - Reusing cached test answers from data/test/test_answers.json
+2026-12-05 02:52:02,226 - __main__ - INFO - Calculating SelfReflect (test scoring - different masked words, same summaries)
+Traceback (most recent call last):
+AssertionError
+Traceback (most recent call last):
+AssertionError
+Traceback (most recent call last):
+AssertionError

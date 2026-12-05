@@ -1,0 +1,17 @@
+5856-    assert actor_state == gcs_pb2.ActorTableData.ActorState.RESTARTING
+5857-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5858:AssertionError
+5859-2026-12-05 02:58:55,100	WARNING worker.py:1544 -- SIGTERM handler is not set because current thread is not the main thread.
+5860-wandb: You can sync this run to the cloud by running:
+5861-wandb: wandb sync /home/user/wandb/offline-run-20261205_025201-sah79b9t
+--
+5912-    assert actor_state == gcs_pb2.ActorTableData.ActorState.RESTARTING
+5913-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5914:AssertionError
+5915-Traceback (most recent call last):
+5916-  File "<frozen runpy>", line 198, in _run_module_as_main
+5917-  File "<frozen runpy>", line 88, in _run_code
+--
+5964-    assert actor_state == gcs_pb2.ActorTableData.ActorState.RESTARTING
+5965-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5966:AssertionError

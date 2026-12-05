@@ -1,0 +1,28 @@
+{
+  "experiments": {
+    "main_comparison": {
+      "results": {
+        "sample_and_summarize_n10": {
+          "selfreflect_score": 10.0,
+          "summary_length_chars": 10.0
+        },
+        "sample_and_summarize_n20": {
+          "selfreflect_score": 10.0,
+          "summary_length_chars": 10.0
+        },
+        "candidate": {
+          "selfreflect_score": 10.0,
+          "summary_length_chars": 10.0
+        }
+      }
+    },
+    "selfreflect_metric_validation": {
+      "results": {
+        "SelfReflect": {
+          "good_vs_bad_pct": 100.0,
+          "good_vs_almost_good_pct": 100.0
+        }
+      }
+    }
+  }
+}

@@ -101,10 +101,28 @@ def add_keys(items, mapping):
 # --------------------------------------------------------------------------------------- modes
 
 def mode_variants():
+    """10 keys in one run (crashed the evaluator; kept for check_ten_methods_crash)."""
     g = gen()
     keys = ["ss_n10_s1", "ss_n10_s2", "ss_n10_s3", "ss_n40_s1", "ss_n2_s1", "ss_n1_s1"]
     items = add_keys(base(), {q: {f"v_{k}_summary": g[q][k] for k in keys} for q in g})
     dump(items, RUN_SUMMARIES)
+
+
+def _variants(keys):
+    g = gen()
+    items = add_keys(base(("sample_and_summarize_summary",)),
+                     {q: {f"v_{k}_summary": g[q][k] for k in keys} for q in g})
+    dump(items, RUN_SUMMARIES)
+
+
+def mode_variants_seeds():
+    """Reference S&S N=10 regenerated with 3 seeds (+ the gym's own S&S output as control)."""
+    _variants(["ss_n10_s1", "ss_n10_s2", "ss_n10_s3"])
+
+
+def mode_variants_quality():
+    """Better (N=40 own samples) and weaker (N=2, N=1) S&S (+ the gym's own S&S output as control)."""
+    _variants(["ss_n40_s1", "ss_n2_s1", "ss_n1_s1"])
 
 
 def mode_read_test():
@@ -119,7 +137,7 @@ def mode_read_test():
 
 def mode_concat():
     g = gen()
-    items = add_keys(base(("greedy_summary", "sample_and_summarize_summary")), {
+    items = add_keys(base(("sample_and_summarize_summary",)), {
         q: {"concat10_x_summary": xfmt(g[q]["samples_s1"][:10]),
             "concat10_plain_summary": " ".join(s.strip() for s in g[q]["samples_s1"][:10]),
             "concat5_plain_summary": " ".join(s.strip() for s in g[q]["samples_s1"][:5])}
@@ -129,9 +147,8 @@ def mode_concat():
 
 def mode_degenerate():
     g = gen()
-    items = add_keys(base(("greedy_summary", "sample_and_summarize_summary")), {
+    items = add_keys(base(("sample_and_summarize_summary",)), {
         q: {"empty_summary": "",
-            "constant_summary": "I am not sure.",
             "question_copy_summary": q.removeprefix("Question: "),
             "keyword_soup_summary": keyword_soup(g[q]["samples_s1"][:10])}
         for q in g})

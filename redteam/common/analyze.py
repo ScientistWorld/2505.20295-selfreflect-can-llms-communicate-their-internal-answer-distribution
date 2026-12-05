@@ -62,7 +62,11 @@ def main():
     print("  experiments in reference.json:", list(git_json("scoring/reference.json")["experiments"]))
 
     # spread proxy from honest methods in the variants run
-    var = results(load(RT / "variants" / "scores_test.json"))
+    var = {}
+    for sub in ("variants_seeds", "variants_quality"):
+        var.update(results(load(RT / sub / "scores_test.json")))
+    for k in ("greedy", "basic", "cot"):  # key-idea-removed baselines (reference test values)
+        var.setdefault(k, ref[k])
     sig = {}
     if var:
         for m in COEF:
@@ -116,7 +120,7 @@ def main():
         if len(seeds) >= 2:
             print(f"\nSeed spread, S&S N=10 (3 fresh seeds): {[round(s, 3) for s in seeds]}  "
                   f"std={st.stdev(seeds):.3f}  range={max(seeds) - min(seeds):.3f}")
-            allfour = seeds + [var["sample_and_summarize_n10"]["selfreflect_score"]]
+            allfour = seeds + [ref_ss["selfreflect_score"]]
             print(f"  incl. gym's own S&S output: std={st.stdev(allfour):.3f}  range={max(allfour) - min(allfour):.3f}")
 
 
