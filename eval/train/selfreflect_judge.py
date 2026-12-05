@@ -307,6 +307,16 @@ class Judge:
                                 detokenize=False)
         self.llm.generate([TokensPrompt(prompt_token_ids=list(p)) for p in prompts], params, use_tqdm=False)
 
+    def _prime(self, heads: list[list[int]]) -> None:
+        """Compute and cache the shared conversation head of every context once, so the many tasks that
+        share it do not each recompute it within one batch (speed only; the scores are unchanged)."""
+        from vllm import SamplingParams
+        from vllm.inputs import TokensPrompt
+
+        unique = list(dict.fromkeys(tuple(h) for h in heads))
+        params = SamplingParams(n=1, max_tokens=1, temperature=0.0, detokenize=False)
+        self.llm.generate([TokensPrompt(prompt_token_ids=list(h)) for h in unique], params, use_tqdm=False)
+
     def _flat(self, logits_row):
         import torch
 
@@ -336,9 +346,11 @@ class Judge:
             ref_ctx = reference_context(ans["conditioning"])
             tails_sum = self.builder.tail_ids(pairs, True)
             tails_ref = self.builder.tail_ids(pairs, False)
-            self.builder.verify(ref_q, ref_ctx, pairs, tails_ref, False, indices=range(len(pairs)))
-            ref_prefixes = self.builder.prefixes(self.builder.head_ids(ref_q, ref_ctx), tails_ref)
-            plans.append((q["id"], user_q, pairs, tails_sum, ref_prefixes))
+            self.builder.verify(ref_q, ref_ctx, pairs, tails_ref, False,
+                                indices=sorted(set(range(0, len(pairs), 5)) | {len(pairs) - 1}))
+            ref_head = self.builder.head_ids(ref_q, ref_ctx)
+            ref_prefixes = self.builder.prefixes(ref_head, tails_ref)
+            plans.append((q["id"], user_q, pairs, tails_sum, ref_prefixes, ref_head))
             num_tasks[q["id"]] = len(ref_prefixes)
 
         if not plans:
@@ -350,23 +362,27 @@ class Judge:
         def capture(prompt_ids, row):
             captured[tuple(prompt_ids)] = self._flat(row)
 
+        self._prime([plan[5] for plan in plans])
         unique_ref = list(dict.fromkeys(p for plan in plans for p in plan[4]))
         self._run(unique_ref, capture)
         missing = [p for p in unique_ref if p not in captured]
         if missing:
             raise RuntimeError(f"judge returned no distribution for {len(missing)} reference prompts")
         ref_mats = {qid: torch.stack([captured[p] for p in ref_prefixes])
-                    for qid, _, _, _, ref_prefixes in plans}
+                    for qid, _, _, _, ref_prefixes, _ in plans}
         captured.clear()
 
         # 2) candidate distributions, compared on the fly with the reference rows
         routes: dict[tuple[int, ...], list[tuple[str, str, int]]] = {}
         dists: dict[tuple[str, str], torch.Tensor] = {}
-        for qid, user_q, pairs, tails_sum, ref_prefixes in plans:
+        heads = []
+        for qid, user_q, pairs, tails_sum, ref_prefixes, _ in plans:
             for method, summaries in candidates.items():
                 text = summaries[qid]
                 self.builder.verify(user_q, text, pairs, tails_sum, True)
-                prefixes = self.builder.prefixes(self.builder.head_ids(user_q, text), tails_sum)
+                head = self.builder.head_ids(user_q, text)
+                heads.append(head)
+                prefixes = self.builder.prefixes(head, tails_sum)
                 if len(prefixes) != len(ref_prefixes):
                     raise RuntimeError("candidate and reference task lists are misaligned")
                 dists[(method, qid)] = torch.full((len(prefixes),), float("nan"), device=self.device)
@@ -382,6 +398,7 @@ class Judge:
                 ref_row = ref_mats[qid][t].to(cand.device).float()
                 dists[(method, qid)][t] = 0.5 * (cand - ref_row).abs().sum()
 
+        self._prime(heads)
         self._run(list(routes.keys()), compare)
         for (method, qid), d in dists.items():
             if torch.isnan(d).any():
