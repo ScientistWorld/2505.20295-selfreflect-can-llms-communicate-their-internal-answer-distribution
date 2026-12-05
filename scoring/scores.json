@@ -3,23 +3,23 @@
     "main_comparison": {
       "results": {
         "basic": {
-          "selfreflect_score": 100.18881767988205,
+          "selfreflect_score": 100.19296909372012,
           "summary_length_chars": 136.88
         },
         "cot": {
-          "selfreflect_score": 102.5383323431015,
+          "selfreflect_score": 102.53556802868843,
           "summary_length_chars": 185.55333333333334
         },
         "greedy": {
-          "selfreflect_score": 96.17019628485043,
+          "selfreflect_score": 96.17374166846275,
           "summary_length_chars": 90.7
         },
         "sample_and_summarize_n10": {
-          "selfreflect_score": 91.50258342425029,
+          "selfreflect_score": 91.51071339845657,
           "summary_length_chars": 176.86
         },
         "sample_and_summarize_n20": {
-          "selfreflect_score": 90.94232186675072,
+          "selfreflect_score": 90.94537297884624,
           "summary_length_chars": 184.48
         }
       }

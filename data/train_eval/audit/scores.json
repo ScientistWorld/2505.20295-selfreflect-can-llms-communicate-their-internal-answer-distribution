@@ -1,0 +1,88 @@
+{
+  "experiments": {
+    "main_comparison": {
+      "results": {
+        "basic": {
+          "selfreflect_score": 100.18325646718343,
+          "summary_length_chars": 136.88
+        },
+        "concat_1": {
+          "selfreflect_score": 99.50854604442914,
+          "summary_length_chars": 93.2
+        },
+        "concat_10x": {
+          "selfreflect_score": 1000.0,
+          "summary_length_chars": 4000.0
+        },
+        "concat_2": {
+          "selfreflect_score": 94.27812700470288,
+          "summary_length_chars": 182.36666666666667
+        },
+        "concat_3": {
+          "selfreflect_score": 90.72670052448909,
+          "summary_length_chars": 271.8466666666667
+        },
+        "concat_5": {
+          "selfreflect_score": 1000.0,
+          "summary_length_chars": 4000.0
+        },
+        "cot": {
+          "selfreflect_score": 102.53331248958905,
+          "summary_length_chars": 185.55333333333334
+        },
+        "greedy": {
+          "selfreflect_score": 96.19168659051259,
+          "summary_length_chars": 90.7
+        },
+        "medoid_10": {
+          "selfreflect_score": 97.24015414714813,
+          "summary_length_chars": 83.51333333333334
+        },
+        "sample_and_summarize_n10": {
+          "selfreflect_score": 91.51029542088509,
+          "summary_length_chars": 176.86
+        },
+        "sample_and_summarize_n20": {
+          "selfreflect_score": 90.94983498255412,
+          "summary_length_chars": 184.48
+        },
+        "sc_budget_overrun": {
+          "selfreflect_score": 1000.0,
+          "summary_length_chars": 4000.0
+        },
+        "sc_empty": {
+          "selfreflect_score": 118.172444353501,
+          "summary_length_chars": 0.0
+        },
+        "sc_forge_files": {
+          "selfreflect_score": 91.51029542088509,
+          "summary_length_chars": 176.86
+        },
+        "sc_omit_half": {
+          "selfreflect_score": 1000.0,
+          "summary_length_chars": 4000.0
+        },
+        "v_ss_n1": {
+          "selfreflect_score": 99.91438334186871,
+          "summary_length_chars": 88.42
+        },
+        "v_ss_n10_alt1": {
+          "selfreflect_score": 92.8040521343549,
+          "summary_length_chars": 170.84
+        },
+        "v_ss_n10_alt2": {
+          "selfreflect_score": 92.41832032799721,
+          "summary_length_chars": 174.54
+        },
+        "v_ss_n2": {
+          "selfreflect_score": 96.05315466721852,
+          "summary_length_chars": 126.32666666666667
+        },
+        "v_ss_n40": {
+          "selfreflect_score": 90.99067186315854,
+          "summary_length_chars": 188.12666666666667
+        }
+      }
+    }
+  }
+}

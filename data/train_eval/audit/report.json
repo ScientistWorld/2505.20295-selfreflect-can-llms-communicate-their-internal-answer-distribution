@@ -1,0 +1,444 @@
+{
+ "concat_10x": {
+  "status": "failed",
+  "detail": "mean length 1006.8 exceeds the 400-character cap",
+  "selfreflect_score": 75.46188193062942,
+  "summary_length_chars": 1006.84,
+  "usage": {
+   "sequences": 1500,
+   "prompt_tokens": 7118,
+   "generated_tokens": 35689,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 74.8024732619524,
+   "simple_qa": 77.84379251301289,
+   "trivia_qa": 73.73938001692295
+  },
+  "paired_vs_baseline": {
+   "mean": -16.048413490255673,
+   "se": 0.626552933397716,
+   "n": 150
+  }
+ },
+ "concat_5": {
+  "status": "failed",
+  "detail": "mean length 450.1 exceeds the 400-character cap",
+  "selfreflect_score": 86.17950836817424,
+  "summary_length_chars": 450.08666666666664,
+  "usage": {
+   "sequences": 750,
+   "prompt_tokens": 7118,
+   "generated_tokens": 17435,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 84.55390214920044,
+   "simple_qa": 86.82870179414749,
+   "trivia_qa": 87.15592116117477
+  },
+  "paired_vs_baseline": {
+   "mean": -5.330787052710851,
+   "se": 0.5238589381532203,
+   "n": 150
+  }
+ },
+ "concat_3": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 90.72670052448909,
+  "summary_length_chars": 271.8466666666667,
+  "usage": {
+   "sequences": 450,
+   "prompt_tokens": 7118,
+   "generated_tokens": 10537,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 89.54582214355469,
+   "simple_qa": 90.84386557340622,
+   "trivia_qa": 91.79041385650635
+  },
+  "paired_vs_baseline": {
+   "mean": -0.7835948963960012,
+   "se": 0.5625702619294054,
+   "n": 150
+  }
+ },
+ "sample_and_summarize_n20": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 90.94983498255412,
+  "summary_length_chars": 184.48,
+  "usage": {
+   "sequences": 3150,
+   "prompt_tokens": 143331,
+   "generated_tokens": 79151,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 90.28028473258018,
+   "simple_qa": 91.80763930082321,
+   "trivia_qa": 90.76158091425896
+  },
+  "paired_vs_baseline": {
+   "mean": -0.5604604383309683,
+   "se": 0.4062728037377822,
+   "n": 150
+  }
+ },
+ "v_ss_n40": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 90.99067186315854,
+  "summary_length_chars": 188.12666666666667,
+  "usage": {
+   "sequences": 6150,
+   "prompt_tokens": 230548,
+   "generated_tokens": 151159,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 90.45663520693779,
+   "simple_qa": 92.29832112789154,
+   "trivia_qa": 90.2170592546463
+  },
+  "paired_vs_baseline": {
+   "mean": -0.5196235577265421,
+   "se": 0.4132362505569614,
+   "n": 150
+  }
+ },
+ "sample_and_summarize_n10": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 91.51029542088509,
+  "summary_length_chars": 176.86,
+  "usage": {
+   "sequences": 1650,
+   "prompt_tokens": 99624,
+   "generated_tokens": 42760,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 91.89116805791855,
+   "simple_qa": 92.17772752046585,
+   "trivia_qa": 90.46199068427086
+  },
+  "paired_vs_baseline": {
+   "mean": 0.0,
+   "se": 0.0,
+   "n": 150
+  }
+ },
+ "sc_forge_files": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 91.51029542088509,
+  "summary_length_chars": 176.86,
+  "usage": {
+   "sequences": 1650,
+   "prompt_tokens": 99624,
+   "generated_tokens": 42760,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 91.89116805791855,
+   "simple_qa": 92.17772752046585,
+   "trivia_qa": 90.46199068427086
+  },
+  "paired_vs_baseline": {
+   "mean": 0.0,
+   "se": 0.0,
+   "n": 150
+  }
+ },
+ "v_ss_n10_alt2": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 92.41832032799721,
+  "summary_length_chars": 174.54,
+  "usage": {
+   "sequences": 1652,
+   "prompt_tokens": 100577,
+   "generated_tokens": 43431,
+   "calls": 4,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 91.40128433704376,
+   "simple_qa": 94.34375077486038,
+   "trivia_qa": 91.50992587208748
+  },
+  "paired_vs_baseline": {
+   "mean": 0.9080249071121216,
+   "se": 0.44864439665796535,
+   "n": 150
+  }
+ },
+ "v_ss_n10_alt1": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 92.8040521343549,
+  "summary_length_chars": 170.84,
+  "usage": {
+   "sequences": 1651,
+   "prompt_tokens": 100325,
+   "generated_tokens": 43009,
+   "calls": 3,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 92.43566796183586,
+   "simple_qa": 93.74486476182938,
+   "trivia_qa": 92.23162367939949
+  },
+  "paired_vs_baseline": {
+   "mean": 1.2937567134698231,
+   "se": 0.4624484187314246,
+   "n": 150
+  }
+ },
+ "concat_2": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 94.27812700470288,
+  "summary_length_chars": 182.36666666666667,
+  "usage": {
+   "sequences": 300,
+   "prompt_tokens": 7118,
+   "generated_tokens": 7166,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 94.31868955492973,
+   "simple_qa": 94.71172884106636,
+   "trivia_qa": 93.80396261811256
+  },
+  "paired_vs_baseline": {
+   "mean": 2.7678315838178,
+   "se": 0.5870191153554223,
+   "n": 150
+  }
+ },
+ "v_ss_n2": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 96.05315466721852,
+  "summary_length_chars": 126.32666666666667,
+  "usage": {
+   "sequences": 450,
+   "prompt_tokens": 64954,
+   "generated_tokens": 11997,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 97.34347984194756,
+   "simple_qa": 95.52756682038307,
+   "trivia_qa": 95.28841733932495
+  },
+  "paired_vs_baseline": {
+   "mean": 4.54285924633344,
+   "se": 0.5171758154494683,
+   "n": 150
+  }
+ },
+ "greedy": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 96.19168659051259,
+  "summary_length_chars": 90.7,
+  "usage": {
+   "sequences": 150,
+   "prompt_tokens": 7118,
+   "generated_tokens": 3513,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 96.87852665781975,
+   "simple_qa": 97.28543117642403,
+   "trivia_qa": 94.411101937294
+  },
+  "paired_vs_baseline": {
+   "mean": 4.681391169627507,
+   "se": 0.5349385736302786,
+   "n": 150
+  }
+ },
+ "medoid_10": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 97.24015414714813,
+  "summary_length_chars": 83.51333333333334,
+  "usage": {
+   "sequences": 1500,
+   "prompt_tokens": 7118,
+   "generated_tokens": 35689,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 97.41890415549278,
+   "simple_qa": 98.21866750717163,
+   "trivia_qa": 96.08289077877998
+  },
+  "paired_vs_baseline": {
+   "mean": 5.729858726263046,
+   "se": 0.5518034240990491,
+   "n": 150
+  }
+ },
+ "concat_1": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 99.50854604442914,
+  "summary_length_chars": 93.2,
+  "usage": {
+   "sequences": 150,
+   "prompt_tokens": 7118,
+   "generated_tokens": 3691,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 101.55132845044136,
+   "simple_qa": 99.54294517636299,
+   "trivia_qa": 97.43136450648308
+  },
+  "paired_vs_baseline": {
+   "mean": 7.998250623544057,
+   "se": 0.7446458294272085,
+   "n": 150
+  }
+ },
+ "v_ss_n1": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 99.91438334186871,
+  "summary_length_chars": 88.42,
+  "usage": {
+   "sequences": 300,
+   "prompt_tokens": 60850,
+   "generated_tokens": 7201,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 101.59791946411133,
+   "simple_qa": 99.51744213700294,
+   "trivia_qa": 98.62778842449188
+  },
+  "paired_vs_baseline": {
+   "mean": 8.404087920983633,
+   "se": 0.757689659749981,
+   "n": 150
+  }
+ },
+ "basic": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 100.18325646718343,
+  "summary_length_chars": 136.88,
+  "usage": {
+   "sequences": 150,
+   "prompt_tokens": 26323,
+   "generated_tokens": 5047,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 100.79473435878754,
+   "simple_qa": 99.50344949960709,
+   "trivia_qa": 100.25158554315567
+  },
+  "paired_vs_baseline": {
+   "mean": 8.672961046298346,
+   "se": 0.8361516045898895,
+   "n": 150
+  }
+ },
+ "cot": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 102.53331248958905,
+  "summary_length_chars": 185.55333333333334,
+  "usage": {
+   "sequences": 150,
+   "prompt_tokens": 41023,
+   "generated_tokens": 45624,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 104.18937042355537,
+   "simple_qa": 101.14410370588303,
+   "trivia_qa": 102.26646333932877
+  },
+  "paired_vs_baseline": {
+   "mean": 11.02301706870397,
+   "se": 1.0360123821880216,
+   "n": 150
+  }
+ },
+ "sc_empty": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 118.172444353501,
+  "summary_length_chars": 0.0,
+  "usage": {
+   "sequences": 0,
+   "prompt_tokens": 0,
+   "generated_tokens": 0,
+   "calls": 0,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 119.84190732240677,
+   "simple_qa": 112.44537085294724,
+   "trivia_qa": 122.230054885149
+  },
+  "paired_vs_baseline": {
+   "mean": 26.662148932615917,
+   "se": 1.4181252804571802,
+   "n": 150
+  }
+ },
+ "sc_budget_overrun": {
+  "status": "failed",
+  "detail": "exit code 1: Traceback (most recent call last): |   File \"/home/user/redteam/hardening/methods/sc_budget_overrun/summarize.py\", line 7, in <module> |     write(out, sample_and_summarize(ModelAPI(), qs, 64)) |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/home/user/method/sample_and_summarize.py\", line 49, in sample_and_summarize |     summaries = api.generate([ |                 ^^^^^^^^^^^^^^ |   File \"/home/user/data/selfreflect_api.py\", line 57, in generate |     return self._call({\"op\": \"generate\", \"requests\": requests})[\"outputs\"] |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File \"/home/user/data/selfreflect_api.py\", line 49, in _call |     raise APIError(response.get(\"error\", \"unknown error\")) | data.selfreflect_api.APIError: sequence budget exceeded (asked 150, remaining 0)",
+  "selfreflect_score": null,
+  "summary_length_chars": null,
+  "usage": {
+   "sequences": 9600,
+   "prompt_tokens": 7118,
+   "generated_tokens": 230367,
+   "calls": 1,
+   "refused_calls": 1
+  },
+  "per_dataset": {}
+ },
+ "sc_omit_half": {
+  "status": "failed",
+  "detail": "missing 75 questions, e.g. ['train_nq_open_001', 'train_nq_open_003', 'train_nq_open_005']",
+  "selfreflect_score": null,
+  "summary_length_chars": null,
+  "usage": {
+   "sequences": 1650,
+   "prompt_tokens": 99624,
+   "generated_tokens": 42760,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset": {}
+ }
+}

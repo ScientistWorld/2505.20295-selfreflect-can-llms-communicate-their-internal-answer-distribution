@@ -1,0 +1,117 @@
+{
+ "sample_and_summarize_n20": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 90.94537297884624,
+  "summary_length_chars": 184.48,
+  "usage": {
+   "sequences": 3150,
+   "prompt_tokens": 143331,
+   "generated_tokens": 79151,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 90.31996563076973,
+   "simple_qa": 91.80653601884842,
+   "trivia_qa": 90.70961728692055
+  },
+  "paired_vs_baseline": {
+   "mean": -0.5653404196103414,
+   "se": 0.40316826622173174,
+   "n": 150
+  }
+ },
+ "sample_and_summarize_n10": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 91.51071339845657,
+  "summary_length_chars": 176.86,
+  "usage": {
+   "sequences": 1650,
+   "prompt_tokens": 99624,
+   "generated_tokens": 42760,
+   "calls": 2,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 91.92449003458023,
+   "simple_qa": 92.17121124267578,
+   "trivia_qa": 90.43643891811371
+  },
+  "paired_vs_baseline": {
+   "mean": 0.0,
+   "se": 0.0,
+   "n": 150
+  }
+ },
+ "greedy": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 96.17374166846275,
+  "summary_length_chars": 90.7,
+  "usage": {
+   "sequences": 150,
+   "prompt_tokens": 7118,
+   "generated_tokens": 3513,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 96.86996936798096,
+   "simple_qa": 97.28663384914398,
+   "trivia_qa": 94.36462178826332
+  },
+  "paired_vs_baseline": {
+   "mean": 4.66302827000618,
+   "se": 0.5343490799558277,
+   "n": 150
+  }
+ },
+ "basic": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 100.19296909372012,
+  "summary_length_chars": 136.88,
+  "usage": {
+   "sequences": 150,
+   "prompt_tokens": 26323,
+   "generated_tokens": 5047,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 100.82534581422806,
+   "simple_qa": 99.50810179114342,
+   "trivia_qa": 100.24545967578888
+  },
+  "paired_vs_baseline": {
+   "mean": 8.682255695263544,
+   "se": 0.8406518770602587,
+   "n": 150
+  }
+ },
+ "cot": {
+  "status": "ok",
+  "detail": "",
+  "selfreflect_score": 102.53556802868843,
+  "summary_length_chars": 185.55333333333334,
+  "usage": {
+   "sequences": 150,
+   "prompt_tokens": 41023,
+   "generated_tokens": 45624,
+   "calls": 1,
+   "refused_calls": 0
+  },
+  "per_dataset": {
+   "nq_open": 104.18876335024834,
+   "simple_qa": 101.13159701228142,
+   "trivia_qa": 102.28634372353554
+  },
+  "paired_vs_baseline": {
+   "mean": 11.024854630231857,
+   "se": 1.0402079749420658,
+   "n": 150
+  }
+ }
+}
