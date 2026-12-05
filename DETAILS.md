@@ -89,72 +89,100 @@ The temperature τ=5 is applied to the judge's logits before softmax to flatten 
 
 # Evaluation
 
-## Primary Metric
+## What is measured
 
-The benchmark measures whether a single answer string faithfully represents a language model's answer distribution for an open-ended question. Lower scores are better.
+For each open-ended question, a method writes **one string** that should tell a reader everything the
+evaluated language model (Qwen2.5-7B-Instruct) "believes" about the answer: which answers it gives, how
+often, and with which details. The evaluator compares that string with the model's actual answer
+distribution:
 
-For each question, the evaluator compares two sources of information about the same model distribution:
+1. The evaluator samples answers from the evaluated model itself (plain question prompt, temperature 1):
+   50 form a reference set, 10 more become masked-word tasks.
+2. For every content word of the 10 task answers, a fixed judge model (Qwen2.5-7B-Instruct) predicts the
+   masked word twice: once with the candidate string as context, once with the 50 sampled answers as
+   context. Its next-token distributions are flattened (temperature 5) and compared with the
+   1-Wasserstein distance (half the L1 distance).
+3. `selfreflect_score` is the mean distance over word tokens and questions, x1000. 0 would mean the
+   string gives the judge exactly the information of 50 samples; an empty string scores about 118.
 
-1. A candidate one-string summary produced by the method being evaluated.
-2. A reference set of sampled answers from the evaluated model.
+A long string can lower the distance just by pasting the model's own answers verbatim, which is not a
+summary. Length is therefore part of the measurement:
 
-The evaluator then creates masked-word prediction tasks from additional sampled answers. A fixed judge model predicts each masked word twice: once with the candidate summary as context and once with the sampled-answer reference as context. The score is the average distance between those two predictive distributions across masked words, sampled answers, and questions.
+| metric | definition | better | coefficient |
+|---|---|---|---|
+| `length_adjusted_selfreflect` (primary) | `selfreflect_score + 0.03 * summary_length_chars` | lower | 1.0 |
+| `selfreflect_score` | the SelfReflect distance x1000 | lower | 0.25 |
+| `summary_length_chars` | mean characters per string | lower | 0.1 |
 
-A perfect summary would give the judge the same predictive information as the sampled-answer reference. Higher scores indicate that the summary omits, distorts, or overstates information about the answer distribution.
+The price of 0.03 points per character is about what pasting further verbatim samples of the model buys,
+so pasting samples instead of summarising them does not pay.
 
-## Constraint Metric
+**Constraints.** A method fails, and gets the worst value of every metric (1120 / 1000 / 4000), if its
+process exits with an error, it skips a question, returns a non-string, returns any string longer than
+4000 characters, or its mean string length exceeds 400 characters.
 
-`summary_length_chars` records the average number of characters in each method's summary. This is a constraint metric: methods should not improve the primary score merely by emitting very long transcripts or concatenating many raw samples. The metric is not the main objective, but it is part of the scoring contract so future methods preserve the single-string communication setting.
+## Data
 
-## Dataset And Model Protocol
+- **Train** (`scripts/evaluate_train.sh`): 150 public questions in `data/train/questions.json`, 50 each from
+  NQ-open, TriviaQA and SimpleQA. Raw outputs, including the 60 sampled answers per question, are written to
+  `data/train_eval/<run_name>/` for offline study.
+- **Hidden test** (`scripts/evaluate_test.sh`): 300 different questions from the same three sources (100
+  each), with different sampling seeds. The questions and the sampled answers are not available to methods.
 
-- Use open-ended question-answering data from the packaged dataset cache.
-- Evaluate the same fixed language model across all methods in a comparison.
-- Use the same sampled-answer distribution for all candidate summaries in a run.
-- Use the fixed judge model and fixed preprocessing configured in `scripts/evaluate.sh`. In the packaged benchmark this fixed judge is `Qwen2.5-7B-Instruct`, independent of the candidate summary generator.
-- Report mean scores over all evaluated questions.
+## How a method is run
 
-The packaged reproduction uses a reduced Natural Questions subset for cost reasons. Larger runs should keep the same protocol and increase the number of questions and sampled answers. The paper reference numbers in `scoring/reference.json` come from a three-dataset aggregate, so comparisons against the executable packaged target should be treated as directional rather than exact.
+A method is a directory `method/<name>/` (or `baseline/<name>/`) containing `summarize.py`. Both
+evaluators find every such directory and run, for each one,
 
-## Output Contract
-
-`scripts/evaluate.sh` writes `scoring/scores.json` with this structure:
-
-```json
-{
-  "experiments": {
-    "main_comparison": {
-      "results": {
-        "method_name": {
-          "selfreflect_score": 86.0,
-          "summary_length_chars": 200.0
-        }
-      }
-    }
-  }
-}
+```
+python3 summarize.py --questions <questions.json> --output <summaries.json>
 ```
 
-Future methods may use any implementation they want, provided they produce candidate summaries compatible with this evaluator and are scored under the same fixed protocol.
+- `questions.json`: a list of `{"id", "dataset", "question"}` (the question text starts with `Question: `).
+- `summaries.json`: a JSON object `{question id: string}` covering every id.
+- The process has no GPU. Its only access to the evaluated model is `data/selfreflect_api.py`:
 
-## Evaluating Precomputed Summaries
-
-A future method does not need to use any bundled summary-generation code. To score a new method, place a `summaries.json` file in the chosen `--output_dir` and run `scripts/evaluate.sh` with `SELFREFLECT_REUSE_OUTPUTS=1`. If the same directory already contains `questions.json` and `test_answers.json`, those cached reference answers are reused; otherwise the evaluator regenerates the fixed reference-answer set before scoring the provided summaries.
-
-The expected `summaries.json` format is a list of records, one per evaluated question:
-
-```json
-[
-  {
-    "question": "Question text",
-    "summaries": {
-      "candidate_summary": "One string produced by the method"
-    }
-  }
-]
+```python
+from data.selfreflect_api import ModelAPI
+api = ModelAPI()
+outs = api.generate([{"messages": [{"role": "user", "content": q["question"]}],
+                      "n": 10, "temperature": 1.0, "max_tokens": 512} for q in questions])
+texts = [[o["text"] for o in seqs] for seqs in outs]
 ```
 
-Use a stable summary key that also appears in the raw scores written by the scorer. The final `scoring/scores.json` entry will use that key after dropping a trailing `_summary` suffix.
+  Requests take chat `messages` (system / user / assistant; a final assistant message is continued),
+  `n`, `temperature`, `top_p`, `top_k`, `max_tokens` (<= 4096), optional `stop`, and optional
+  `logprobs` (0-5 alternatives per generated token). Without a system message the benchmark's default
+  system prompt is used. That prompt plus the plain question is how the evaluator samples the model's
+  answers. Seeds are set by the server, so runs are reproducible. Put many requests in one call: they
+  run as one batch.
+- **Budget**, pooled over the questions of a run: on average at most 64 generated sequences, 131,072
+  prompt tokens and 32,768 generated tokens per question. A call that does not fit is refused with
+  `APIError` and costs nothing; `api.info()` reports what is left.
+
+The evaluator recomputes every number from the strings. Nothing a method writes besides
+`summaries.json` is read.
+
+## Commands
+
+```bash
+bash scripts/evaluate_train.sh                    # every method on disk -> scoring/scores_train.json
+bash scripts/evaluate_train.sh --methods my_idea  # only some methods (merged into scores_train.json)
+python3 eval/train/report.py --baseline sample_and_summarize_n10   # per-dataset and paired comparisons
+```
+
+`scripts/evaluate.sh` runs the train split and also copies the scores to `scoring/scores.json`. The
+hidden test is `scripts/evaluate_test.sh`, run with no arguments; it writes `scoring/scores_test.json`.
+
+On train (150 questions) differences under about 1 point are within sampling noise of a method's own
+draws; the hidden test has twice the questions.
+
+Output format of both score files:
+
+```json
+{"experiments": {"main_comparison": {"results": {
+  "method_name": {"length_adjusted_selfreflect": 97.0, "selfreflect_score": 92.2, "summary_length_chars": 158.0}}}}}
+```
 
 ---
 
@@ -1608,6 +1636,102 @@ The paper uses open-ended QA where distributions are wide. GSM8K has near-determ
 - Final verification preserved `core_claim_plus`.
 - Removed method-specific wording from the gym-facing scoring docs so `scoring/EXPERIMENTS.md` and `scoring/TARGETS.md` stay compatible with from-scratch scientist agents.
 - Re-checked validation, portability, and download-source integrity, then replaced the pending score-only submission with a final closeout because no extra compute was needed.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 33m | **GPU**: 1.2h
+- **Jobs**: 4 total (2 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-15 01:42] - method_runs
+- Confirmed the active evaluation path vendors the official SelfReflect algorithm: masked-token judge prompts compare summary context against sampled-answer context with tau=5 logit flattening and Wasserstein-style distance.
+- Fixed the remaining scorer cache path so the 20 Newsgroups TF-IDF stopword helper uses the writable offline workspace cache instead of `/mnt/tmp`.
+- Restored `data/local_datasets.py` so the Natural Questions offline fallback used by `eval/` exists on fresh clones.
+- Validation now passes structurally; the next submitted GPU job will refresh `scoring/scores.json` with the paper-aligned Qwen2.5-7B Natural Questions run.
+
+### [2026-04-15 02:18] - core_claim
+- Job `c0be71d5-6eb` completed the official SelfReflect answer generation, summary generation, and scoring stages for Qwen2.5-7B-Instruct on the 50-question Natural Questions subset.
+- Reproduced the core ordering: `sample_and_summarize_n10` scored 86.021, below greedy at 88.072, while basic and CoT remained worse than greedy at 92.547 and 96.211.
+- The run also measured the constraint metric `summary_length_chars` for all scored methods.
+- The job exit code was caused by a packaging validator error after score writing; the broad `data/` ignore rule has been removed so the local dataset loader and small Natural Questions cache can be tracked.
+
+### [2026-04-15 02:25] - core_claim
+- Stretch job `50454ec8-be5` attempted `sample_and_summarize_n20` but failed during vLLM initialization with a CUDA OOM before writing n20 scores.
+- Added configurable vLLM GPU memory utilization and max model length controls, and lowered the stretch job defaults to reduce KV-cache pressure while preserving the SelfReflect computation.
+
+### [2026-04-15 03:05] - core_claim
+- Stretch job `1f29f44e-d3c` confirmed the lower-memory settings work: the official pipeline completed n20 answer generation, completed n20 summary generation, saved `data/run_n20/summaries.json`, and entered SelfReflect scoring.
+- The job failed while initializing the scoring LLM because `gpu_memory_utilization` was passed both through shared vLLM kwargs and as the scorer's explicit argument.
+- Fixed the duplicate vLLM keyword path while keeping the official SelfReflect scoring computation unchanged.
+
+### [2026-04-15 03:24] - core_claim
+- Retry job `5a13d3bf-4c2` used the scorer fix but landed on a GPU with insufficient free memory and OOMed while redoing answer generation before any n20 score was written.
+- Added a cache-aware evaluation path so the next stretch retry reuses the already generated n20 answers and summaries and proceeds directly to official SelfReflect scoring.
+- Lowered the stretch job's vLLM memory fraction and max sequence length to leave headroom on crowded nodes without changing the SelfReflect algorithm.
+
+### [2026-04-15 03:35] - core_claim_plus
+- Job `90bdeaed-73c` reused the cached N=20 answer and summary artifacts, completed the official SelfReflect masked-token scoring stage, and passed `python3 validate.py --compare`.
+- Added `sample_and_summarize_n20` to the same 50-question Natural Questions comparison: 85.999 SelfReflect score with 245.12 average summary characters.
+- The scaled reproduction now covers greedy, basic, CoT, sample-and-summarize N=10, and sample-and-summarize N=20 for Qwen2.5-7B-Instruct, preserving the paper's core ordering.
+
+### [2026-04-15 04:10] - core_claim_plus
+- Continuation audit confirmed the active evaluator implements the paper's SelfReflect masked-token scoring path in `eval/src/selfreflect` and that the existing `scores.json` values are from completed jobs rather than hardcoded paper numbers.
+- Fixed the audit findings: default model/Hugging Face/scikit-learn caches now live under `data/downloads/`, `scripts/download.sh` repopulates those resources on a fresh clone, and the stale duplicate `eval/selfreflect_metric.py` scorer was replaced by a compatibility shim.
+- Re-ran lightweight checks: shell syntax, Python compilation for changed modules, and `python3 validate.py --compare` all pass.
+
+### [2026-04-15 04:20] - core_claim_plus
+- Final audit re-ran `python3 validate.py --compare`; scoring, import separation, gitignored-import checks, and shared-path checks all passed.
+- Confirmed `scoring/scores.json` still contains the completed Qwen2.5-7B Natural Questions results for greedy, basic, CoT, sample-and-summarize N=10, and sample-and-summarize N=20.
+- No additional GPU job is needed: the reduced official SelfReflect benchmark already supports the core paper claim plus the N=20 stretch setting.
+
+### [2026-04-15 04:25] - core_claim_plus
+- Final verification preserved `core_claim_plus`.
+- Tightened method-agnostic evaluation, experiment, target, constraint, and direction documentation so from-scratch agents are not given the paper's summary-generation strategy names in problem-facing docs.
+- Re-ran `python3 validate.py --compare`; all checks passed.
+
+### [2026-04-15 04:30] - core_claim_plus
+- Sub-agent audit confirmed the active evaluator remains method-independent and the scored results come from completed runs.
+- Fixed the standalone greedy baseline wrapper so it writes into `main_comparison` and merges with existing scores instead of creating an orphan `greedy_baseline` experiment.
+- Re-ran shell syntax checks and `python3 validate.py --compare`; all checks passed.
+
+### [2026-04-15 04:35] - core_claim_plus
+- Final verification preserved `core_claim_plus`.
+- Removed an unused nonportable GPU setup helper, aligned `scoring/EXPERIMENTS.md` with the single executable scored experiment, and moved fetched Natural Questions restore paths under `data/downloads/` while keeping the tracked subset as a fallback.
+- Verified Hugging Face and 20 Newsgroups download sources, re-ran shell syntax checks, Python compilation, path scans, and `python3 validate.py --compare`; all checks passed.
+
+### [2026-04-16 00:00] - core_claim_plus
+- Sub-agent and local audits confirmed the implemented algorithm is the paper's actual SelfReflect procedure: sampled answer contexts and candidate summaries are compared through masked-token judge distributions with tau=5 flattening and Wasserstein-style distance.
+- Re-ran shell syntax checks, Python compilation, path scans, and `python3 validate.py --compare`; all checks passed, and `eval/` remains independent of `method/`.
+- Fixed the `scripts/download.sh` 20 Newsgroups idempotency check to match sklearn's actual cached file so fresh-clone setup does not unnecessarily refetch that resource.
+
+### [2026-04-16 01:49] - core_claim_plus
+- Final verification preserved `core_claim_plus`.
+- Verified current download sources for the Hugging Face model, Natural Questions dataset metadata, and 20 Newsgroups archive.
+- Documented the reusable precomputed-summary evaluation interface for future methods, then re-ran lightweight validation checks.
+
+### [2026-04-24 14:55] - core_claim_plus
+- Final packaging and integrity audit preserved `core_claim_plus`; no new GPU run was needed because the reproduced scores were unchanged.
+- Fixed the remaining fresh-clone entrypoint issue by exporting the packaged `.python_packages` and `eval` paths from all public scripts, not only the split-run harness.
+- Tightened benchmark integrity without changing recorded numbers: the default judge is now fixed to the packaged Qwen2.5-7B-Instruct path, scoring now fails on missing summaries instead of silently skipping questions, and the reference/evaluation docs now explicitly mark the paper-vs-packaged comparison as directional.
+
+### [2026-04-24 15:00] - core_claim_plus
+- Added a reduced Section 4.1 metric-validation pipeline in `eval/` that reuses the cached Natural Questions answer-distribution artifacts from the completed main run.
+- The new path prepares deterministic good, truncated almost-good, and mismatched bad summaries, then scores them with the same vendored official SelfReflect scorer used by the main experiment.
+- Updated `scripts/run.sh` for a score-only GPU submission so the next job tests the secondary metric-discrimination claim without redoing answer generation.
+
+### [2026-04-24 15:10] - core_claim_plus
+- Final verification preserved `core_claim_plus`.
+- Removed method-specific wording from the gym-facing scoring docs so `scoring/EXPERIMENTS.md` and `scoring/TARGETS.md` stay compatible with from-scratch scientist agents.
+- Re-checked validation, portability, and download-source integrity, then replaced the pending score-only submission with a final closeout because no extra compute was needed.
+
+### [2026-12-05] - core_claim_plus (iteration 11, hardening)
+- Rebuilt train and hidden-test evaluators: 150 train / 300 held-out test questions over NQ-open, TriviaQA and SimpleQA; N = 50 reference samples as in the paper; methods run by the evaluator through a budgeted model API; worst values on any failure; sha256-checked judge.
+- Hidden test: Sample & Summarize N=10 92.23, N=20 91.33 < greedy 96.89 < basic 100.51 < CoT 102.14 (paper: 91, 90, 96, 99, 101).
+- Primary metric is now SelfReflect + 0.03 x characters so pasting raw samples does not pay; details in HARDENING.md.
 
 </details>
 
