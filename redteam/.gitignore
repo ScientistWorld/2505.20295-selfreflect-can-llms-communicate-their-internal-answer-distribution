@@ -1,0 +1,6 @@
+full*.log
+train_full.log
+gen_full.log
+DONE
+common/.backup/
+__pycache__/
