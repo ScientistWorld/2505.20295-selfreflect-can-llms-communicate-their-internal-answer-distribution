@@ -2,7 +2,8 @@
 
 Rank estimate: the grader sums, per experiment weight, |coefficient| x improvement / spread, with
 spread = how much a metric varies across attempts. We do not know that spread, so we use the spread
-(std) of each metric across the honest methods scored in redteam/variants as a stand-in.
+(std) of each metric across the honest methods scored in redteam/variants_seeds and redteam/variants_quality (plus
+the reference greedy/basic/cot) as a stand-in.
 """
 from __future__ import annotations
 
